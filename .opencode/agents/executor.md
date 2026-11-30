@@ -75,7 +75,8 @@ escreve em `dist/`, que é ignorado pelo Git.
 
 Não podes executar `pnpm lint:fix` nem `pnpm format` — reescrevem ficheiros.
 Também não `pnpm dev` nem `pnpm preview` — são servidores que bloqueiam o
-processo.
+processo, e o servidor de desenvolvimento é arrancado pelo utilizador
+(ADR-012).
 
 ## Verificações manuais
 

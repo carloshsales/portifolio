@@ -387,6 +387,20 @@ Versões registadas:
 - Git `2.54.0.windows.1`
 - OpenCode `v2.2.0`
 
+### 6.1.1 Servidor de desenvolvimento
+
+O servidor de desenvolvimento é arrancado pelo **utilizador**, com `pnpm dev`.
+Nenhum agente o corre por conta própria, conforme a ADR-012: um servidor deixado
+a correr por um agente ocupa a porta 5173 e deixa um processo vivo no ambiente
+do utilizador, sem que ele o tenha pedido.
+
+A regra abrange também o `pnpm preview`. Quando a verificação visual é precisa,
+o agente pede ao utilizador que arranque o servidor e descreve o que quer que
+seja observado em cada rota.
+
+O `pnpm test:e2e` não é afectado: ele corre o `pnpm build` e o Playwright, que
+arranjam o seu próprio `dist/` e o seu próprio servidor de teste.
+
 ### 6.2 Inteligência artificial no desenvolvimento
 
 O projeto utiliza IA para auxiliar:
@@ -410,7 +424,9 @@ versionados. Não há código próprio, plugins nem serviços adicionais. A
 referência completa está em [`docs/orquestrador.md`](orquestrador.md) e a
 decisão está registada na ADR-007. A verificação executada por agente está
 registada na ADR-010. A indicação da próxima task ao terminar cada tarefa está
-registada na ADR-011.
+registada na ADR-011. A integração no `main` apenas por merge de pull request
+aceite, e o servidor de desenvolvimento arrancado pelo utilizador, estão
+registadas na ADR-012.
 
 **Nove agentes:**
 
@@ -495,8 +511,15 @@ push são automáticos quando as cinco condições se cumprem:
 Se uma condição falhar antes do commit, não há commit nem push. Se o push falhar
 depois do commit, o commit fica local. Em ambos os casos, o `guardiao` regista a razão.
 
+**O `main` só recebe trabalho por merge de pull request aceite.** A integração
+é um passo manual, feito depois da revisão humana e da CI verde, conforme a
+ADR-012. Nenhum agente funde uma pull request, e nenhuma alteração é empurrada
+directamente para o `main`. O `commit-task` abre o pull request e acaba aí: a
+fusão pertence a quem revê.
+
 Permanecem as seguintes restrições:
 
+- não fundir pull requests nem empurrar directamente para o `main`;
 - não trocar de branch automaticamente;
 - não criar worktrees para tarefas comuns;
 - não descartar alterações não commitadas;
@@ -767,6 +790,11 @@ projeto. O grafo effective está no ficheiro de cada tarefa, no campo
 12. Não criar worktrees desnecessárias.
 13. O agente apresenta o resumo do trabalho antes de o executar e pergunta ao
     utilizador sempre que existam discrepâncias.
+14. O `main` só recebe trabalho por merge de pull request aceite. Nenhum agente
+    funde uma pull request, e nenhuma alteração é empurrada directamente para o
+    `main` (ADR-012).
+15. O servidor de desenvolvimento é arrancado pelo utilizador. Nenhum agente
+    corre `pnpm dev` nem `pnpm preview` por conta própria (ADR-012).
 
 ---
 

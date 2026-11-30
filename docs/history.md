@@ -777,3 +777,12 @@ Registro append-only de decisões, eventos e detalhes relevantes. Entradas nunca
 - Motivo: O portfólio multi-página (TASK-011) expunha rotas de Jogos, Artigos e Experimentos sem conteúdo; a task alargou o modelo de dados e preencheu o perfil real, mantendo projetos, jogos, artigos e experimentos vazios por decisão do utilizador, à espera do painel de administração futuro.
 - Impacto: Modelo de dados alargado com três novos tipos e respectivos módulos de conteúdo/dados; EmptyState partilhado nas sete secções; logo SVG com currentColor; secções vazias apresentam estado 'Em construção' uniforme.
 - Evidência: pnpm test 424 passed | 1 skipped; pnpm test:e2e 92 passed | 4 skipped nos três viewports; pnpm lint/typecheck/build exit 0; bundle 395.82/236.78 KiB; revisores A e B aprovados.
+
+## 2026-11-30 — Decisão — Duas regras de fluxo: merge para main por PR aceite e dev server arrancado pelo utilizador
+
+- Autor: Carlos Henrique
+- Origem: sessão
+- Decisão: Alargamento da TASK-014 para incluir duas regras novas de fluxo: o main só recebe trabalho por merge de pull request aceite (nenhum agente funde PR nem empurra directamente para main) e o servidor de desenvolvimento é arrancado pelo utilizador (nenhum agente corre pnpm dev nem pnpm preview nem ocupa a porta 5173). A ADR-012 fundamenta ambas as regras. Foram alterados AGENTS.md (nova secção 0 e regras de workflow), docs/projeto.md (secção 6.1.1, secção 7.3, referência à ADR-012 e pontos 14-15), docs/orquestrador.md (secção 5.4), docs/decisions/ADR-012-...md (ADR novo) e as permissões dos agentes executor, guardiao e implementador. Verificação contra o motor real: o guardiao recusa git push origin main, git push main e git push origin HEAD:main e aceita o push para a branch da tarefa; o implementador recusa pnpm dev, pnpm dev --host e pnpm preview e aceita pnpm test, pnpm typecheck e pnpm lint.
+- Motivo: Regras de segurança de fluxo: evitar integração directa em main e evitar que agentes ocupem a porta de desenvolvimento, consolidando a ADR-012.
+- Impacto: A TASK-014 alarga o âmbito para sete ficheiros adicionais de documentação e configuração de agentes; o pull request #34 passa a conter dois commits.
+- Evidência: git status antes do registo: working tree com 7 ficheiros alterados dentro do âmbito; resolução confirma 51 entradas no scope.

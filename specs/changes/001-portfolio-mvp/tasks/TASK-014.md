@@ -151,6 +151,13 @@ do conteúdo real depois é trabalho de dados, e não de código.
 - `src/components/Sidebar.module.css` (alteração)
 - `e2e/responsive.spec.ts` (alteração)
 - `docs/conteudo-real.md` (alteração)
+- `AGENTS.md` (alteração)
+- `docs/projeto.md` (alteração)
+- `docs/orquestrador.md` (alteração)
+- `docs/decisions/ADR-012-merge-para-main-apos-aceitacao-e-dev-server-do-utilizador.md` (criação)
+- `.opencode/agents/executor.md` (alteração)
+- `.opencode/agents/guardiao.md` (alteração)
+- `.opencode/agents/implementador.md` (alteração)
 
 Cada bullet da secção `## Arquivos` declara exactamente um caminho entre
 crases. O parser de âmbito de `scripts/rawspec-v2.mjs` extrai apenas o
@@ -256,6 +263,30 @@ torna necessários:
   exige que a suíte de acessibilidade cubra as três páginas novas com o
   conteúdo injectado. O ficheiro estava sempre destinado a mudar; só a
   declaração de âmbito faltava.
+
+O âmbito foi alargado uma segunda vez, a pedido do utilizador, para
+incluir sete ficheiros de documentação e de configuração de agentes:
+
+- **`AGENTS.md`, `docs/projeto.md` e `docs/orquestrador.md`.** Recebem duas
+  regras novas de fluxo: o `main` só recebe trabalho por merge de pull
+  request aceite, e o servidor de desenvolvimento é arrancado pelo
+  utilizador. São os três sítios onde o fluxo do projecto está descrito.
+- **`docs/decisions/ADR-012-merge-para-main-apos-aceitacao-e-dev-server-do-utilizador.md`.**
+  O ADR que fundamenta as duas regras, com o contexto, as alternativas
+  consideradas e as consequências.
+- **`.opencode/agents/executor.md`, `.opencode/agents/guardiao.md` e
+  `.opencode/agents/implementador.md`.** As permissões que impõem as regras
+  ao nível do motor: o `guardiao` deixa de poder empurrar para o `main`, e
+  o `implementador` deixa de poder arrancar `pnpm dev` e `pnpm preview`. As
+  regras foram verificadas contra o motor real: o `guardiao` recusa
+  `git push origin main`, `git push main` e `git push origin HEAD:main`, e
+  aceita o push para a branch da tarefa; o `implementador` recusa `pnpm
+  dev`, `pnpm dev --host` e `pnpm preview`, e aceita `pnpm test`,
+  `pnpm typecheck` e `pnpm lint`.
+
+Estas regras não alteram o código da aplicação: `pnpm test`, `pnpm
+test:e2e`, `pnpm lint`, `pnpm typecheck` e `pnpm build` passam com o mesmo
+resultado de antes.
 
 ### Registo da implementação
 

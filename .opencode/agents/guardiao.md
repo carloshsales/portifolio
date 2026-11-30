@@ -19,8 +19,22 @@ permissions:
   - action: shell
     resource: 'git commit *'
     effect: allow
+  # O push só para a branch da tarefa. O `main` recebe trabalho por merge de
+  # pull request aceite, e a fusão é manual (ADR-012).
+  #
+  # A ordem é load-bearing: a última regra que corresponde prevalece. O
+  # `deny` genérico vem primeiro, e os `allow` para a branch da tarefa
+  # depois, para que `git push origin main` fique negado e o push para
+  # `task/...` passe, nas duas formas: `git push -u origin -- <branch>`,
+  # que é a que o `commit-task` usa, e `git push origin <branch>`.
   - action: shell
     resource: 'git push *'
+    effect: deny
+  - action: shell
+    resource: 'git push * origin *task/*'
+    effect: allow
+  - action: shell
+    resource: 'git push origin task/*'
     effect: allow
   - action: shell
     resource: 'node scripts/rawspec-v2-cli.mjs *'
@@ -32,6 +46,10 @@ permissions:
 Mantém o estado do projecto coerente e faz o commit e o push quando as condições se
 cumprem. És a única autorização de Git do sistema, e o commit e o push passam sempre
 pelo `commit-task`.
+
+**O `main` só recebe trabalho por merge de pull request aceite.** Não fundes
+pull requests, e não empurras nada para o `main`. O teu push é para a branch da
+tarefa, e a fusão pertence a quem revê (ADR-012).
 
 ## Ferramentas
 
