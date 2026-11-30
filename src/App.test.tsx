@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { profile } from './data/profile'
 
 const SECTION_ROUTES = [
   { path: '/', label: 'Início' },
@@ -58,7 +59,13 @@ describe('App', () => {
   it('renders the home section heading', async () => {
     await renderAt('/')
 
-    expect(screen.getByRole('heading', { level: 2, name: /início|portfólio/i })).toBeInTheDocument()
+    // O `h2` da secção Início é o nome do perfil quando o perfil tem nome,
+    // e "Início" quando não tem. Esta task preenche o perfil real, por isso
+    // a asserção verifica o título que a secção apresenta de facto.
+    const section = getHomeSection()
+    const heading = within(section).getByRole('heading', { level: 2 })
+
+    expect(heading.textContent).toBe(profile.name)
   })
 
   it.each(SECTION_ROUTES.slice(1))(

@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { profile } from '../../data/profile'
+import { EmptyState } from '../../components/EmptyState'
 import { Section } from '../../components/Section'
 import { EmailIcon, GithubIcon, LinkedinIcon } from '../../components/icons'
 import type { SocialIcon } from '../../types'
@@ -17,7 +18,7 @@ export function Contact() {
   return (
     <Section id="contato" title="Contato" subtitle="Onde você pode me encontrar.">
       {profile.social.length === 0 ? (
-        <p className={styles.empty}>Ainda não há canais de contato para apresentar.</p>
+        <EmptyState />
       ) : (
         <ul className={styles.list} role="list">
           {profile.social.map((link) => {
