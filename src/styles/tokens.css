@@ -1,12 +1,16 @@
-:root {
-  /* Cores aprovadas */
-  --color-bg: #171717;
-  --color-surface: #222222;
-  --color-accent: #ff922b;
-  --color-text: #f5f5f5;
-  --color-text-muted: #b8b8b8;
-  --color-on-accent: #171717;
+/*
+ * Os tokens do projecto.
+ *
+ * As cores vivem em `themes/`, por tema. Este ficheiro define a
+ * estrutura comum — tipografia, pesos, escalas, espaçamento,
+ * breakpoints, foco e alvo de toque.
+ *
+ * Os temas são importados por `globals.css`, e não aqui. Uma regra do
+ * CSS obriga a que o `@import` venha antes de qualquer regra, e o bloco
+ * `:root` deste ficheiro conta como regra.
+ */
 
+:root {
   /* Tipografia */
   --font-heading: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;

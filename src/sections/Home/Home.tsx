@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { profile } from '../../data/profile'
 import { projects } from '../../data/projects'
+import { PhotoFrame } from '../../components/PhotoFrame'
 import { Section } from '../../components/Section'
 import { Skills } from '../Skills/Skills'
 import styles from './Home.module.css'
@@ -16,12 +17,12 @@ export function Home() {
     <Section id="inicio" title={title} subtitle={profile.role}>
       <div className={styles.hero}>
         {hasName ? (
-          <img
+          <PhotoFrame
             src={profile.photoUrl}
             alt={`Fotografia de ${profile.name}`}
-            className={styles.photo}
             width={240}
             height={240}
+            className={styles.photo}
           />
         ) : null}
 

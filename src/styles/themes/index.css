@@ -1,0 +1,15 @@
+/*
+ * Os temas do portfólio.
+ *
+ * Cada tema define a sua paleta num bloco próprio, e o tema activo é
+ * escolhido pelo atributo `data-theme` no `html`. O bloco `:root` do
+ * tema Comum é o tema por omissão.
+ *
+ * A ordem de importação importa. O tema por omissão vem primeiro, e os
+ * temas seguintes vêm depois, para que o valor do tema activo ganhe ao
+ * valor por omissão. Com a mesma especificidade, ganha o bloco que vem
+ * por último.
+ */
+
+@import './comum.css';
+@import './game.css';

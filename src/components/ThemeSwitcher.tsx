@@ -1,31 +1,39 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { THEMES, THEME_STORAGE_KEY, resolveTheme } from './themes'
 import styles from './ThemeSwitcher.module.css'
-
-interface ThemeOption {
-  id: string
-  label: string
-  implemented: boolean
-}
-
-/**
- * Os temas do portfólio, pela ordem de apresentação.
- *
- * `implemented` distingue os temas que existem dos temas anunciados.
- * Só um tema implementado pode ser escolhido: os restantes aparecem no
- * menu, desativados, e cada um é implementado numa task própria.
- */
-const THEMES: readonly ThemeOption[] = [
-  { id: 'comum', label: 'Comum', implemented: true },
-  { id: 'game', label: 'Game', implemented: false },
-  { id: 'quadrinhos-hq', label: 'Quadrinhos HQ', implemented: false },
-  { id: 'vaporwave', label: 'Vaporwave', implemented: false },
-  { id: 'blueprint', label: 'Blueprint', implemented: false },
-]
-
-const ACTIVE_THEME = THEMES[0]
 
 interface ThemeSwitcherProps {
   className?: string
+}
+
+/**
+ * Lê o tema guardado.
+ *
+ * O `localStorage` lança em modo privado de alguns browsers, e quando as
+ * cookies estão bloqueadas, e por isso o acesso é fechado. Quando não há
+ * valor guardado, ou quando o valor não é válido, usa-se o tema por
+ * omissão.
+ */
+function readStoredTheme(): string {
+  try {
+    return resolveTheme(window.localStorage.getItem(THEME_STORAGE_KEY)).id
+  } catch {
+    return resolveTheme(null).id
+  }
+}
+
+/**
+ * Guarda o tema escolhido.
+ *
+ * A falha é silenciosa de propósito: a ausência de armazenamento não
+ * pode impedir a mudança de tema na sessão.
+ */
+function storeTheme(themeId: string): void {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, themeId)
+  } catch {
+    // O armazenamento não está disponível. O tema muda só nesta sessão.
+  }
 }
 
 /**
@@ -37,9 +45,22 @@ interface ThemeSwitcherProps {
  */
 export function ThemeSwitcher({ className }: ThemeSwitcherProps) {
   const [open, setOpen] = useState(false)
+  const [activeThemeId, setActiveThemeId] = useState<string>(readStoredTheme)
   const containerRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
+
+  const activeTheme = resolveTheme(activeThemeId)
+
+  /*
+   * O atributo `data-theme` no `html` é o que escolhe a paleta. O script
+   * inline de `index.html` já o escreveu antes da primeira pintura, e
+   * aqui ele é reposto para o tema que o componente tem em estado, para
+   * que os dois nunca divirjam.
+   */
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', activeThemeId)
+  }, [activeThemeId])
 
   useEffect(() => {
     if (!open) {
@@ -97,6 +118,12 @@ export function ThemeSwitcher({ className }: ThemeSwitcherProps) {
     }
   }, [open])
 
+  function selectTheme(themeId: string): void {
+    setActiveThemeId(themeId)
+    storeTheme(themeId)
+    setOpen(false)
+  }
+
   return (
     <div ref={containerRef} className={className}>
       <button
@@ -106,20 +133,20 @@ export function ThemeSwitcher({ className }: ThemeSwitcherProps) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`Tema: ${ACTIVE_THEME.label}`}
+        aria-label={`Tema: ${activeTheme.label}`}
         onClick={() => {
           setOpen((previous) => !previous)
         }}
       >
         <PaletteIcon className={styles.icon} />
         <span className={styles.triggerLabel}>Tema</span>
-        <span className={styles.triggerValue}>{ACTIVE_THEME.label}</span>
+        <span className={styles.triggerValue}>{activeTheme.label}</span>
       </button>
 
       {open ? (
         <ul id={menuId} role="menu" aria-label="Temas" className={styles.menu}>
           {THEMES.map((theme) => {
-            const isActive = theme.id === ACTIVE_THEME.id
+            const isActive = theme.id === activeTheme.id
 
             return (
               <li key={theme.id} role="none" className={styles.menuItem}>
@@ -131,7 +158,7 @@ export function ThemeSwitcher({ className }: ThemeSwitcherProps) {
                   aria-disabled={theme.implemented ? undefined : 'true'}
                   aria-current={isActive ? 'true' : undefined}
                   onClick={() => {
-                    setOpen(false)
+                    selectTheme(theme.id)
                   }}
                 >
                   {isActive ? 'Tema atual' : theme.label}

@@ -4,13 +4,13 @@
   gap: var(--space-8);
 }
 
+/*
+ * A fotografia é renderizada pelo `PhotoFrame`, que trata da moldura e
+ * do efeito cinematográfico. Esta classe limita o tamanho no fluxo da
+ * secção, e a moldura é a do próprio componente.
+ */
 .photo {
-  width: 240px;
-  height: 240px;
   flex-shrink: 0;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid var(--color-accent);
 }
 
 .content {
@@ -53,7 +53,7 @@
 
 .primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 16px var(--color-shadow-soft);
 }
 
 .secondary {
@@ -71,11 +71,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-6);
-  }
-
-  .photo {
-    width: 180px;
-    height: 180px;
   }
 
   .summary {

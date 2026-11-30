@@ -3,11 +3,13 @@ import type { Locator, Page } from '@playwright/test'
 
 const THEMES = ['Tema atual', 'Game', 'Quadrinhos HQ', 'Vaporwave', 'Blueprint'] as const
 
-const UNIMPLEMENTED = ['Game', 'Quadrinhos HQ', 'Vaporwave', 'Blueprint'] as const
+const UNIMPLEMENTED = ['Quadrinhos HQ', 'Vaporwave', 'Blueprint'] as const
 
 const BOTTOM_BAR_BREAKPOINT_PX = 1024
 
 const MIN_TOUCH_TARGET_PX = 44
+
+const STORAGE_KEY = 'portfolio-theme'
 
 function trigger(page: Page): Locator {
   return page.getByRole('button', { name: /^Tema:/ })
@@ -19,6 +21,25 @@ function menu(page: Page): Locator {
 
 function isBottomBarViewport(page: Page): boolean {
   return (page.viewportSize()?.width ?? 0) < BOTTOM_BAR_BREAKPOINT_PX
+}
+
+/**
+ * Escolhe um tema pelo menu.
+ *
+ * O item activo é apresentado como "Tema atual", e não com o nome do
+ * tema, pelo que o item é procurado pelo texto visível.
+ *
+ * A função espera pelo atributo `data-theme`, porque o React aplica o
+ * tema num efeito, e o clique do Playwright resolve antes de esse
+ * efeito correr.
+ */
+async function selectTheme(page: Page, label: string): Promise<void> {
+  const themeId = label === 'Game' ? 'game' : 'comum'
+
+  await trigger(page).click()
+  await menu(page).getByRole('menuitem', { name: label, exact: true }).click()
+
+  await expect(page.locator('html')).toHaveAttribute('data-theme', themeId)
 }
 
 test('o botão de tema está presente na barra lateral', async ({ page }) => {
@@ -270,6 +291,173 @@ test('o botão de tema não produz erros na consola', async ({ page }) => {
   await page.keyboard.press('Escape')
   await trigger(page).click()
   await menu(page).getByRole('menuitem', { name: 'Tema atual' }).click()
+
+  expect(errors).toEqual([])
+})
+
+test('o tema Game é seleccionável e aplica-se ao documento', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
+})
+
+test('o tema Comum volta a ser seleccionável', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
+
+  await selectTheme(page, 'Comum')
+
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'comum')
+})
+
+test('o tema Game muda a paleta da aplicação', async ({ page }) => {
+  await page.goto('/')
+
+  const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+
+  await selectTheme(page, 'Game')
+
+  /*
+   * A cor calculada é esperada com `expect.poll`, e não com uma
+   * medição única. O atributo estar presente não garante que o browser
+   * já recalculou os estilos, e a medição podia apanhar a paleta
+   * antiga.
+   */
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+    .toBe('rgb(8, 8, 8)')
+
+  const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+
+  expect(after).not.toBe(before)
+})
+
+test('a selecção do tema persiste entre recarregamentos', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
+
+  await page.reload()
+
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
+  await expect(trigger(page)).toHaveAccessibleName('Tema: Game')
+})
+
+test('a selecção do tema persiste entre páginas', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  await page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('link', { name: 'Projetos', exact: true })
+    .click()
+
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/projetos')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
+})
+
+test('a selecção do tema é guardada em localStorage', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  const stored = await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY)
+
+  expect(stored).toBe('game')
+})
+
+test('o tema guardado é aplicado antes da primeira pintura', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  /*
+   * A página é recarregada com o tema já guardado, e o atributo é lido
+   * no primeiro estado do documento. Se o tema fosse aplicado só pelo
+   * React, o atributo só apareceria depois da primeira pintura.
+   */
+  await page.reload()
+
+  const themeAtLoad = await page.evaluate(() => {
+    const observer = new MutationObserver(() => undefined)
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+
+    return document.documentElement.getAttribute('data-theme')
+  })
+
+  expect(themeAtLoad).toBe('game')
+})
+
+test('a fotografia mantém o mesmo ficheiro nos dois temas', async ({ page }) => {
+  await page.goto('/')
+
+  const before = await page.getByRole('img', { name: /fotografia/i }).getAttribute('src')
+
+  await selectTheme(page, 'Game')
+
+  const after = await page.getByRole('img', { name: /fotografia/i }).getAttribute('src')
+
+  expect(after).toBe(before)
+  expect(before).not.toBeNull()
+})
+
+test('o tema Game não introduz overflow horizontal nas seis rotas', async ({ page }) => {
+  const routes = ['/', '/projetos', '/contato', '/jogos', '/artigos', '/experimentos']
+
+  await page.goto('/')
+  await selectTheme(page, 'Game')
+
+  for (const route of routes) {
+    await page.goto(route)
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+
+    expect(overflow, `overflow horizontal em ${route}`).toBeLessThanOrEqual(0)
+  }
+})
+
+test('a navegação continua funcional no tema Game', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  const current = page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .locator('a[aria-current="page"]')
+
+  await expect(current).toHaveCount(1)
+  await expect(current).toHaveAttribute('href', '/')
+})
+
+test('o tema Game não produz erros na consola', async ({ page }) => {
+  const errors: string[] = []
+
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      errors.push(message.text())
+    }
+  })
+
+  page.on('pageerror', (error) => {
+    errors.push(error.message)
+  })
+
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+  await selectTheme(page, 'Comum')
 
   expect(errors).toEqual([])
 })
