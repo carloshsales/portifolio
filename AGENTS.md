@@ -18,6 +18,23 @@ Ao ser pedido a execução de uma tarefa, o agente **tem de apresentar primeiro 
 resumo do que será realizado** e, caso existam discrepâncias, **tem de perguntar ao
 utilizador antes de agir**.
 
+### 0. Regras que não se negociam
+
+Duas regras prevalecem sobre o resto deste documento:
+
+- **O `main` só recebe trabalho por merge de pull request aceite.** Nenhum agente
+  funde uma pull request, e nenhuma alteração é empurrada directamente para o
+  `main`. A integração é um passo manual, feito depois da revisão humana e da CI
+  verde. Ver a ADR-012.
+- **O servidor de desenvolvimento é arrancado pelo utilizador.** Nenhum agente
+  corre `pnpm dev` nem `pnpm preview` por conta própria, e nenhum ocupa a porta
+  5173 sem o utilizador pedir. Quando a verificação visual for precisa, o agente
+  pede ao utilizador que arranque o servidor e descreve o que quer que seja
+  observado. Ver a ADR-012.
+
+O `pnpm test:e2e` não é afectado: ele corre o `pnpm build` e o Playwright, que
+arranjam o seu próprio `dist/` e o seu próprio servidor de teste.
+
 ### 1. Resumo prévio (sempre)
 
 Antes de alterar ficheiros, o agente apresenta um resumo com:
@@ -72,6 +89,9 @@ grafo de dependências.
 
 - Nunca alterar o status de aprovação de uma mudança ou de uma tarefa.
 - Nunca fazer commit ou push sem a sequência da branch por tarefa (ADR-005).
+- Nunca fundir uma pull request nem empurrar directamente para o `main`
+  (ADR-012).
+- Nunca arrancar `pnpm dev` nem `pnpm preview` por conta própria (ADR-012).
 - Nunca usar `--no-verify` para contornar verificações.
 - Resolver a tarefa e as dependências antes de agir.
 - Validar a aprovação da mudança antes de iniciar uma tarefa.
@@ -95,7 +115,7 @@ pnpm format:check # verificação de formatação com Prettier
 - **Executor (agente):** executa `pnpm test` e `pnpm test:e2e`, por esta ordem, e devolve a evidência de cada comando: o comando exato, o código de saída e a saída relevante. Também pode correr `pnpm lint`, `pnpm typecheck`, `pnpm format:check` e `pnpm build`, todos de leitura, para diagnosticar a causa de uma falha. Não escreve código e não avalia o resultado. O `pnpm test:e2e` corre `pnpm build` antes do Playwright, porque o `vite preview` serve `dist/`, que é ignorado pelo Git.
 - **Orquestrador:** invoca o `executor` na etapa de verificação e envia a evidência ao `verificador`, antes da revisão e do registo.
 - **Verificador:** avalia essa evidência sem executar shell. Se um comando falhar, o pipeline para para correção. Se a evidência estiver em falta ou for ambígua, pede complemento ao `executor` e não avança.
-- **Utilizador:** intervém nas decisões de âmbito, discrepâncias e desempates de revisão. Não executa `pnpm test` nem `pnpm test:e2e`.
+- **Utilizador:** intervém nas decisões de âmbito, discrepâncias e desempates de revisão. Não executa `pnpm test` nem `pnpm test:e2e`. É quem funde a pull request em `main` (ADR-012) e quem arranca o servidor de desenvolvimento (ADR-012).
 - **`commit-task` (guardião):** depois da evidência e das revisões, executa `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`, por esta ordem. Se uma falhar, não há commit nem push. Os hooks do Husky permanecem ativos e podem repetir verificações.
 - **Pull request (automático):** depois do commit e do push bem-sucedidos, o `commit-task` abre um pull request da branch da tarefa para `main`, com `gh pr create --base main --head <branch>`. A criação é idempotente: se já existir um pull request aberto para a branch, o URL existente é reportado e nenhum duplicado é criado. O pull request nunca é fundido automaticamente. Se o `gh` não estiver disponível, a autenticação falhar, ou a criação falhar, o erro é reportado com precisão; o commit e o push permanecem válidos e a verificação da tarefa não é reprovada por causa do pull request.
 - Os sete scripts `bakeoff/*` não fazem parte do fluxo padrão.

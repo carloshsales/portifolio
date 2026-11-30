@@ -10,11 +10,26 @@ permissions:
   - action: edit
     resource: 'src/content/**'
     effect: ask
+  # O servidor de desenvolvimento é arrancado pelo utilizador (ADR-012).
+  #
+  # O `deny` genérico vem antes dos `allow`, e os `deny` específicos depois
+  # dos `allow` de `pnpm`, para que o `pnpm dev` e o `pnpm preview` fiquem
+  # negados e os outros comandos `pnpm` continuem a passar.
+  #
+  # O `*` sem espaço antes casa com o comando sem argumentos e com o
+  # comando seguido de opções: `pnpm dev` e `pnpm dev --host` ficam ambos
+  # negados.
+  - action: shell
+    resource: '*'
+    effect: deny
   - action: shell
     resource: 'pnpm *'
     effect: allow
   - action: shell
-    resource: '*'
+    resource: 'pnpm dev*'
+    effect: deny
+  - action: shell
+    resource: 'pnpm preview*'
     effect: deny
 ---
 

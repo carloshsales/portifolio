@@ -340,6 +340,23 @@ implementa a task seguinte nem altera o seu estado. Quando não há próxima tas
 o `guardiao` não inventa trabalho: a decisão de criar ou aprovar uma change
 nova é do utilizador.
 
+### 5.4 Duas regras que nenhum agente contorna
+
+Registradas na ADR-012.
+
+**O `main` só recebe trabalho por merge de pull request aceite.** O
+`commit-task` abre o pull request e acaba aí. A fusão é manual, feita depois
+da revisão humana e da CI verde. Nenhum agente funde uma pull request, e
+nenhuma alteração é empurrada directamente para o `main`.
+
+**O servidor de desenvolvimento é arrancado pelo utilizador.** Nenhum agente
+corre `pnpm dev` nem `pnpm preview` por conta própria. Quando a verificação
+visual é precisa, o agente pede ao utilizador que arranque o servidor e
+descreve o que quer que seja observado em cada rota.
+
+O `pnpm test:e2e` não é afectado: ele corre o `pnpm build` e o Playwright, que
+arranjam o seu próprio `dist/` e o seu próprio servidor de teste.
+
 ## 6. Economia de tokens
 
 Custos medidos no bake-off, não estimados.
