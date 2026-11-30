@@ -373,16 +373,23 @@ test('com nome, renderiza fotografia com dimensões corretas em ecrãs até 767p
   expect(box?.height).toBe(180)
 })
 
-test('com nome, a barra lateral apresenta o nome e a identidade', async ({ page }) => {
+test('com nome, a barra lateral apresenta o logo, o nome e a identidade', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await setProfileOverride(page, filledProfile)
   await page.goto('/')
 
   const brand = page.locator('aside h1')
-  await expect(brand).toHaveText(filledProfile.name)
+  // A marca tem um logo SVG decorativo, e é nomeada pelo nome completo
+  // do perfil. O bloco de identidade repete o nome visualmente, mas está
+  // oculto à acessibilidade: o nome é anunciado uma só vez.
+  await expect(brand.locator('svg')).toHaveCount(1)
+  await expect(brand).toHaveAccessibleName(filledProfile.name)
 
   const identity = page.locator('aside p', { hasText: filledProfile.name })
   await expect(identity).toBeVisible()
+
+  // O nome não aparece duas vezes na barra lateral.
+  await expect(page.locator('aside p', { hasText: filledProfile.name })).toHaveCount(1)
 })
 
 test('os links da página e os canais de contacto têm destino válido', async ({ page }) => {

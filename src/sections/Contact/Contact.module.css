@@ -31,7 +31,3 @@
 .icon {
   color: var(--color-accent);
 }
-
-.empty {
-  color: var(--color-text-muted);
-}

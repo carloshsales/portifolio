@@ -48,3 +48,48 @@ export interface SkillGroup {
   title: string
   skills: Skill[]
 }
+
+/**
+ * Um jogo ou protótipo de desenvolvimento de jogos.
+ *
+ * O campo `status` descreve o estado real do trabalho, e não um nível de
+ * proficiência de quem o fez.
+ */
+export interface Game {
+  title: string
+  description: string
+  technologies: string[]
+  /** O estado real do jogo ou protótipo, como "em desenvolvimento". */
+  status: string
+  repositoryUrl?: string
+  liveUrl?: string
+}
+
+/**
+ * Um artigo sobre desenvolvimento de software.
+ *
+ * A data é uma data de publicação em formato `AAAA-MM`, e não um momento.
+ */
+export interface Article {
+  title: string
+  description: string
+  technologies: string[]
+  /** A data de publicação, em formato `AAAA-MM`. */
+  publishedAt: string
+  /** A ligação ao artigo, com `https://` ou `http://`. */
+  url: string
+}
+
+/**
+ * Um experimento: protótipo, prova de conceito ou estudo técnico.
+ *
+ * Tem os mesmos campos do `Project`, porque um experimento é uma prova de
+ * conceito com as mesmas características de apresentação.
+ */
+export interface Experiment {
+  title: string
+  description: string
+  technologies: string[]
+  repositoryUrl?: string
+  liveUrl?: string
+}

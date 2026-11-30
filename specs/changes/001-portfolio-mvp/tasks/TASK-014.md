@@ -1,11 +1,11 @@
 # TASK-014 — Alargar o conteúdo e construir as secções de Jogos, Artigos e Experimentos
 
 - Change: 001-portfolio-mvp
-- Status: PENDING
+- Status: COMPLETED
 - Depende de: TASK-011
-- Início: —
-- Verificação: PENDING
-- Evidência: —
+- Início: 2026-11-30
+- Verificação: VERIFIED (2026-11-30) — pnpm test exit 0: 6 ficheiros, 424 passed | 1 skipped (425), 130.31s. pnpm test:e2e exit 0: build OK, 92 passed | 4 skipped (12.1s) nos tres viewports. pnpm lint exit 0: 0 erros, 1 aviso pre-existente em src/routes/__root.tsx. pnpm typecheck exit 0. pnpm build exit 0. Bundle (1024 bytes por kB, unidade do comando da task): total_kb 395.82 (< 400), max_kb 236.78 (< 250). Varredura de todo o dist/ por texto ficticio: 0 correspondencias de valores de fixture; a unica ocorrencia e o rotulo de producao Aplicado
+- Evidência: pnpm test exit 0: 6 ficheiros, 424 passed | 1 skipped (425), 130.31s. pnpm test:e2e exit 0: build OK, 92 passed | 4 skipped (12.1s) nos tres viewports. pnpm lint exit 0: 0 erros, 1 aviso pre-existente em src/routes/__root.tsx. pnpm typecheck exit 0. pnpm build exit 0. Bundle (1024 bytes por kB, unidade do comando da task): total_kb 395.82 (< 400), max_kb 236.78 (< 250). Varredura de todo o dist/ por texto ficticio: 0 correspondencias de valores de fixture; a unica ocorrencia e o rotulo de producao Aplicado
 - Plano de ação: none
 
 ## Objetivo
@@ -18,10 +18,12 @@ Ao final desta task:
 
 - `src/content/` contém o conteúdo real fornecido pelo utilizador, nas seis
   listas: perfil, projetos, habilidades, jogos, artigos e experimentos;
-- as três secções novas existem, com componente, estilos, rota e conteúdo;
+- as três secções novas existem, com componente, estilos e rota. As suas
+  listas de conteúdo estão vazias, e cada secção apresenta a mensagem de
+  estado vazio;
 - a mensagem de estado vazio é "Em construção", uniforme nas sete secções;
-- cada secção apresenta a sua lista de itens, com os campos completos do
-  seu tipo.
+- cada secção com conteúdo apresenta a sua lista de itens, com os campos
+  completos do seu tipo.
 
 ## Contexto
 
@@ -142,6 +144,12 @@ do conteúdo real depois é trabalho de dados, e não de código.
 - `src/test/fixtures/articles.ts` (criação)
 - `src/test/fixtures/experiments.ts` (criação)
 - `src/test/content.test.tsx` (alteração)
+- `src/test/accessibility.test.tsx` (alteração)
+- `src/App.test.tsx` (alteração)
+- `src/components/Logo.tsx` (criação)
+- `src/components/Sidebar.tsx` (alteração)
+- `src/components/Sidebar.module.css` (alteração)
+- `e2e/responsive.spec.ts` (alteração)
 - `docs/conteudo-real.md` (alteração)
 
 Cada bullet da secção `## Arquivos` declara exactamente um caminho entre
@@ -162,12 +170,146 @@ garante a sequência. Todos os outros ficheiros são exclusivos desta task.
 normalização e a fixture. Esta task estende-os apenas se o utilizador
 fornecer conteúdo adicional, e não os reescreve.
 
+### Decisões do utilizador, tomadas durante a execução
+
+1. **Conteúdo real fornecido.** O utilizador forneceu o perfil completo —
+   nome, função, resumo, localidade e os três canais de contacto (GitHub,
+   LinkedIn e email) — e decidiu que **os projetos, os jogos, os artigos e os
+   experimentos ficam vazios**, porque dependem de um painel de
+   administração que está previsto para o futuro. As listas ficam vazias e
+   as secções apresentam "Em construção".
+2. **O `summary` foi reescrito em prosa.** O texto fornecido era uma lista
+   de quatro valores numerados; o campo `summary` é um parágrafo. Os quatro
+   valores — aprendizado contínuo, inovação e criatividade, qualidade e
+   eficiência, autonomia e colaboração — foram mantidos, pela mesma ordem,
+   num parágrafo corrido.
+3. **A `role` foi normalizada para "Desenvolvedor Full Stack".** O valor
+   fornecido, "Desenvolvedor Full Stack - AI-assisted development", descreve
+   uma metodologia e não uma função, e a task define `role` como curto e
+   sem adjectivos.
+4. **A marca da barra lateral recebe um logo SVG.** Com o perfil real
+   preenchido, o nome aparecia duas vezes na barra lateral: na marca e no
+   bloco de identidade. A marca passa a ter um logo com as iniciais, e o
+   nome passa a aparecer uma só vez, no bloco de identidade.5. **O logo é um componente React com SVG inline**, e não um ficheiro em
+   `public/`. O SVG preenche-se com `currentColor`, pelo que herda a cor do
+   texto que o rodeia e acompanha o tema sem qualquer alteração: quando o
+   tema passar a ter um modo claro, basta mudar o token da cor do texto.
+   Não há cor fixa no ficheiro.
+6. **O nome completo continua a ser o nome acessível da marca.** O logo
+   é decorativo (`aria-hidden="true"`), e a marca — o `h1` e o link que
+   contém — é nomeada com `aria-label` e o nome completo. O leitor de
+   ecrã anuncia o nome completo, e não as iniciais. O `h1` continua a ser o
+   `h1` da página.
+7. **Só o nome do bloco de identidade está oculto à acessibilidade.**
+   O bloco repete visualmente o nome que a marca logo acima já anuncia,
+   e por isso o parágrafo do nome tem `aria-hidden="true"`. Sem esta
+   distinção, o nome seria anunciado duas vezes na barra lateral. A
+   função **fica acessível**: é a única vez que é anunciada na barra
+   lateral, e nas páginas que não são a inicial não há outro sítio onde
+   apareça. O texto continua visível para quem lê o ecrã.
+
+### A marca da barra lateral
+
+A duplicação do nome tinha duas causas: a marca (`h1`) e o bloco de
+identibilidade mostravam ambos `profile.name`. Com o logo, a marca deixa
+de mostrar o nome e passa a mostrar as iniciais.
+
+| Elemento | Antes | Depois |
+|---|---|---|
+| Marca (`h1`) | O nome, em texto | O logo SVG, com o nome como nome acessível (`aria-label`) |
+| Bloco de identidade | O nome e a função | O nome e a função, sem alteração visual; só o nome oculto à acessibilidade |
+| Nome visível na barra lateral | Duas vezes | Uma vez |
+| Nome anunciado na barra lateral | Duas vezes | Uma vez |
+
+O logo vive em `src/components/Logo.tsx`, é um SVG inline com as iniciais
+num `<text>`, dentro de um quadrado de cantos arredondados. Escreve com
+`currentColor`, pelo que herda a cor do texto que o rodeia.
+
+**O SVG não tem cor fixa.** A cor vem de `var(--color-accent)`, aplicada
+pelo CSS à classe do logo. Quando o tema passar a ter um modo claro, a
+mudança é no token, e o SVG acompanha sem qualquer alteração. Verificado
+no browser: com `--color-accent` mudado de `#ff922b` para `#4a9eff`, a cor
+calculada do logo passou de `rgb(255, 146, 43)` para `rgb(74, 158, 255)`,
+e voltou ao valor original quando a propriedade foi removida.
+
+O nome acessível da marca foi confirmado pela árvore de acessibilidade do
+Chromium (CDP `Accessibility.getFullAXTree`): na barra lateral, o nome é
+anunciado pelo `h1` e pelo link da marca — um só widget — e o parágrafo do
+nome no bloco de identidade não é anunciado, por estar oculto à
+acessibilidade. A função é anunciada uma vez, pelo bloco de identidade, e
+continua acessível nas cinco páginas que não são a inicial. As iniciais
+"CH" não são anunciadas, por o logo ser decorativo.
+
+### Alterações ao âmbito, decididas durante a execução
+
+O âmbito declarado foi alargado a dois ficheiros, porque o conteúdo real os
+torna necessários:
+
+- **`src/App.test.tsx`.** A asserção do `h2` da secção Início esperava
+  `/início|portfólio/i`, mas o `h2` de Início é o `profile.name` quando o
+  perfil tem nome (`src/sections/Home/Home.tsx:13`). Com o perfil real
+  preenchido, a asserção falha. A exclusão original foi escrita quando o
+  perfil ainda estava vazio, e contradizia o objectivo desta task. Só a
+  asserção do título é tocada; as de navegação e de `aria-current` ficam
+  como estão.
+- **`src/test/accessibility.test.tsx`.** A secção `## Testes` desta task
+  exige que a suíte de acessibilidade cubra as três páginas novas com o
+  conteúdo injectado. O ficheiro estava sempre destinado a mudar; só a
+  declaração de âmbito faltava.
+
+### Registo da implementação
+
+Comandos executados sobre o build de produção, todos com código de saída 0:
+
+| Comando | Resultado |
+|---|---|
+| `pnpm lint` | 0 erros, 1 aviso pré-existente em `src/routes/__root.tsx` |
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | 6 ficheiros, 424 passed, 1 skipped (425) |
+| `pnpm build` | exit 0 |
+| `pnpm test:e2e` | 92 passed, 4 skipped, nos três viewports |
+
+Peso do bundle: `total_kb 395.82` (< 400) e `max_kb 236.78` (< 250), com a
+unidade de 1024 bytes do comando da task.
+
+Varredura de `dist/assets/` por texto fictício: nenhuma correspondência para
+`Ana Ferreira`, `Desenvolvedora Frontend`, `Desenvolvo interfaces web
+acessíveis`, `https://github.dominio-teste.test/ana-ferreira-teste`,
+`mailto:ana.ferreira@dominio-teste.test`, `Painel de estudos`, `Catálogo de
+receitas`, `Conversor de unidades`, `Jogo de teste`, `Artigo de teste`,
+`Experimento de teste` e `Estudo de teste`.
+
+Verificação visual no browser, sobre o build de produção:
+
+| Rota | Observado |
+|---|---|
+| `/` | Título `h2` com o nome real, `Desenvolvedor Full Stack` como subtítulo, fotografia carregada, resumo em prosa, CTA "Contato" presente e CTA "Ver projetos" ausente (não há projetos). |
+| `/jogos` | `h2` "Jogos", subtítulo "Jogos e protótipos que desenvolvi.", mensagem "Em construção", zero itens de lista, zero `h3`. Item de menu activo em `/jogos`. |
+| `/artigos` | `h2` "Artigos", subtítulo "Artigos sobre desenvolvimento de software.", mensagem "Em construção", zero itens de lista, zero `h3`. Item de menu activo em `/artigos`. |
+| `/experimentos` | `h2` "Experimentos", subtítulo "Provas de conceito e estudos técnicos.", mensagem "Em construção", zero itens de lista, zero `h3`. Item de menu activo em `/experimentos`. |
+| `/projetos` | `h2` "Projetos", mensagem "Em construção". |
+| `/contato` | Três canais com os destinos correctos: GitHub e LinkedIn com `target="_blank"` e `rel="noreferrer noopener"`, email com `mailto:` sem `target`. |
+
+Sem erros na consola em nenhuma das rotas. Sem overflow horizontal a 390 px e
+a 768 px.
+
+Verificação visual da marca, nos três viewports:
+
+| Viewport | Observado |
+|---|---|
+| 390 px | Logo de 24 px no cabeçalho, sozinho. O nome aparece uma vez, no `h2` da secção inicial. Barra inferior intacta. |
+| 768 px | Logo de 24 px, cor `rgb(255, 146, 43)`. Nome visível uma vez na barra lateral. Sem overflow horizontal. |
+| 1280 px | Barra lateral fixa de 300 px. Logo de 24 px no topo, nome e função no bloco de identidade, sem repetição. Sem overflow horizontal. |
+
 ## Entregáveis
 
-- O conteúdo real do perfil, dos projetos e das habilidades escrito em
-  `src/content/`.
+- O conteúdo real do perfil escrito em `src/content/profile.ts`. As
+  habilidades já estavam escritas pela TASK-011, e os projetos ficam
+  vazios, à espera do painel de administração.
 - Três listas novas em `src/content/` — `games.ts`, `articles.ts` e
-  `experiments.ts` — com o conteúdo real fornecido para as três secções.
+  `experiments.ts` — com o ponto de importação e a normalização prontos
+  para receber o conteúdo real das três secções. As listas estão vazias:
+  o conteúdo depende do painel futuro.
 - Três pontos de importação novos em `src/data/`, com a mesma normalização
   dos existentes.
 - Os tipos novos em `src/types/index.ts`, com os campos obrigatórios de
@@ -422,7 +564,8 @@ como estão em `src/types/index.ts:18-24`.
   real injectado.
 - **O bundle não cresce além do limite já fixado.** O peso total de
   `dist/` medido pelo comando da TASK-010 mantém-se abaixo de 400 kB, e o
-  ficheiro mais pesado abaixo de 250 kB:
+  ficheiro mais pesado abaixo de 250 kB. A unidade é o quilo-ocidental,
+  isto é, 1024 bytes, como no comando abaixo e como nas tasks anteriores:
   ```bash
   pnpm build && node -e "const fs=require('fs'),p=require('path');const w=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?w(p.join(d,e.name)):[p.join(d,e.name)]);const f=w('dist');const t=f.reduce((a,x)=>a+fs.statSync(x).size,0);const m=Math.max(...f.map(x=>fs.statSync(x).size));console.log('total_kb',(t/1024).toFixed(2),'max_kb',(m/1024).toFixed(2))"
   ```
@@ -444,19 +587,23 @@ como estão em `src/types/index.ts:18-24`.
 
 ## Aceitação
 
-- `src/content/profile.ts` e `src/content/projects.ts` contêm o conteúdo real
-  fornecido pelo utilizador, e `src/content/games.ts`,
-  `src/content/articles.ts` e `src/content/experiments.ts` contêm o conteúdo
-  real fornecido para as três secções novas. **Nenhum item foi inventado**
-  para preencher uma secção.
+- `src/content/profile.ts` contém o conteúdo real fornecido pelo
+  utilizador: nome, função, resumo, localidade e os três canais de
+  contacto. `src/content/projects.ts`, `src/content/games.ts`,
+  `src/content/articles.ts` e `src/content/experiments.ts` estão **vazios**,
+  por decisão do utilizador: o conteúdo destas quatro listas depende de um
+  painel de administração que está previsto para o futuro. **Nenhum item
+  foi inventado** para preencher uma secção, e cada uma delas apresenta a
+  mensagem de estado vazio.
 - `src/content/skills.ts` contém as habilidades reais. **Este requisito já
   está satisfeito pela TASK-011**, que escreveu as 32 habilidades durante a
   reformulação do menu. Esta task apenas o estende, se o utilizador
   fornecer conteúdo adicional.
-- As três secções novas — Jogos, Artigos e Experimentos — estão
-  implementadas, com componente, estilos, conteúdo e rota, e as rotas
+- As três secções novas - Jogos, Artigos e Experimentos - estão
+  implementadas, com componente, estilos e rota, e as rotas
   `/jogos`, `/artigos` e `/experimentos` deixam de usar o componente
-  mínimo provisório.
+  mínimo provisório. As listas de conteúdo destas secções estão vazias, e
+  cada secção apresenta a mensagem de estado vazio.
 - `src/components/EmptyState.tsx` existe, e as sete secções o usam. Uma
   secção sem conteúdo real apresenta "Em construção", e a mensagem é
   idêntica nas sete.
@@ -500,12 +647,21 @@ como estão em `src/types/index.ts:18-24`.
 
 - **Não se escreve em `src/routes/`, salvo as três rotas novas.** O router,
   o layout raíz e a navegação foram feitos na TASK-011.
-- **Não se altera `src/components/Sidebar.tsx` nem `Sidebar.module.css`.**
-  A navegação e os sete itens de menu foram feitos na TASK-011.
+- **Não se altera `src/components/Sidebar.tsx` nem `Sidebar.module.css`,**
+  **excepto a marca.** A navegação e os sete itens de menu foram feitos na
+  TASK-011 e não são tocados. A excepção é a marca: com o perfil real
+  preenchido, o nome aparecia duas vezes na barra lateral — na marca e no
+  bloco de identidade. A marca passa a ter um logo SVG. Ver a secção
+  «Decisões do utilizador, tomadas durante a execução».
 - **Não se altera `src/components/Section.tsx` nem `Section.module.css`.**
   O invólucro das secções foi revisto na TASK-011.
-- **Não se altera `src/App.test.tsx`.** As asserções de navegação e de
-  `aria-current` foram reescritas na TASK-011.
+- **Não se altera `src/App.test.tsx`, excepto a asserção do título da
+  secção Início.** As asserções de navegação e de `aria-current` foram
+  reescritas na TASK-011 e não são tocadas. A asserção do `h2` da secção
+  Início é a excepção: o `h2` de Início é o `profile.name` quando o perfil
+  tem nome (`src/sections/Home/Home.tsx:13`), e o perfil real passa a ter
+  nome nesta task. A asserção passa a verificar o título real em vez de
+  `/início|portfólio/i`.
 - **Não se altera `src/styles/globals.css` nem `src/styles/tokens.css`.**
 - **Não se ampliam os campos do tipo `Project`** para `objetivo`,
   `principais funcionalidades` e imagens.

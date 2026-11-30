@@ -1,4 +1,5 @@
 import { skillGroups } from '../../data/skills'
+import { EmptyState } from '../../components/EmptyState'
 import styles from './Skills.module.css'
 
 export function Skills() {
@@ -7,7 +8,7 @@ export function Skills() {
       <h3 className={styles.title}>Habilidades</h3>
 
       {skillGroups.length === 0 ? (
-        <p className={styles.empty}>Ainda não há habilidades para apresentar.</p>
+        <EmptyState />
       ) : (
         <div className={styles.groups}>
           {skillGroups.map((group) => (

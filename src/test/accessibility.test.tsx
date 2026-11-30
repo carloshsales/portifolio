@@ -238,3 +238,124 @@ describe('acessibilidade com canais de contato preenchidos', () => {
     expect(results.violations).toEqual([])
   })
 })
+
+describe('acessibilidade com jogos preenchidos', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    vi.doMock('../data/games', () => ({
+      games: [
+        {
+          title: 'Jogo de teste',
+          description: 'Descrição de teste para um jogo com links.',
+          technologies: ['Motor de teste', 'Linguagem de teste'],
+          status: 'em desenvolvimento',
+          repositoryUrl: 'https://repositorio.test/jogo-teste',
+          liveUrl: 'https://demo.test/jogo-teste',
+        },
+      ],
+    }))
+  })
+
+  afterEach(() => {
+    vi.doUnmock('../data/games')
+  })
+
+  it('não apresenta violações automáticas com jogos preenchidos', async () => {
+    const { container } = await renderAt('/jogos')
+
+    const results = await axe(container)
+
+    expect(results.violations).toEqual([])
+  })
+
+  it('não apresenta violações automáticas na secção de jogos preenchida', async () => {
+    const { container } = await renderAt('/jogos')
+    const section = container.querySelector('section#jogos')
+
+    expect(section).not.toBeNull()
+
+    const results = await axe(section as HTMLElement)
+
+    expect(results.violations).toEqual([])
+  })
+})
+
+describe('acessibilidade com artigos preenchidos', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    vi.doMock('../data/articles', () => ({
+      articles: [
+        {
+          title: 'Artigo de teste',
+          description: 'Descrição de teste para um artigo.',
+          technologies: ['Biblioteca de teste'],
+          publishedAt: '2026-04',
+          url: 'https://artigos.test/artigo-teste',
+        },
+      ],
+    }))
+  })
+
+  afterEach(() => {
+    vi.doUnmock('../data/articles')
+  })
+
+  it('não apresenta violações automáticas com artigos preenchidos', async () => {
+    const { container } = await renderAt('/artigos')
+
+    const results = await axe(container)
+
+    expect(results.violations).toEqual([])
+  })
+
+  it('não apresenta violações automáticas na secção de artigos preenchida', async () => {
+    const { container } = await renderAt('/artigos')
+    const section = container.querySelector('section#artigos')
+
+    expect(section).not.toBeNull()
+
+    const results = await axe(section as HTMLElement)
+
+    expect(results.violations).toEqual([])
+  })
+})
+
+describe('acessibilidade com experimentos preenchidos', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    vi.doMock('../data/experiments', () => ({
+      experiments: [
+        {
+          title: 'Experimento de teste',
+          description: 'Descrição de teste para um experimento com links.',
+          technologies: ['Linguagem de teste'],
+          repositoryUrl: 'https://repositorio.test/experimento-teste',
+          liveUrl: 'https://demo.test/experimento-teste',
+        },
+      ],
+    }))
+  })
+
+  afterEach(() => {
+    vi.doUnmock('../data/experiments')
+  })
+
+  it('não apresenta violações automáticas com experimentos preenchidos', async () => {
+    const { container } = await renderAt('/experimentos')
+
+    const results = await axe(container)
+
+    expect(results.violations).toEqual([])
+  })
+
+  it('não apresenta violações automáticas na secção de experimentos preenchida', async () => {
+    const { container } = await renderAt('/experimentos')
+    const section = container.querySelector('section#experimentos')
+
+    expect(section).not.toBeNull()
+
+    const results = await axe(section as HTMLElement)
+
+    expect(results.violations).toEqual([])
+  })
+})

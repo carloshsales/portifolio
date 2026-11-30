@@ -1,4 +1,5 @@
 import { projects } from '../../data/projects'
+import { EmptyState } from '../../components/EmptyState'
 import { Section } from '../../components/Section'
 import { ExternalLinkIcon, GithubIcon } from '../../components/icons'
 import styles from './Projects.module.css'
@@ -7,7 +8,7 @@ export function Projects() {
   return (
     <Section id="projetos" title="Projetos" subtitle="O que construí e como construí.">
       {projects.length === 0 ? (
-        <p className={styles.empty}>Ainda não há projetos para apresentar.</p>
+        <EmptyState />
       ) : (
         <ul className={styles.list} role="list">
           {projects.map((project) => (

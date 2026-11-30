@@ -169,7 +169,3 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-
-.empty {
-  color: var(--color-text-muted);
-}

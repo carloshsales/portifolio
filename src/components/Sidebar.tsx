@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { profile } from '../data/profile'
+import { Logo } from './Logo'
 import {
   ArticlesIcon,
   ContactIcon,
@@ -35,7 +36,7 @@ export function Sidebar() {
 
   return (
     <aside className={styles.sidebar}>
-      <h1 className={styles.brand}>
+      <h1 className={styles.brand} aria-label={name}>
         {/*
          * A marca é um link para a raiz, mas não é um item de navegação.
          * Por isso não usa o `Link` do router: esse componente aplica
@@ -47,6 +48,7 @@ export function Sidebar() {
         <a
           href="/"
           className={styles.brandLink}
+          aria-label={name}
           onClick={(event) => {
             // Com uma tecla modificadora, o clique mantém o comportamento
             // nativo do browser: abrir num novo separador.
@@ -58,13 +60,27 @@ export function Sidebar() {
             void navigate({ to: '/' })
           }}
         >
-          {name}
+          {/*
+           * O logo identifica a marca visualmente, e é decorativo: o
+           * `aria-label` do link dá-lhe o nome, para que o leitor de ecrã
+           * anuncie o nome completo e não as iniciais.
+           */}
+          <Logo className={styles.logo} />
         </a>
       </h1>
 
+      {/*
+       * O bloco de identidade repete visualmente o nome que a marca acima
+       * já anuncia. Só o nome é oculto à acessibilidade, para que não
+       * seja anunciado duas vezes na barra lateral. A função fica
+       * acessível: é a única vez que é anunciada na barra lateral, e nas
+       * páginas que não são a inicial não há outro sítio onde apareça.
+       */}
       {hasName ? (
         <div className={styles.identity}>
-          <p className={styles.name}>{profile.name}</p>
+          <p className={styles.name} aria-hidden="true">
+            {profile.name}
+          </p>
           <p className={styles.role}>{profile.role}</p>
         </div>
       ) : null}
