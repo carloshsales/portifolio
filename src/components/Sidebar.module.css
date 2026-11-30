@@ -93,6 +93,16 @@
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     overflow-y: auto;
   }
+
+  /*
+   * No desktop, o selector de tema fica no fundo da barra lateral. O
+   * `margin-top: auto` empurra-o para a base, e o menu abre para cima,
+   * para caber no viewport.
+   */
+  .themeSwitcher {
+    position: relative;
+    margin-top: auto;
+  }
 }
 
 @media (max-width: 1023px) {
@@ -114,6 +124,15 @@
 
   .identity {
     display: none;
+  }
+
+  /*
+   * No ecra estreito, o selector de tema fica no cabecalho, a direita da
+   * marca. O `position: relative` e a base do menu, que abre para baixo.
+   */
+  .themeSwitcher {
+    position: relative;
+    flex-shrink: 0;
   }
 
   .nav {

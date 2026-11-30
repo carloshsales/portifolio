@@ -786,3 +786,12 @@ Registro append-only de decisões, eventos e detalhes relevantes. Entradas nunca
 - Motivo: Regras de segurança de fluxo: evitar integração directa em main e evitar que agentes ocupem a porta de desenvolvimento, consolidando a ADR-012.
 - Impacto: A TASK-014 alarga o âmbito para sete ficheiros adicionais de documentação e configuração de agentes; o pull request #34 passa a conter dois commits.
 - Evidência: git status antes do registo: working tree com 7 ficheiros alterados dentro do âmbito; resolução confirma 51 entradas no scope.
+
+## 2026-11-30 — Evento — TASK-015 concluida
+
+- Autor: Carlos Henrique
+- Origem: sessão
+- Decisão: TASK-015 concluida e verificada.
+- Motivo: TASK-015 concluida e verificada.
+- Impacto: não informado
+- Evidência: não informada
