@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { profile } from '../data/profile'
 import { Logo } from './Logo'
+import { ThemeSwitcher } from './ThemeSwitcher'
 import {
   ArticlesIcon,
   ContactIcon,
@@ -103,6 +104,12 @@ export function Sidebar() {
           ))}
         </ul>
       </nav>
+
+      {/*
+       * O selector de tema fica depois da navegacao, e nunca dentro do
+       * `nav`: nao e um item de menu, e nao deve ser anunciado como tal.
+       */}
+      <ThemeSwitcher className={styles.themeSwitcher} />
     </aside>
   )
 }
