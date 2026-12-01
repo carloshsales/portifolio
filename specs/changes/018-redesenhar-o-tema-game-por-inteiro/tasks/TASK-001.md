@@ -1,11 +1,11 @@
 # TASK-001 — Redesenhar o tema Game por inteiro e alargar o mecanismo de temas
 
 - Change: 018-redesenhar-o-tema-game-por-inteiro
-- Status: IN PROGRESS
+- Status: COMPLETED
 - Depende de: nenhuma
 - Início: 2026-12-01
-- Verificação: PENDING
-- Evidência: —
+- Verificação: VERIFIED (2026-12-01) — pnpm lint exit 0 (0 erros, 1 aviso pre-existente); pnpm typecheck exit 0; pnpm test exit 0 (7 ficheiros, 468 passed | 1 skipped, 136.94s); pnpm build exit 0; pnpm test:e2e exit 0 (207 passed | 9 skipped, 3 viewports, 24.8s); bundle total_kb 409.49 (limite 450), max_kb 240.37 (limite 250). Medicao no browser: Game barra lateral 352px com margin-left 352px, Comum 300px; item activo rgb(223,154,2) com texto rgb(6,5,5) e recorte angular; painel com raio 0px e recorte no Game, raio 8px e clip-path none no Comum; icone em quadrado de 32px; estrutura semantica identica nos dois temas. Sem erros na consola.
+- Evidência: pnpm lint exit 0 (0 erros, 1 aviso pre-existente); pnpm typecheck exit 0; pnpm test exit 0 (7 ficheiros, 468 passed | 1 skipped, 136.94s); pnpm build exit 0; pnpm test:e2e exit 0 (207 passed | 9 skipped, 3 viewports, 24.8s); bundle total_kb 409.49 (limite 450), max_kb 240.37 (limite 250). Medicao no browser: Game barra lateral 352px com margin-left 352px, Comum 300px; item activo rgb(223,154,2) com texto rgb(6,5,5) e recorte angular; painel com raio 0px e recorte no Game, raio 8px e clip-path none no Comum; icone em quadrado de 32px; estrutura semantica identica nos dois temas. Sem erros na consola.
 - Plano de ação: none
 
 ## Objetivo

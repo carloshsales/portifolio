@@ -235,6 +235,26 @@ cores fixas nos componentes. Os componentes consomem `--color-accent`,
 `--color-surface` e os restantes, e por isso a troca de tema é uma
 mudança de tokens.
 
+**Um tema não é só uma paleta.** Para que cada tema possa ser uma coisa
+única, e não uma variação de cor da mesma interface, o mecanismo descreve
+quatro famílias, e não só a cor:
+
+| Família | Tokens | O que permite |
+|---|---|---|
+| Superfície | `--surface-radius`, `--surface-border`, `--surface-shadow`, `--chip-radius`, `--button-radius`, `--panel-radius` | Cartões, etiquetas e botões com forma própria |
+| Forma | `--nav-shape`, `--card-shape`, `--panel-shape`, `--chip-shape` | Recortes angulares por elemento |
+| Disposição | `--sidebar-width`, `--card-gap`, `--panel-padding` | Menus e grelhas com outras proporções |
+| Tipografia | `--tracking-wide`, `--tracking-label` | Cada tema com a sua voz |
+
+Os valores por omissão são os valores actuais, e vivem em
+`src/styles/globals.css`, em `:where(:root)`, com especificidade zero. O
+bloco de cada tema ganha sem `!important` e sem depender da ordem de
+importação.
+
+**A regra do mecanismo:** se um tema precisa de uma excepção, falta um
+token. As regras condicionais `[data-theme='...']` são para o que não
+cabe num token, e não para a forma.
+
 **O tema Game** reproduz a referência que lhe deu origem, o menu de pausa de
 *Yakuza: Like a Dragon*. A paleta foi medida nos pixels dessa imagem, de
 1672 × 941 px, e não descrita de memória. A razão de contraste de cada par é
@@ -273,6 +293,22 @@ Cada camada de fundo tem o seu tamanho e a sua repetição. Os longhands
 `background-repeat`, `background-size` e `background-attachment` repetem a
 lista quando têm menos valores do que camadas, e uma camada a menos faz a
 outra herdar o tamanho da granulação.
+
+**A forma do tema Game** vem dos tokens, e não de regras condicionais:
+
+- as superfícies não têm raio (`--surface-radius: 0`), e os cartões, painéis
+  e etiquetas têm o corte angular de `--card-shape`, `--panel-shape` e
+  `--chip-shape`;
+- a barra lateral é mais larga (`--sidebar-width: 22rem`, contra os `300px`
+  do tema Comum), porque os itens são painéis com altura;
+- a navegação usa o espaçamento de `--tracking-wide`, e as etiquetas o de
+  `--tracking-label`.
+
+No menu lateral, cada item é um painel com o ícone num quadrado à esquerda.
+O item activo é o bloco dourado, com o texto preto e o ícone recortado
+dourado sobre um quadrado preto, como na referência. A marca tem a linha
+horizontal que atravessa a barra, e a linha é um pseudo-elemento, para não
+acrescentar um elemento ao DOM da barra lateral.
 
 > O vermelho decorativo do tema Game dá 2.03:1 sobre o fundo principal, e por
 > isso só é usado em decoração. Quando precisa de ser lido como elemento de

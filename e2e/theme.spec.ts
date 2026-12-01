@@ -533,7 +533,16 @@ test('o item activo do tema Game é um bloco dourado com texto e ícone pretos',
   await expect(link).toHaveCount(1)
   await expect.poll(() => computedStyle(link, 'background-color')).toBe('rgb(223, 154, 2)')
   await expect.poll(() => computedStyle(link, 'color')).toBe('rgb(6, 5, 5)')
-  await expect.poll(() => computedStyle(link.locator('svg'), 'color')).toBe('rgb(6, 5, 5)')
+
+  /*
+   * O ícone do item activo está dentro de um quadrado preto, e por isso o
+   * seu traço é dourado, para se ler sobre o bloco dourado. É a leitura da
+   * referência: a faixa dourada com o glifo recortado.
+   */
+  const icone = link.locator('svg').first()
+
+  await expect.poll(() => computedStyle(icone, 'background-color')).toBe('rgb(6, 5, 5)')
+  await expect.poll(() => computedStyle(icone, 'color')).toBe('rgb(223, 154, 2)')
 })
 
 test('o recorte do item activo vem de --nav-shape no tema Game', async ({ page }) => {
@@ -670,4 +679,161 @@ test('cada camada de fundo do tema Game tem o seu tamanho e repetição', async 
     expect(repeticoes).toBe(camadas)
     expect(tamanhos).toBe(camadas)
   }
+})
+
+/*
+ * A forma de cada tema. As familias de tokens de superficie, forma,
+ * disposicao e tipografia sao o que permite a um tema ser uma coisa
+ * diferente, e nao uma variacao de cor.
+ */
+
+test('a largura da barra lateral vem do token, e difere entre os temas', async ({ page }) => {
+  /*
+   * A barra lateral só é fixa no desktop. No ecrã estreito, a navegação é
+   * uma barra inferior, e a largura não se aplica.
+   */
+  test.skip(isBottomBarViewport(page), 'A barra lateral só é fixa no desktop')
+
+  await page.goto('/')
+
+  const aside = page.locator('aside')
+  const main = page.locator('main')
+
+  const larguraComum = await aside.evaluate((node) => node.getBoundingClientRect().width)
+
+  expect(await main.evaluate((node) => getComputedStyle(node).marginLeft)).toBe(`${larguraComum}px`)
+
+  await selectTheme(page, 'Game')
+
+  await expect
+    .poll(() => aside.evaluate((node) => node.getBoundingClientRect().width))
+    .not.toBe(larguraComum)
+
+  /*
+   * A barra e mais larga no tema Game, e o conteudo principal acompanha.
+   * Se o `margin-left` nao acompanhasse, o conteudo ficava por baixo da
+   * barra, ou com uma faixa morta ao lado.
+   */
+  const larguraGame = await aside.evaluate((node) => node.getBoundingClientRect().width)
+
+  expect(larguraGame).toBeGreaterThan(larguraComum)
+  expect(await main.evaluate((node) => getComputedStyle(node).marginLeft)).toBe(`${larguraGame}px`)
+})
+
+test('a forma dos painéis e dos botões difere entre os dois temas', async ({ page }) => {
+  await page.goto('/')
+
+  const painel = page.locator('details').first()
+  const itemActivo = activeNavLink(page)
+
+  const formaComum = {
+    raioPainel: await computedStyle(painel, 'border-radius'),
+    recortePainel: await computedStyle(painel, 'clip-path'),
+    raioItem: await computedStyle(itemActivo, 'border-radius'),
+    recorteItem: await computedStyle(itemActivo, 'clip-path'),
+  }
+
+  await selectTheme(page, 'Game')
+
+  await expect.poll(() => computedStyle(painel, 'clip-path')).not.toBe(formaComum.recortePainel)
+  await expect.poll(() => computedStyle(itemActivo, 'border-radius')).not.toBe(formaComum.raioItem)
+
+  // O tema Game não tem raios: as arestas são rectas.
+  expect(await computedStyle(painel, 'border-radius')).toBe('0px')
+  expect(await computedStyle(itemActivo, 'border-radius')).toBe('0px')
+})
+
+test('a estrutura semântica é idêntica nos dois temas', async ({ page }) => {
+  await page.goto('/')
+
+  /*
+   * A apresentação muda com o tema, mas a estrutura não. A comparação é
+   * do DOM: a sequência de elementos, os seus papéis e os seus atributos
+   * acessível, e não a sua aparência.
+   *
+   * O botão do selector de tema fica de fora: o `aria-label` dele anuncia
+   * o tema activo, e por isso muda de propósito. É a única diferença
+   * esperada, e a comparação confirma que é a única.
+   */
+  const descreverEstrutura = () =>
+    page.evaluate(() => {
+      const descritor = (node: Element): string => {
+        const atributos = Array.from(node.attributes)
+          .filter((a) => a.name !== 'class')
+          .map((a) => `${a.name}=${a.value}`)
+          .sort()
+          .join(',')
+
+        const filhos = Array.from(node.children).map(descritor).join('|')
+
+        return `${node.tagName}[${atributos}]{${filhos}}`
+      }
+
+      const aside = document.querySelector('aside') as Element
+      const navegacao = aside.querySelector('nav') as Element
+
+      return {
+        marca: descritor(aside.querySelector('h1') as Element),
+        identidade: descritor(aside.querySelector('nav')?.previousElementSibling as Element),
+        navegacao: descritor(navegacao),
+      }
+    })
+
+  const estruturaComum = await descreverEstrutura()
+
+  await selectTheme(page, 'Game')
+
+  const estruturaGame = await descreverEstrutura()
+
+  expect(estruturaGame.marca).toBe(estruturaComum.marca)
+  expect(estruturaGame.identidade).toBe(estruturaComum.identidade)
+  expect(estruturaGame.navegacao).toBe(estruturaComum.navegacao)
+})
+
+test('a marca do tema Game tem a linha horizontal da referência', async ({ page }) => {
+  await page.goto('/')
+
+  const marca = page.locator('aside h1')
+
+  // No tema Comum, a linha não existe.
+  expect(await computedStyle(marca, 'content', '::after')).not.toContain('""')
+
+  await selectTheme(page, 'Game')
+
+  await expect.poll(() => computedStyle(marca, 'content', '::after')).toContain('""')
+  expect(await computedStyle(marca, 'background-color', '::after')).not.toBe('rgba(0, 0, 0, 0)')
+})
+
+test('o ícone da navegação do tema Game fica num quadrado', async ({ page }) => {
+  /*
+   * A caixa do ícone é da barra lateral. No ecrã estreito, a navegação é
+   * uma barra inferior, e os ícones ficam noutra disposição.
+   */
+  test.skip(isBottomBarViewport(page), 'A caixa do ícone é da barra lateral')
+
+  await page.goto('/')
+
+  const icone = activeNavLink(page).locator('svg').first()
+
+  const tamanhoComum = await icone.evaluate((node) => node.getBoundingClientRect().width)
+
+  await selectTheme(page, 'Game')
+
+  await expect
+    .poll(() => icone.evaluate((node) => node.getBoundingClientRect().width))
+    .not.toBe(tamanhoComum)
+
+  // No tema Game, o ícone está dentro de um quadrado com fundo.
+  const medidas = await icone.evaluate((node) => {
+    const caixa = node.getBoundingClientRect()
+
+    return {
+      largura: caixa.width,
+      altura: caixa.height,
+      fundo: getComputedStyle(node).backgroundColor,
+    }
+  })
+
+  expect(medidas.largura).toBe(medidas.altura)
+  expect(medidas.fundo).not.toBe('rgba(0, 0, 0, 0)')
 })

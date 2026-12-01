@@ -28,13 +28,50 @@ html {
 }
 
 /*
- * O recorte do item activo. O valor por omissão é o recorte do tema Comum,
- * e cada tema pode declarar o seu. A especificidade é zero de propósito: um
- * `:root` aqui, depois dos temas, ganharia ao `[data-theme='game']` pela
- * ordem, e anularia o recorte do tema Game.
+ * Os tokens que cada tema pode redefinir.
+ *
+ * Vivem aqui, e não em `tokens.css`, porque `tokens.css` é importado antes
+ * dos temas. A especificidade é zero, com `:where(:root)`, para que o bloco
+ * de cada tema ganhe sem `!important` e sem depender da ordem de
+ * importação. O mesmo mecanismo do `--nav-shape`.
+ *
+ * Os valores por omissão são os valores actuais, para que um tema que não
+ * declara nada mantenha o aspecto de hoje. A regra é: se um tema precisa
+ * de uma excepção, falta um token.
  */
 :where(:root) {
+  /*
+   * Superfície. A forma das superfícies: raio, borda e sombra.
+   */
+  --surface-radius: 0.75rem;
+  --surface-border: 1px solid var(--color-overlay);
+  --surface-shadow: none;
+  --chip-radius: 999px;
+  --button-radius: 999px;
+  --panel-radius: 0.5rem;
+
+  /*
+   * Forma. Os recortes. `none` é o valor por omissão, e o `clip-path` com
+   * `none` não recorta nada.
+   */
   --nav-shape: polygon(0 0, 100% 18%, 100% 100%, 0 100%);
+  --card-shape: none;
+  --panel-shape: none;
+  --chip-shape: none;
+
+  /*
+   * Disposição. As proporções: larguras, alturas, espaços e paddings.
+   */
+  --sidebar-width: 300px;
+  --card-gap: var(--space-6);
+  --panel-padding: var(--space-3);
+
+  /*
+   * Tipografia. O espaçamento entre letras, que é o que distingue uma voz
+   * de outra quando a família é a mesma.
+   */
+  --tracking-wide: normal;
+  --tracking-label: 0.04em;
 }
 
 body {
