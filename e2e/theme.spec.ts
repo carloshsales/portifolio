@@ -42,6 +42,53 @@ async function selectTheme(page: Page, label: string): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-theme', themeId)
 }
 
+function activeNavLink(page: Page): Locator {
+  return page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .locator('a[aria-current="page"]')
+}
+
+/**
+ * Resolve um valor declarado com `var()` para o valor calculado pelo browser.
+ *
+ * A propriedade personalizada só é lida como texto, e o browser normaliza a cor
+ * ou o recorte quando um elemento os usa. Por isso o valor é aplicado a um
+ * elemento de teste, que é removido logo a seguir.
+ */
+function resolvedValue(page: Page, property: string, declared: string): Promise<string> {
+  return page.evaluate(
+    ({ name, value }) => {
+      const probe = document.createElement('span')
+
+      probe.style.setProperty(name, value)
+      document.body.append(probe)
+
+      const computed = getComputedStyle(probe).getPropertyValue(name)
+
+      probe.remove()
+
+      return computed
+    },
+    { name: property, value: declared },
+  )
+}
+
+function resolvedColor(page: Page, token: string): Promise<string> {
+  return resolvedValue(page, 'color', `var(${token})`)
+}
+
+/** Lê uma propriedade calculada de um elemento, ou de um pseudo-elemento. */
+function computedStyle(
+  locator: Locator,
+  property: string,
+  pseudo: string | null = null,
+): Promise<string> {
+  return locator.evaluate(
+    (element, args) => getComputedStyle(element, args.pseudo).getPropertyValue(args.name),
+    { name: property, pseudo },
+  )
+}
+
 test('o botão de tema está presente na barra lateral', async ({ page }) => {
   await page.goto('/')
 
@@ -329,7 +376,9 @@ test('o tema Game muda a paleta da aplicação', async ({ page }) => {
    */
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-    .toBe('rgb(8, 8, 8)')
+    .toBe('rgb(6, 5, 5)')
+
+  await expect.poll(() => resolvedColor(page, '--color-accent')).toBe('rgb(223, 154, 2)')
 
   const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 
@@ -460,4 +509,165 @@ test('o tema Game não produz erros na consola', async ({ page }) => {
   await selectTheme(page, 'Comum')
 
   expect(errors).toEqual([])
+})
+
+test('a paleta medida é aplicada no tema Game', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  await expect.poll(() => resolvedColor(page, '--color-accent')).toBe('rgb(223, 154, 2)')
+  await expect.poll(() => resolvedColor(page, '--color-text')).toBe('rgb(229, 229, 229)')
+  await expect
+    .poll(() => computedStyle(page.locator('body'), 'background-color'))
+    .toBe('rgb(6, 5, 5)')
+})
+
+test('o item activo do tema Game é um bloco dourado com texto e ícone pretos', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  const link = activeNavLink(page)
+
+  await expect(link).toHaveCount(1)
+  await expect.poll(() => computedStyle(link, 'background-color')).toBe('rgb(223, 154, 2)')
+  await expect.poll(() => computedStyle(link, 'color')).toBe('rgb(6, 5, 5)')
+  await expect.poll(() => computedStyle(link.locator('svg'), 'color')).toBe('rgb(6, 5, 5)')
+})
+
+test('o recorte do item activo vem de --nav-shape no tema Game', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  const expected = await resolvedValue(page, 'clip-path', 'var(--nav-shape)')
+
+  expect(expected).toContain('polygon(')
+  await expect.poll(() => computedStyle(activeNavLink(page), 'clip-path')).toBe(expected)
+})
+
+test('o tema Comum mantém a barra e o recorte originais do item activo', async ({ page }) => {
+  await page.goto('/')
+
+  const link = activeNavLink(page)
+
+  await expect(link).toHaveCount(1)
+
+  const original = await resolvedValue(
+    page,
+    'clip-path',
+    'polygon(0 0, 100% 18%, 100% 100%, 0 100%)',
+  )
+
+  expect(original).toContain('polygon(')
+  expect(await computedStyle(link, 'clip-path', '::before')).toBe(original)
+  expect(await computedStyle(link, 'clip-path')).toBe('none')
+  expect(await computedStyle(link, 'background-color')).toBe('rgba(255, 146, 43, 0.12)')
+  expect(await computedStyle(link, 'color')).toBe('rgb(255, 146, 43)')
+})
+
+test('a navegação usa a Barlow Condensed no tema Game, e não no Comum', async ({ page }) => {
+  await page.goto('/')
+
+  const label = activeNavLink(page).locator('span').first()
+
+  expect(await computedStyle(label, 'font-family')).not.toContain('Barlow Condensed')
+
+  await selectTheme(page, 'Game')
+
+  await expect.poll(() => computedStyle(label, 'font-family')).toContain('Barlow Condensed')
+})
+
+test('no tema Game, o item activo tem peso 500 e os inactivos peso 300', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  const inactive = page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('link', { name: 'Projetos', exact: true })
+
+  await expect.poll(() => computedStyle(inactive, 'font-weight')).toBe('300')
+  await expect.poll(() => computedStyle(activeNavLink(page), 'font-weight')).toBe('500')
+})
+
+test('o foco do item activo no tema Game continua visível', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  // O foco por teclado é o que mostra o contorno, e o Tab cria esse modo antes
+  // do foco programático no item activo.
+  await page.keyboard.press('Tab')
+
+  const link = activeNavLink(page)
+
+  await link.focus()
+
+  await expect.poll(() => computedStyle(link, 'outline-style')).toBe('solid')
+  await expect.poll(() => computedStyle(link, 'outline-width')).toBe('2px')
+  await expect.poll(() => computedStyle(link, 'outline-offset')).toBe('2px')
+  await expect.poll(() => computedStyle(link, 'outline-color')).toBe('rgb(223, 154, 2)')
+  await expect.poll(() => computedStyle(link, 'clip-path')).toBe('none')
+})
+
+test('o tema Comum não tem texturas, e o tema Game tem', async ({ page }) => {
+  await page.goto('/')
+
+  const body = page.locator('body')
+  const sidebar = page.locator('aside')
+
+  expect(await computedStyle(body, 'background-image')).not.toContain('gradient')
+  expect(await computedStyle(sidebar, 'background-image')).not.toContain('gradient')
+
+  await selectTheme(page, 'Game')
+
+  await expect.poll(() => computedStyle(body, 'background-image')).toContain('gradient')
+  await expect.poll(() => computedStyle(sidebar, 'background-image')).toContain('gradient')
+})
+
+test('cada camada de fundo do tema Game tem o seu tamanho e repetição', async ({ page }) => {
+  await page.goto('/')
+
+  await selectTheme(page, 'Game')
+
+  /*
+   * Os longhands de `background` repetem a lista quando têm menos valores
+   * do que camadas. Com uma camada a menos, a segunda faixa diagonal do
+   * fundo ficava com o tamanho e a repetição da granulação, e as faixas
+   * da barra lateral perdiam o passo de 26px.
+   */
+  const contaCamadas = (valor: string): number => {
+    let profundidade = 0
+    let camadas = 1
+
+    for (const caractere of valor) {
+      if (caractere === '(') profundidade += 1
+      else if (caractere === ')') profundidade -= 1
+      else if (caractere === ',' && profundidade === 0) camadas += 1
+    }
+
+    return camadas
+  }
+
+  for (const elemento of [page.locator('body'), page.locator('aside')]) {
+    const estilo = await elemento.evaluate((node) => {
+      const cs = getComputedStyle(node)
+
+      return {
+        image: cs.backgroundImage,
+        repeat: cs.backgroundRepeat,
+        size: cs.backgroundSize,
+      }
+    })
+
+    const camadas = contaCamadas(estilo.image)
+    const repeticoes = contaCamadas(estilo.repeat)
+    const tamanhos = contaCamadas(estilo.size)
+
+    expect(camadas).toBeGreaterThan(1)
+    expect(repeticoes).toBe(camadas)
+    expect(tamanhos).toBe(camadas)
+  }
 })

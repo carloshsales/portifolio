@@ -56,8 +56,16 @@ do desenvolvedor.
 O resultado deve transmitir profissionalismo, domínio técnico, organização e
 personalidade.
 
-Não deve parecer um site genérico de desenvolvedor, nem utilizar uma estética
-excessivamente gamer, cyberpunk ou carregada de efeitos.
+Não deve parecer um site genérico de desenvolvedor. Os efeitos visuais são
+permitidos, desde que não comprometam a legibilidade. A regra é **medida**, e
+não um juízo subjectivo: uma textura de fundo é aceite quando o texto do resumo
+mantém o contraste mínimo de 4.5:1 no pior pixel que fica sob ele, com todas as
+camadas compostas.
+
+Esta regra foi revista pela change 016. Deixou de impedir que um tema declare
+uma identidade mais forte, e passou a exigir medição de legibilidade, em vez de
+um limite arbitrário de opacidade. Por isso o tema Game tem texturas mais
+presentes do que tinha na TASK-016, e o tema Comum não muda.
 
 A identidade deve ser moderna, minimalista e visualmente marcante.
 
@@ -227,14 +235,48 @@ cores fixas nos componentes. Os componentes consomem `--color-accent`,
 `--color-surface` e os restantes, e por isso a troca de tema é uma
 mudança de tokens.
 
-**O tema Game** é inspirado em RPGs japoneses modernos: preto profundo
-(`#080808`), superfícies grafite (`#171717`), destaque em amarelo-ouro
-(`#F5B800`), texto em branco envelhecido (`#E8E2D8`) e vermelho escuro
-(`#8D2925`) como elemento decorativo.
+**O tema Game** reproduz a referência que lhe deu origem, o menu de pausa de
+*Yakuza: Like a Dragon*. A paleta foi medida nos pixels dessa imagem, de
+1672 × 941 px, e não descrita de memória. A razão de contraste de cada par é
+calculada com a fórmula WCAG 2.x sobre os valores de `src/styles/themes/game.css`:
 
-> O vermelho escuro do tema Game dá 2.36:1 sobre o fundo principal, e por
+| Papel | Token | Valor | Razão de contraste |
+|---|---|---|---|
+| Fundo principal | `--color-bg` | `#060505` | — |
+| Superfície | `--color-surface` | `#0d0d0d` | — |
+| Destaque principal | `--color-accent` | `#df9a02` | 8.49:1 sobre o fundo |
+| Destaque secundário | `--color-accent-muted` | `#864e03` | decoração (pinceladas) |
+| Texto principal | `--color-text` | `#e5e5e5` | 16.16:1 sobre o fundo |
+| Texto secundário | `--color-text-muted` | `#b8b8b8` | 10.26:1 sobre o fundo |
+| Vermelho decorativo | `--color-danger` | `#702d25` | 2.03:1 — só decoração |
+| Vermelho de interface | `--color-danger-strong` | `#a83a34` | 3.22:1 — elemento de interface |
+| Texto sobre o destaque | `--color-on-accent` | `#060505` | 8.49:1 sobre `#df9a02` |
+
+São dois dourados distintos. O destaque (`#df9a02`) é o do item activo, e o
+secundário (`#864e03`) é o das pinceladas.
+
+O item activo da navegação é um bloco dourado, com o texto e o ícone pretos. O
+recorte angular vem do token `--nav-shape`. A navegação e os títulos usam a
+Barlow Condensed (`--font-display`), em versalete: peso 500 no item activo e
+300 nos inactivos.
+
+As texturas têm a opacidade escolhida pela medição no pior pixel, com as
+camadas compostas:
+
+- o fundo tem granulação a 0.24 e duas faixas diagonais, a 0.02 e 0.035. O
+  texto do resumo (`#b8b8b8`) dá 5.20:1;
+- a barra lateral tem a pincelada dourada do canto superior esquerdo a 0.35,
+  com granulação a 0.16 e faixas a 0.02. O logótipo dá 3.79:1, e o texto
+  secundário 4.58:1.
+
+Cada camada de fundo tem o seu tamanho e a sua repetição. Os longhands
+`background-repeat`, `background-size` e `background-attachment` repetem a
+lista quando têm menos valores do que camadas, e uma camada a menos faz a
+outra herdar o tamanho da granulação.
+
+> O vermelho decorativo do tema Game dá 2.03:1 sobre o fundo principal, e por
 > isso só é usado em decoração. Quando precisa de ser lido como elemento de
-> interface, usa-se a variante `#A83A34`, que dá 3.17:1.
+> interface, usa-se o `--color-danger-strong`, que dá 3.22:1.
 
 ### 3.3 Tipografia
 
@@ -248,8 +290,12 @@ As fontes são carregadas do Google Fonts com `preconnect` e `display=swap`.
 
 > A especificação inicial do projeto indicava **Inter** para os textos. A
 > decisão registrada na `design.md` aprovada da change `001-portfolio-mvp` é
-> **Nunito Sans**, e é a que está implementada em `src/styles/tokens.css` e em
+> **Nunito Sans**, e é a que está implementada em `src/styles/themes/comum.css` e em
 > `index.html`. Prevalece a decisão aprovada.
+
+As famílias de letra são declaradas em cada tema, e não em `tokens.css`. No tema
+Game, os títulos e a navegação usam a Barlow Condensed, carregada do Google Fonts
+com `display=swap` e os pesos 300, 400, 500 e 600. O tema Comum não a usa.
 
 ### 3.4 Componentes e efeitos visuais
 
@@ -260,7 +306,7 @@ Diretrizes:
 - fotografia pessoal em moldura circular;
 - glassmorphism de maneira moderada;
 - animações suaves;
-- efeitos visuais discretos;
+- efeitos visuais medidos contra a legibilidade (ver 1.3);
 - hierarquia visual clara;
 - transições consistentes;
 - elementos de destaque sem excesso de decoração.
@@ -732,7 +778,7 @@ estão em `tasks/TASK-NNN.md`, com uma tarefa por ficheiro.
 | TASK-013 | Diagnóstico-first: falha `lint-staged could not find any staged files` no commit-task de TASK-006 | `ARCHIVED` |
 | TASK-014 | Alargar o conteúdo e construir as secções de Jogos, Artigos e Experimentos | `COMPLETED` |
 | TASK-015 | Adicionar o botão de selecção de tema | `COMPLETED` |
-| TASK-016 | Criar o tema Game | `IN PROGRESS` |
+| TASK-016 | Criar o tema Game | `COMPLETED` |
 
 > **Nota sobre o estado das tarefas.** As tasks 001 a 008 e a 013 estão
 > `ARCHIVED`, em `specs/changes/001-portfolio-mvp/tasks/archive/`. As tasks 009 e
@@ -759,6 +805,22 @@ decisões úteis.
 
 As changes `003-rawspec-v2`, `004-rawspec-branch-per-task` e
 `005-refactor-portfolio-baseline` estão arquivadas em `specs/changes/archive/`.
+
+### 9.4 Change 016 — Reformular o tema Game
+
+Diretório: `specs/changes/016-reformular-o-tema-game/`
+
+Documentos: `proposal.md`, com estado `APPROVED`. A tarefa está em
+`tasks/TASK-001.md`.
+
+Objetivo: reformular o tema Game a partir da referência *Yakuza: Like a Dragon*.
+A paleta passa a ser a medida nos pixels da referência. O item activo passa a
+ser um bloco dourado com texto preto. O recorte angular passa a ser o token
+`--nav-shape`, e a navegação passa a usar a Barlow Condensed.
+
+Esta reformulação é trabalho novo sobre a TASK-016 da change 001. A TASK-016 fica
+intacta, com o estado `COMPLETED` e a verificação `VERIFIED`. A regra de efeitos
+é revista na secção 1.3.
 
 ---
 

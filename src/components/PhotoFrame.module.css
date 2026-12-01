@@ -55,17 +55,17 @@
   inset: 0;
   background: linear-gradient(
     115deg,
-    var(--photo-light, rgba(255, 255, 255, 0.22)) 0%,
+    var(--photo-light, rgba(229, 229, 229, 0.22)) 0%,
     transparent 45%,
     transparent 70%,
-    var(--photo-ink, rgba(0, 0, 0, 0.55)) 100%
+    var(--photo-ink, rgba(6, 5, 5, 0.55)) 100%
   );
   mix-blend-mode: overlay;
   pointer-events: none;
 }
 
 /*
- * O overlay em amarelo envelhecido, em `soft-light`, que dá o tom quente
+ * O overlay dourado, em `soft-light`, que dá o tom quente
  * da paleta e liga a fotografia ao resto da identidade.
  */
 .warmth {
@@ -73,7 +73,7 @@
   inset: 0;
   background: linear-gradient(
     200deg,
-    var(--photo-warm, rgba(201, 149, 37, 0.35)) 0%,
+    var(--photo-warm, rgba(223, 154, 2, 0.35)) 0%,
     transparent 60%
   );
   mix-blend-mode: soft-light;
@@ -90,8 +90,8 @@
   inset: 0;
   background-image: repeating-radial-gradient(
     circle at 0 0,
-    rgba(255, 255, 255, 0.5) 0px,
-    rgba(255, 255, 255, 0.5) 0.5px,
+    var(--photo-grain, rgba(255, 255, 255, 0.5)) 0px,
+    var(--photo-grain, rgba(255, 255, 255, 0.5)) 0.5px,
     transparent 0.5px,
     transparent 2px
   );
@@ -111,7 +111,7 @@
   background: radial-gradient(
     circle at 50% 42%,
     transparent 35%,
-    var(--photo-ink, rgba(0, 0, 0, 0.55)) 100%
+    var(--photo-ink, rgba(6, 5, 5, 0.55)) 100%
   );
   pointer-events: none;
 }

@@ -1,102 +1,76 @@
 /*
  * O tema Game.
  *
- * Identidade inspirada em RPGs japoneses modernos: preto profundo,
- * superfícies grafite, destaque em amarelo-ouro e vermelho escuro como
- * elemento decorativo.
+ * É a identidade do menu de pausa de *Yakuza: Like a Dragon*, que deu
+ * origem ao tema. A paleta foi medida nos pixels dessa referência, de
+ * 1672 × 941 px, com a média das regiões e um filtro de luminância para
+ * separar o fundo do texto.
  *
- * A paleta foi medida para contraste. As razões contra os fundos deste
- * tema:
+ * As razões de contraste são calculadas com a fórmula WCAG 2.x sobre estes
+ * valores:
  *
- *   texto       #E8E2D8 sobre #080808  -> 15.55 (minimo 4.5)
- *   texto       #E8E2D8 sobre #171717  -> 13.92 (minimo 4.5)
- *   secundario  #85817B sobre #080808  ->  5.17 (minimo 4.5)
- *   secundario  #85817B sobre #171717  ->  4.63 (minimo 4.5)
- *   destaque    #F5B800 sobre #080808  -> 11.20 (minimo 3)
- *   destaque    #F5B800 sobre #171717  -> 10.02 (minimo 3)
- *   sobre o     #080808 sobre #F5B800  -> 11.20 (minimo 4.5)
- *   destaque
- *   vermelho    #8D2925 sobre #080808  ->  2.36 (minimo 3)
+ *   texto                 #e5e5e5 sobre #060505  -> 16.16 (minimo 4.5)
+ *   secundario            #b8b8b8 sobre #060505  -> 10.26 (minimo 4.5)
+ *   destaque              #df9a02 sobre #060505  ->  8.49 (minimo 3)
+ *   sobre o destaque      #060505 sobre #df9a02  ->  8.49 (minimo 4.5)
+ *   vermelho de interface #a83a34 sobre #060505  ->  3.22 (minimo 3)
+ *   vermelho decorativo   #702d25 sobre #060505  ->  2.03 (so decoracao)
  *
- * O vermelho decorativo fica abaixo de 3:1, e por isso só é usado em
- * elementos decorativos. Quando precisa de ser lido como elemento de
- * interface, usa-se o `--color-danger-strong`, que da 3.17 sobre o fundo
- * principal.
+ * O vermelho decorativo fica abaixo de 3:1, e por isso só é usado como
+ * decoração. Quando tem de ser lido como elemento de interface, usa-se o
+ * `--color-danger-strong`.
  */
 
 [data-theme='game'] {
+  /* Tipografia. A Barlow Condensed é a família da navegação e dos títulos. */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-heading: var(--font-display);
+  --font-body: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Courier New', monospace;
+
   /* Paleta */
-  --color-bg: #080808;
-  --color-surface: #171717;
-  --color-accent: #f5b800;
-  --color-accent-muted: #c99525;
-  --color-text: #e8e2d8;
-  --color-text-muted: #85817b;
-  --color-danger: #8d2925;
+  --color-bg: #060505;
+  --color-surface: #0d0d0d;
+  --color-accent: #df9a02;
+  --color-accent-muted: #864e03;
+  --color-text: #e5e5e5;
+  --color-text-muted: #b8b8b8;
+  --color-danger: #702d25;
   --color-danger-strong: #a83a34;
-  --color-on-accent: #080808;
+  --color-on-accent: #060505;
 
   /* Transparências sobre a cor de destaque */
-  --color-accent-soft: rgba(245, 184, 0, 0.12);
-  --color-accent-border: rgba(245, 184, 0, 0.4);
-  --color-accent-hover: rgba(245, 184, 0, 0.25);
-  --color-accent-faint: rgba(245, 184, 0, 0.05);
-  --color-accent-outline: rgba(245, 184, 0, 0.35);
+  --color-accent-soft: rgba(223, 154, 2, 0.14);
+  --color-accent-border: rgba(223, 154, 2, 0.45);
+  --color-accent-hover: rgba(223, 154, 2, 0.28);
+  --color-accent-faint: rgba(223, 154, 2, 0.07);
+  --color-accent-outline: rgba(223, 154, 2, 0.4);
 
   /* Superfícies, bordas e sombras */
-  --color-surface-raised: rgba(232, 226, 216, 0.03);
-  --color-overlay: rgba(232, 226, 216, 0.06);
-  --color-border: rgba(232, 226, 216, 0.08);
-  --color-border-soft: rgba(232, 226, 216, 0.06);
+  --color-surface-raised: rgba(229, 229, 229, 0.03);
+  --color-overlay: rgba(229, 229, 229, 0.06);
+  --color-border: rgba(229, 229, 229, 0.08);
+  --color-border-soft: rgba(229, 229, 229, 0.06);
   --color-shadow: rgba(0, 0, 0, 0.55);
   --color-shadow-soft: rgba(0, 0, 0, 0.45);
 
   /*
-   * A navegação do tema Game tem faixas diagonais. O recorte é feito com
-   * `clip-path`, e a faixa é uma cor própria, para que a barra de
-   * destaque se destaque sobre o fundo.
+   * O recorte do item activo. A ponta tem profundidade fixa em `rem`: com
+   * uma percentagem, o recorte de 18% do tema Comum fica quase horizontal
+   * na barra larga, e um recorte de 50% corta o ícone no ecrã estreito.
    */
-  --nav-accent-bar: rgba(245, 184, 0, 0.9);
-  --nav-texture: rgba(232, 226, 216, 0.04);
-  --nav-cut: 1.25rem;
+  --nav-shape: polygon(0 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 0 100%);
 
   /*
-   * A textura de pinceladas da barra lateral: faixas diagonais ténues,
-   * que sugerem a arquitectura urbana sem competir com o texto. É um
-   * gradiente, e por isso não há imagem para descarregar.
-   */
-  --nav-texture-image: repeating-linear-gradient(
-    118deg,
-    rgba(232, 226, 216, 0.014) 0px,
-    rgba(232, 226, 216, 0.014) 2px,
-    transparent 2px,
-    transparent 26px
-  );
-
-  /* A fotografia tem um tratamento cinematográfico neste tema */
-  --photo-ink: rgba(8, 8, 8, 0.55);
-  --photo-warm: rgba(201, 149, 37, 0.35);
-  --photo-light: rgba(232, 226, 216, 0.22);
-  --photo-grain-opacity: 0.16;
-  --photo-saturation: 0.55;
-  --photo-contrast: 1.15;
-
-  /*
-   * O fundo do tema Game: granulação cinematográfica e faixas diagonais
-   * que sugerem fachadas urbanas. As duas camadas são gradientes, e por
-   * isso não há imagem para carregar.
-   *
-   * A granulação é a primeira camada, e é a que se repete. As faixas são
-   * a segunda, e ocupam a viewport uma só vez.
-   *
-   * As duas são muito ténues. A granulação é o que dá o ar de cinema, e
-   * a leitura do texto tem de continuar imediata: a opacidade baixa
-   * evita que a granulação compita com o conteúdo.
+   * O fundo do corpo: granulação cinematográfica e duas faixas diagonais,
+   * que são as arestas dos painéis do menu. A granulação está em 0.24, e as
+   * faixas em 0.02 e 0.035. No pior pixel, o texto do resumo (#b8b8b8) dá
+   * 5.20:1.
    */
   --bg-texture: repeating-radial-gradient(
     circle at 0 0,
-    rgba(232, 226, 216, 0.16) 0px,
-    rgba(232, 226, 216, 0.16) 0.5px,
+    rgba(229, 229, 229, 0.24) 0px,
+    rgba(229, 229, 229, 0.24) 0.5px,
     transparent 0.5px,
     transparent 3px
   );
@@ -105,16 +79,54 @@
       118deg,
       transparent 0%,
       transparent 62%,
-      rgba(232, 226, 216, 0.008) 62%,
-      rgba(232, 226, 216, 0.008) 64%,
+      rgba(229, 229, 229, 0.02) 62%,
+      rgba(229, 229, 229, 0.02) 64%,
       transparent 64%
     ),
     linear-gradient(
       118deg,
       transparent 0%,
       transparent 78%,
-      rgba(201, 149, 37, 0.008) 78%,
-      rgba(201, 149, 37, 0.008) 80%,
+      rgba(134, 78, 3, 0.035) 78%,
+      rgba(134, 78, 3, 0.035) 80%,
       transparent 80%
     );
+
+  /*
+   * A barra lateral: granulação, faixas e a pincelada dourada do canto
+   * superior esquerdo, de cima para baixo. A granulação é mais fraca do que
+   * no fundo, porque a barra tem o logótipo e a navegação. No pior pixel, o
+   * logótipo (#df9a02) dá 3.79:1 sobre a pincelada, e o texto secundário
+   * (#b8b8b8) dá 4.58:1.
+   */
+  --nav-texture-image:
+    repeating-radial-gradient(
+      circle at 0 0,
+      rgba(229, 229, 229, 0.16) 0px,
+      rgba(229, 229, 229, 0.16) 0.5px,
+      transparent 0.5px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      118deg,
+      rgba(229, 229, 229, 0.02) 0px,
+      rgba(229, 229, 229, 0.02) 2px,
+      transparent 2px,
+      transparent 26px
+    ),
+    linear-gradient(
+      118deg,
+      rgba(134, 78, 3, 0.35) 0%,
+      rgba(134, 78, 3, 0.35) 12%,
+      rgba(134, 78, 3, 0) 30%
+    );
+
+  /* A fotografia tem um tratamento cinematográfico neste tema */
+  --photo-ink: rgba(6, 5, 5, 0.55);
+  --photo-warm: rgba(223, 154, 2, 0.35);
+  --photo-light: rgba(229, 229, 229, 0.22);
+  --photo-grain: rgba(229, 229, 229, 0.5);
+  --photo-grain-opacity: 0.16;
+  --photo-saturation: 0.55;
+  --photo-contrast: 1.15;
 }

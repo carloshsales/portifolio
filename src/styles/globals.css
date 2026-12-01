@@ -27,6 +27,16 @@ html {
   --nav-height-mobile: 4.75rem;
 }
 
+/*
+ * O recorte do item activo. O valor por omissão é o recorte do tema Comum,
+ * e cada tema pode declarar o seu. A especificidade é zero de propósito: um
+ * `:root` aqui, depois dos temas, ganharia ao `[data-theme='game']` pela
+ * ordem, e anularia o recorte do tema Game.
+ */
+:where(:root) {
+  --nav-shape: polygon(0 0, 100% 18%, 100% 100%, 0 100%);
+}
+
 body {
   min-height: 100vh;
   background-color: var(--color-bg);
@@ -44,13 +54,19 @@ body {
    * As camadas estão em `background-image` do `body`, e não num
    * pseudo-elemento, para que a área de conteúdo, que tem a sua própria
    * barra de rolagem, continue a assentar sobre elas.
+   *
+   * O `--bg-facades` do tema Game tem duas camadas, e por isso os
+   * longhands têm três valores: um por camada. Com menos valores, o CSS
+   * repete a lista, e a segunda faixa diagonal ficava com o tamanho e o
+   * repetición da granulação.
    */
   background-image: var(--bg-texture, none), var(--bg-facades, none);
-  background-repeat: repeat, no-repeat;
+  background-repeat: repeat, no-repeat, no-repeat;
   background-size:
     3px 3px,
+    100% 100%,
     100% 100%;
-  background-attachment: fixed, fixed;
+  background-attachment: fixed, fixed, fixed;
 }
 
 h1,

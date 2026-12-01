@@ -1,8 +1,8 @@
 /*
  * Os tokens do projecto.
  *
- * As cores vivem em `themes/`, por tema. Este ficheiro define a
- * estrutura comum — tipografia, pesos, escalas, espaçamento,
+ * As cores e as famílias de letra vivem em `themes/`, por tema. Este
+ * ficheiro define a estrutura comum — pesos, escalas, espaçamento,
  * breakpoints, foco e alvo de toque.
  *
  * Os temas são importados por `globals.css`, e não aqui. Uma regra do
@@ -11,11 +11,8 @@
  */
 
 :root {
-  /* Tipografia */
-  --font-heading: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Courier New', monospace;
-
+  /* Pesos e escalas tipográficas. As famílias de letra vivem nos temas. */
+  --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
