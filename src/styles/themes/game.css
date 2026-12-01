@@ -121,7 +121,8 @@
       rgba(134, 78, 3, 0) 30%
     );
 
-  /* A fotografia tem um tratamento cinematográfico neste tema */
+  /*
+   * A fotografia tem um tratamento cinematográfico neste tema */
   --photo-ink: rgba(6, 5, 5, 0.55);
   --photo-warm: rgba(223, 154, 2, 0.35);
   --photo-light: rgba(229, 229, 229, 0.22);
@@ -129,4 +130,38 @@
   --photo-grain-opacity: 0.16;
   --photo-saturation: 0.55;
   --photo-contrast: 1.15;
+
+  /*
+   * Superfície. As superfícies do tema Game não têm raio: as arestas são
+   * rectas, e o corte angular vem do `--card-shape`.
+   */
+  --surface-radius: 0;
+  --surface-border: 1px solid var(--color-border);
+  --surface-shadow: 0 8px 24px var(--color-shadow-soft);
+  --chip-radius: 0;
+  --button-radius: 0;
+  --panel-radius: 0;
+
+  /*
+   * Forma. Os cortes angulares, com a ponta no lado direito, como as
+   * arestas dos painéis do menu de pausa.
+   */
+  --card-shape: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
+  --panel-shape: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%);
+  --chip-shape: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
+
+  /*
+   * Disposição. A barra é mais larga do que a do tema Comum, porque os
+   * itens são painéis com altura, e não linhas.
+   */
+  --sidebar-width: 22rem;
+  --card-gap: var(--space-4);
+  --panel-padding: var(--space-4);
+
+  /*
+   * Tipografia. A Barlow Condensed já é a família de display; o
+   * espaçamento entre letras é o que fecha a voz do menu.
+   */
+  --tracking-wide: 0.12em;
+  --tracking-label: 0.16em;
 }

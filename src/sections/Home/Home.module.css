@@ -36,8 +36,9 @@
   display: inline-flex;
   align-items: center;
   padding: var(--space-3) var(--space-6);
-  border-radius: 999px;
+  border-radius: var(--button-radius);
   font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-wide);
   text-decoration: none;
   transition:
     transform 150ms ease,

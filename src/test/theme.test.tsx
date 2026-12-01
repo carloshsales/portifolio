@@ -564,3 +564,114 @@ describe('tokens dos temas', () => {
     expect(ligacao).toContain('display=swap')
   })
 })
+
+/*
+ * As quatro familias de tokens que cada tema pode redefinir: superficie,
+ * forma, disposicao e tipografia. Os valores por omissao sao os valores
+ * actuais, para que um tema que nao declara nada mantenha o aspecto de
+ * hoje.
+ */
+describe('familias de tokens por tema', () => {
+  it('os valores por omissão são os valores actuais', async () => {
+    const globals = declarationsOf(await readSource('../styles/globals.css'), ':where(:root)')
+
+    expect(globals).toMatchObject({
+      '--surface-radius': '0.75rem',
+      '--surface-border': '1px solid var(--color-overlay)',
+      '--surface-shadow': 'none',
+      '--chip-radius': '999px',
+      '--button-radius': '999px',
+      '--panel-radius': '0.5rem',
+      '--card-shape': 'none',
+      '--panel-shape': 'none',
+      '--chip-shape': 'none',
+      '--sidebar-width': '300px',
+      '--card-gap': 'var(--space-6)',
+      '--panel-padding': 'var(--space-3)',
+      '--tracking-wide': 'normal',
+      '--tracking-label': '0.04em',
+    })
+  })
+
+  it('a largura da barra lateral por omissão é a que estava escrita à mão', async () => {
+    const globals = declarationsOf(await readSource('../styles/globals.css'), ':where(:root)')
+
+    expect(globals['--sidebar-width']).toBe('300px')
+  })
+
+  it('o tema Game declara as suas formas, de superfície, disposição e tipografia', async () => {
+    const game = declarationsOf(
+      await readSource('../styles/themes/game.css'),
+      "[data-theme='game']",
+    )
+
+    expect(game).toMatchObject({
+      '--surface-radius': '0',
+      '--chip-radius': '0',
+      '--button-radius': '0',
+      '--panel-radius': '0',
+      '--sidebar-width': '22rem',
+    })
+    expect(game['--card-shape']).toMatch(/^polygon\(/)
+    expect(game['--panel-shape']).toMatch(/^polygon\(/)
+    expect(game['--chip-shape']).toMatch(/^polygon\(/)
+  })
+
+  it('o tema Comum não declara as formas, e herda as por omissão', async () => {
+    const comum = declarationsOf(
+      await readSource('../styles/themes/comum.css'),
+      "[data-theme='comum']",
+    )
+
+    expect(comum).not.toHaveProperty('--surface-radius')
+    expect(comum).not.toHaveProperty('--card-shape')
+    expect(comum).not.toHaveProperty('--sidebar-width')
+  })
+
+  it('a largura da barra lateral é lida do token, e não escrita à mão', async () => {
+    const sidebar = await readSource('../components/Sidebar.module.css')
+    const root = await readSource('../routes/__root.module.css')
+
+    expect(sidebar).toContain('width: var(--sidebar-width)')
+    expect(root).toContain('margin-left: var(--sidebar-width)')
+    // O valor antigo, escrito à mão, não pode ficar em nenhum dos dois.
+    expect(sidebar).not.toMatch(/width:\s*300px/)
+    expect(root).not.toMatch(/margin-left:\s*300px/)
+  })
+
+  it('os componentes consomem os tokens, e não valores escritos à mão', async () => {
+    const ficheiros = [
+      '../components/Sidebar.module.css',
+      '../components/ThemeSwitcher.module.css',
+      '../components/Section.module.css',
+      '../routes/__root.module.css',
+      '../sections/Home/Home.module.css',
+      '../sections/Projects/Projects.module.css',
+      '../sections/Games/Games.module.css',
+      '../sections/Articles/Articles.module.css',
+      '../sections/Experiments/Experiments.module.css',
+      '../sections/Skills/Skills.module.css',
+      '../sections/Contact/Contact.module.css',
+    ]
+
+    for (const ficheiro of ficheiros) {
+      const css = await readSource(ficheiro)
+
+      // Nenhum raio escrito à mão: ou é token, ou é o 50% da moldura
+      // circular da fotografia.
+      const raios = css.match(/border-radius:\s*([^;]+);/g) ?? []
+
+      for (const raio of raios) {
+        const valor = raio
+          .replace(/border-radius:\s*/, '')
+          .replace(/;$/, '')
+          .trim()
+
+        expect(
+          valor.startsWith('var(') || valor === '50%' || valor === '1px',
+          `${ficheiro} tem um raio escrito à mão: ${valor}`,
+        ).toBe(true)
+      }
+    }
+  })
+})
