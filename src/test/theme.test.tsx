@@ -417,3 +417,150 @@ describe('acessibilidade do selector de tema', () => {
     expect(results.violations).toEqual([])
   })
 })
+
+type ReadFileSync = (caminho: URL, codificacao: 'utf8') => string
+
+async function readSource(caminhoRelativo: string): Promise<string> {
+  const { readFileSync } = await vi.importActual<{ readFileSync: ReadFileSync }>('node:fs')
+
+  return readFileSync(new URL(caminhoRelativo, import.meta.url), 'utf8')
+}
+
+/*
+ * Lê as propriedades personalizadas de um bloco do CSS, sem comentários.
+ *
+ * O Vitest não processa CSS: um `import` de `.css?raw` devolve uma string
+ * vazia. E o jsdom não resolve `var()` nem as propriedades declaradas em
+ * folhas de estilo. Por isso o teste lê o ficheiro e verifica o contrato
+ * dos tokens. A cor e o recorte calculados pelo browser são medidos em
+ * `e2e/theme.spec.ts`.
+ */
+function declarationsOf(css: string, seletor: string): Record<string, string> {
+  const codigo = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const inicio = codigo.indexOf(`${seletor} {`)
+
+  if (inicio === -1) {
+    throw new Error(`Bloco não encontrado: ${seletor}`)
+  }
+
+  const abre = codigo.indexOf('{', inicio)
+  const fecha = codigo.indexOf('}', abre)
+  const corpo = codigo.slice(abre + 1, fecha)
+  const declaracoes: Record<string, string> = {}
+
+  for (const [, nome, valor] of corpo.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+    declaracoes[nome] = valor.replace(/\s+/g, ' ').trim()
+  }
+
+  return declaracoes
+}
+
+describe('tokens dos temas', () => {
+  it('o tema Game declara a paleta medida na referência', async () => {
+    const game = declarationsOf(
+      await readSource('../styles/themes/game.css'),
+      "[data-theme='game']",
+    )
+
+    expect(game).toMatchObject({
+      '--color-bg': '#060505',
+      '--color-surface': '#0d0d0d',
+      '--color-accent': '#df9a02',
+      '--color-accent-muted': '#864e03',
+      '--color-text': '#e5e5e5',
+      '--color-text-muted': '#b8b8b8',
+      '--color-danger': '#702d25',
+      '--color-danger-strong': '#a83a34',
+      '--color-on-accent': '#060505',
+    })
+  })
+
+  it('o tema Game recalcula as transparências sobre o destaque medido', async () => {
+    const game = declarationsOf(
+      await readSource('../styles/themes/game.css'),
+      "[data-theme='game']",
+    )
+
+    expect(game).toMatchObject({
+      '--color-accent-soft': 'rgba(223, 154, 2, 0.14)',
+      '--color-accent-border': 'rgba(223, 154, 2, 0.45)',
+      '--color-accent-hover': 'rgba(223, 154, 2, 0.28)',
+      '--color-accent-faint': 'rgba(223, 154, 2, 0.07)',
+      '--color-accent-outline': 'rgba(223, 154, 2, 0.4)',
+    })
+  })
+
+  it('o tema Comum mantém a paleta e as famílias de letra actuais', async () => {
+    const comum = declarationsOf(
+      await readSource('../styles/themes/comum.css'),
+      "[data-theme='comum']",
+    )
+
+    expect(comum).toMatchObject({
+      '--color-bg': '#171717',
+      '--color-surface': '#222222',
+      '--color-accent': '#ff922b',
+      '--color-text': '#f5f5f5',
+      '--color-text-muted': '#b8b8b8',
+      '--color-on-accent': '#171717',
+      '--font-heading': "'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif",
+      '--font-body': "'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
+      '--font-mono': "'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Courier New', monospace",
+    })
+    expect(comum).not.toHaveProperty('--font-display')
+  })
+
+  it('as famílias de letra descem dos tokens comuns para os temas', async () => {
+    const tokens = declarationsOf(await readSource('../styles/tokens.css'), ':root')
+
+    expect(tokens).not.toHaveProperty('--font-heading')
+    expect(tokens).not.toHaveProperty('--font-body')
+    expect(tokens).not.toHaveProperty('--font-mono')
+  })
+
+  it('o tema Game usa a Barlow Condensed nos títulos e na navegação', async () => {
+    const game = declarationsOf(
+      await readSource('../styles/themes/game.css'),
+      "[data-theme='game']",
+    )
+
+    expect(game['--font-display']).toContain('Barlow Condensed')
+    expect(game['--font-heading']).toBe('var(--font-display)')
+  })
+
+  it('o --nav-shape tem por omissão o recorte actual, e o tema Game declara o seu', async () => {
+    const globals = declarationsOf(await readSource('../styles/globals.css'), ':where(:root)')
+    const game = declarationsOf(
+      await readSource('../styles/themes/game.css'),
+      "[data-theme='game']",
+    )
+    const comum = declarationsOf(
+      await readSource('../styles/themes/comum.css'),
+      "[data-theme='comum']",
+    )
+
+    expect(globals['--nav-shape']).toBe('polygon(0 0, 100% 18%, 100% 100%, 0 100%)')
+    expect(game['--nav-shape']).toMatch(/^polygon\(/)
+    expect(game['--nav-shape']).not.toBe(globals['--nav-shape'])
+    expect(comum).not.toHaveProperty('--nav-shape')
+  })
+
+  it('a ordem de importação põe os temas depois dos tokens, e o Game depois do Comum', async () => {
+    const globals = await readSource('../styles/globals.css')
+    const themes = await readSource('../styles/themes/index.css')
+
+    expect(globals).toMatch(/@import '\.\/tokens\.css';[\s\S]*@import '\.\/themes\/index\.css';/)
+    expect(themes).toMatch(/@import '\.\/comum\.css';[\s\S]*@import '\.\/game\.css';/)
+  })
+
+  it('a Barlow Condensed é carregada em index.html, na mesma ligação das outras fontes', async () => {
+    const html = await readSource('../../index.html')
+    const padrao = /href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/
+    const ligacao = html.match(padrao)?.[1] ?? ''
+
+    expect(ligacao).toContain('family=Barlow+Condensed:wght@300;400;500;600')
+    expect(ligacao).toContain('family=Nunito+Sans')
+    expect(ligacao).toContain('family=Manrope')
+    expect(ligacao).toContain('display=swap')
+  })
+})

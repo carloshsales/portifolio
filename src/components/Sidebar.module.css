@@ -4,13 +4,20 @@
   gap: var(--space-8);
   background: var(--color-surface);
   /*
-   * A textura de pinceladas e tinta é feita em CSS, com gradientes
-   * diagonais ténues. Ela é subtle o suficiente para não competir com o
-   * conteúdo, e só existe no tema Game.
+   * A textura do tema Game é feita em CSS, com gradientes. A primeira
+   * camada é a granulação, que se repete em blocos de 3px, a segunda são as
+   * faixas diagonais, e a terceira a pincelada dourada.
+   *
+   * As faixas têm o tamanho automatico, para que o periodo de 26px do
+   * gradiente se mantenha. Com `100% 100%`, o ladrilho era esticado pela
+   * altura da barra, e as faixas deixavam de ter o passo documentado.
    */
   background-image: var(--nav-texture-image, none);
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
+  background-repeat: repeat, repeat, no-repeat;
+  background-size:
+    3px 3px,
+    auto,
+    100% 100%;
 }
 
 .brand {
@@ -90,17 +97,50 @@
 }
 
 /*
- * No tema Game, o item activo recebe uma barra dourada com um canto
- * recortado. A barra é um pseudo-elemento, e o recorte é feito com
- * `clip-path`, para que a forma diagonal não precise de imagem.
+ * No tema Comum, o item activo leva uma barra fina à esquerda, recortada
+ * pelo `--nav-shape`. No tema Game, a barra não aparece, e o próprio item
+ * é o bloco dourado (ver a regra do tema Game, mais abaixo).
  */
 .navLinkActive::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
   width: 3px;
-  background: var(--nav-accent-bar, var(--color-accent));
-  clip-path: polygon(0 0, 100% 18%, 100% 100%, 0 100%);
+  background: var(--color-accent);
+  clip-path: var(--nav-shape);
+}
+
+/*
+ * No tema Game, o item activo é um bloco dourado, com o texto e o ícone
+ * pretos, como na referência. A navegação usa a Barlow Condensed em
+ * versalete: peso 300 nos itens inactivos e 500 no activo.
+ */
+[data-theme='game'] .navLink {
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-light);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+[data-theme='game'] .navLinkActive,
+[data-theme='game'] .navLinkActive:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  clip-path: var(--nav-shape);
+  font-weight: var(--font-weight-medium);
+}
+
+[data-theme='game'] .navLinkActive::before {
+  display: none;
+}
+
+/*
+ * O recorte corta o contorno de foco, que fica fora da caixa do item. Com
+ * o foco por teclado, o recorte é suspenso, para que o contorno apareça.
+ */
+[data-theme='game'] .navLinkActive:focus-visible {
+  clip-path: none;
 }
 
 .navIcon {
