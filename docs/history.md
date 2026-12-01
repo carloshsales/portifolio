@@ -795,3 +795,12 @@ Registro append-only de decisões, eventos e detalhes relevantes. Entradas nunca
 - Motivo: TASK-015 concluida e verificada.
 - Impacto: não informado
 - Evidência: não informada
+
+## 2026-11-30 — Decisão — Criar o tema Game (RPG japonês / Yakuza)
+
+- Autor: Carlos Henrique
+- Origem: sessão
+- Decisão: Adicionado o tema Game como segundo tema seleccionável, com mecanismo data-theme no <html>, persistência em localStorage e componente reutilizável PhotoFrame com tratamento cinematográfico por CSS. O limite do bundle foi levantado de 400 kB para 450 kB, porque cada tema acrescenta o seu bloco de tokens e texturas, e ainda faltam três temas (Quadrinhos HQ, Vaporwave e Blueprint). O tema Comum mantém-se intacto.
+- Motivo: Adicionado o tema Game como segundo tema seleccionável, com mecanismo data-theme no <html>, persistência em localStorage e componente reutilizável PhotoFrame com tratamento cinematográfico por CSS. O limite do bundle foi levantado de 400 kB para 450 kB, porque cada tema acrescenta o seu bloco de tokens e texturas, e ainda faltam três temas (Quadrinhos HQ, Vaporwave e Blueprint). O tema Comum mantém-se intacto.
+- Impacto: não informado
+- Evidência: não informada

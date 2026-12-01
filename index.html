@@ -10,6 +10,34 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@600;700&amp;display=swap"
     />
+    <script>
+      /*
+       * Aplica o tema guardado antes da primeira pintura, para que a
+       * página não apareça com o tema errado e depois mude.
+       *
+       * O script é deliberadamente mínimo e não pode falhar: um erro aqui
+       * deixa o tema por omissão, que é o tema Comum. O `localStorage`
+       * lança em modo privado de alguns browsers, e quando as cookies
+       * estão bloqueadas, e por isso o acesso é fechado.
+       */
+      ;(function () {
+        var STORAGE_KEY = 'portfolio-theme'
+        var IMPLEMENTED = ['comum', 'game']
+
+        try {
+          var stored = window.localStorage.getItem(STORAGE_KEY)
+
+          if (IMPLEMENTED.indexOf(stored) !== -1) {
+            document.documentElement.setAttribute('data-theme', stored)
+            return
+          }
+        } catch (error) {
+          // O armazenamento não está disponível. Fica o tema por omissão.
+        }
+
+        document.documentElement.setAttribute('data-theme', 'comum')
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -345,15 +345,26 @@ test('com nome, renderiza fotografia com dimensões e estilo corretos em desktop
   const naturalWidth = await photo.evaluate((element) => (element as HTMLImageElement).naturalWidth)
   expect(naturalWidth).toBeGreaterThan(0)
 
-  const styles = await photo.evaluate((element) => {
+  /*
+   * A fotografia é renderizada pelo `PhotoFrame`, que é quem define a
+   * moldura circular e o corte da imagem. A forma visível é a do
+   * invólucro, e não a da imagem, que é rectangular por natureza.
+   */
+  const frame = photo.locator('..')
+  const styles = await frame.evaluate((element) => {
     const computed = window.getComputedStyle(element)
+    const image = element.querySelector('img')
+    const imageStyles = image === null ? null : window.getComputedStyle(image)
+
     return {
       borderRadius: computed.borderRadius,
-      objectFit: computed.objectFit,
+      overflow: computed.overflow,
+      objectFit: imageStyles?.objectFit ?? null,
     }
   })
 
   expect(styles.borderRadius).toBe('50%')
+  expect(styles.overflow).toBe('hidden')
   expect(styles.objectFit).toBe('cover')
 })
 

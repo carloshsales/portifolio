@@ -1,4 +1,17 @@
+/*
+ * A ordem das importações importa.
+ *
+ * Os temas vêm depois dos tokens, e não antes. O bloco `:root` de
+ * `tokens.css` e os blocos de tema têm a mesma especificidade, e por isso
+ * ganha o que vem por último: com os temas antes, a paleta de `:root`
+ * anularia a do tema activo.
+ *
+ * Por outro lado, o `@import` tem de vir antes de qualquer regra, e é
+ * por isso que a importação dos temas vive aqui, e não em
+ * `tokens.css`, que já tem regras.
+ */
 @import './tokens.css';
+@import './themes/index.css';
 @import './reset.css';
 
 html {
@@ -23,6 +36,21 @@ body {
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-normal);
   -webkit-font-smoothing: antialiased;
+  /*
+   * O fundo do tema Game recebe a granulação cinematográfica e as faixas
+   * diagonais ténues que sugerem a arquitectura urbana. São gradientes, e
+   * por isso não há imagem para carregar.
+   *
+   * As camadas estão em `background-image` do `body`, e não num
+   * pseudo-elemento, para que a área de conteúdo, que tem a sua própria
+   * barra de rolagem, continue a assentar sobre elas.
+   */
+  background-image: var(--bg-texture, none), var(--bg-facades, none);
+  background-repeat: repeat, no-repeat;
+  background-size:
+    3px 3px,
+    100% 100%;
+  background-attachment: fixed, fixed;
 }
 
 h1,

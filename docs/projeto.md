@@ -202,6 +202,40 @@ texto claro.
 A combinação de texto claro com fundo laranja tem contraste insuficiente para
 texto normal. Quando necessário, utiliza-se texto grafite sobre o laranja.
 
+### 3.2.1 Temas
+
+A paleta acima é a do tema **Comum**, que é o tema por omissão. O
+portfólio tem um selector de tema, e cada tema define a sua paleta num
+bloco próprio, em `src/styles/themes/`.
+
+O tema activo é escolhido pelo atributo `data-theme` no elemento `<html>`,
+e a selecção é guardada em `localStorage`, sob a chave `portfolio-theme`.
+
+| Tema | Estado |
+|---|---|
+| Comum | Implementado |
+| Game | Implementado |
+| Quadrinhos HQ | Anunciado, por implementar |
+| Vaporwave | Anunciado, por implementar |
+| Blueprint | Anunciado, por implementar |
+
+**Um tema por implementar não é clicável.** Aparece no menu desativado, e
+só passa a ser implementado na sua própria task.
+
+**A paleta de cada tema é definida por tokens semânticos**, e não por
+cores fixas nos componentes. Os componentes consomem `--color-accent`,
+`--color-surface` e os restantes, e por isso a troca de tema é uma
+mudança de tokens.
+
+**O tema Game** é inspirado em RPGs japoneses modernos: preto profundo
+(`#080808`), superfícies grafite (`#171717`), destaque em amarelo-ouro
+(`#F5B800`), texto em branco envelhecido (`#E8E2D8`) e vermelho escuro
+(`#8D2925`) como elemento decorativo.
+
+> O vermelho escuro do tema Game dá 2.36:1 sobre o fundo principal, e por
+> isso só é usado em decoração. Quando precisa de ser lido como elemento de
+> interface, usa-se a variante `#A83A34`, que dá 3.17:1.
+
 ### 3.3 Tipografia
 
 | Uso | Família |
@@ -696,7 +730,9 @@ estão em `tasks/TASK-NNN.md`, com uma tarefa por ficheiro.
 | TASK-011 | Transformar o portfólio numa aplicação multi-página | `IN PROGRESS` |
 | TASK-012 | Manter a publicação em espera | `PENDING` |
 | TASK-013 | Diagnóstico-first: falha `lint-staged could not find any staged files` no commit-task de TASK-006 | `ARCHIVED` |
-| TASK-014 | Alargar o conteúdo e construir as secções de Jogos, Artigos e Experimentos | `PENDING` |
+| TASK-014 | Alargar o conteúdo e construir as secções de Jogos, Artigos e Experimentos | `COMPLETED` |
+| TASK-015 | Adicionar o botão de selecção de tema | `COMPLETED` |
+| TASK-016 | Criar o tema Game | `IN PROGRESS` |
 
 > **Nota sobre o estado das tarefas.** As tasks 001 a 008 e a 013 estão
 > `ARCHIVED`, em `specs/changes/001-portfolio-mvp/tasks/archive/`. As tasks 009 e
