@@ -196,21 +196,31 @@ describe('App', () => {
     expect(className.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(2)
   })
 
-  it('renders one decorative icon per navigation link', async () => {
+  it('renders decorative icons per navigation link', async () => {
     await renderAt('/')
 
     const navigation = getNavigation()
     const links = Array.from(navigation.querySelectorAll('a'))
 
     expect(links).toHaveLength(SECTION_ROUTES.length)
-    expect(navigation.querySelectorAll('svg')).toHaveLength(SECTION_ROUTES.length)
 
     for (const link of links) {
-      const icons = link.querySelectorAll('svg')
+      const icons = Array.from(link.querySelectorAll('svg'))
 
-      expect(icons).toHaveLength(1)
-      expect(icons[0]).toHaveAttribute('aria-hidden', 'true')
-      expect(icons[0]).toHaveAttribute('focusable', 'false')
+      /*
+       * A navegação carrega os dois conjuntos de ícones, um de traço e um
+       * cheio, e o CSS escolhe qual mostrar conforme o tema. O jsdom não
+       * processa CSS, e por isso a visibilidade é verificada no E2E.
+       *
+       * O que importa aqui é o contrato do DOM: cada link tem os dois
+       * conjuntos, e todos são decorativos.
+       */
+      expect(icons.length).toBeGreaterThanOrEqual(2)
+
+      for (const icon of icons) {
+        expect(icon).toHaveAttribute('aria-hidden', 'true')
+        expect(icon).toHaveAttribute('focusable', 'false')
+      }
     }
   })
 
@@ -221,6 +231,17 @@ describe('App', () => {
 
     expect(skipLink).toHaveAttribute('href', '#conteudo')
     expect(document.querySelector('main#conteudo')).toBeInTheDocument()
+  })
+
+  it('não renderiza o selector de tema', async () => {
+    /*
+     * O selector foi retirado da barra lateral, por agora. O componente
+     * continua no repositório, e `src/test/theme.test.tsx` continua a
+     * testar o seu comportamento.
+     */
+    await renderAt('/')
+
+    expect(screen.queryByRole('button', { name: /^Tema:/ })).not.toBeInTheDocument()
   })
 
   it('não renderiza fotografia quando o perfil não tem nome', async () => {

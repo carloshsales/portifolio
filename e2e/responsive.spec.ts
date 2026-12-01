@@ -121,9 +121,19 @@ test('abaixo de 1024px, cada link mostra só o ícone e mantém o rótulo no DOM
   for (const route of ROUTES) {
     const link = menu.getByRole('link', { name: route.label, exact: true })
 
-    await expect(link.locator('svg')).toBeVisible()
-    await expect(link.locator('span')).toHaveText(route.label)
-    await expect(link.locator('span')).toBeHidden()
+    /*
+     * A navegação carrega os dois conjuntos de ícones, um de traço e um
+     * cheio, e o CSS mostra só o do tema activo. A afirmação é que há um
+     * ícone visível, e não que há um único ícone.
+     *
+     * O invólucro do ícone e o rótulo são ambos `span`, e por isso o
+     * rótulo é procurado pelo texto.
+     */
+    const rotulo = link.getByText(route.label, { exact: true })
+
+    await expect(link.locator('svg').first()).toBeVisible()
+    await expect(rotulo).toHaveText(route.label)
+    await expect(rotulo).toBeHidden()
   }
 })
 
@@ -134,6 +144,11 @@ test('abaixo de 1024px, os alvos de toque têm pelo menos 44 × 44 px', async ({
 
   const targets = page.locator('aside a[href]')
 
+  /*
+   * A barra lateral tem a marca e os seis links de navegação. O selector
+   * de tema era um botão, e por isso nunca entrou nesta contagem: a remoção
+   * não altera o número.
+   */
   await expect(targets).toHaveCount(ROUTES.length + 1)
 
   for (const target of await targets.all()) {

@@ -1,51 +1,50 @@
-import { expect, test } from '@playwright/test'
+﻿import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-const THEMES = ['Tema atual', 'Game', 'Quadrinhos HQ', 'Vaporwave', 'Blueprint'] as const
+/*
+ * O selector de tema saiu da barra lateral, e o tema Comum é o único activo.
+ *
+ * Os testes verificam essa realidade. O mecanismo de temas continua coberto:
+ * os tokens do Game ficam no repositório, e os testes que os medem aplicam o
+ * atributo `data-theme` à mão, sem passar pela interface.
+ */
 
-const UNIMPLEMENTED = ['Quadrinhos HQ', 'Vaporwave', 'Blueprint'] as const
+type ThemeId = 'comum' | 'game'
 
-const BOTTOM_BAR_BREAKPOINT_PX = 1024
+const ROUTES = ['/', '/projetos', '/contato', '/jogos', '/artigos', '/experimentos'] as const
 
-const MIN_TOUCH_TARGET_PX = 44
+const NAVIGATION_NAME = 'Navegação principal'
 
 const STORAGE_KEY = 'portfolio-theme'
 
-function trigger(page: Page): Locator {
-  return page.getByRole('button', { name: /^Tema:/ })
-}
-
-function menu(page: Page): Locator {
-  return page.getByRole('menu', { name: 'Temas' })
-}
+/** Abaixo deste valor, a navegação é a barra inferior (ver `Sidebar.module.css`). */
+const BOTTOM_BAR_BREAKPOINT_PX = 1024
 
 function isBottomBarViewport(page: Page): boolean {
   return (page.viewportSize()?.width ?? 0) < BOTTOM_BAR_BREAKPOINT_PX
 }
 
-/**
- * Escolhe um tema pelo menu.
- *
- * O item activo é apresentado como "Tema atual", e não com o nome do
- * tema, pelo que o item é procurado pelo texto visível.
- *
- * A função espera pelo atributo `data-theme`, porque o React aplica o
- * tema num efeito, e o clique do Playwright resolve antes de esse
- * efeito correr.
- */
-async function selectTheme(page: Page, label: string): Promise<void> {
-  const themeId = label === 'Game' ? 'game' : 'comum'
-
-  await trigger(page).click()
-  await menu(page).getByRole('menuitem', { name: label, exact: true }).click()
-
-  await expect(page.locator('html')).toHaveAttribute('data-theme', themeId)
+function navigation(page: Page): Locator {
+  return page.getByRole('navigation', { name: NAVIGATION_NAME, exact: true })
 }
 
 function activeNavLink(page: Page): Locator {
-  return page
-    .getByRole('navigation', { name: 'Navegação principal' })
-    .locator('a[aria-current="page"]')
+  return navigation(page).locator('a[aria-current="page"]')
+}
+
+/**
+ * Define o atributo `data-theme` à mão, sem passar pela interface.
+ *
+ * O componente que escrevia o atributo deixou de ser montado, e nada no React
+ * o volta a escrever. Por isso o valor fica onde foi posto, até a página ser
+ * recarregada. Esta via serve só para verificar o mecanismo: os tokens do Game
+ * continuam no repositório, e um teste que os mede precisa de os conseguir
+ * aplicar.
+ */
+function setThemeAttribute(page: Page, themeId: ThemeId): Promise<void> {
+  return page.evaluate((id) => {
+    document.documentElement.setAttribute('data-theme', id)
+  }, themeId)
 }
 
 /**
@@ -89,751 +88,360 @@ function computedStyle(
   )
 }
 
-test('o botão de tema está presente na barra lateral', async ({ page }) => {
-  await page.goto('/')
+/**
+ * Conta as camadas de um valor de `background`: as vírgulas fora de
+ * parênteses, mais uma.
+ */
+function contarCamadas(valor: string): number {
+  let profundidade = 0
+  let camadas = 1
 
-  const button = trigger(page)
-
-  await expect(button).toBeVisible()
-  await expect(button).toHaveAttribute('aria-haspopup', 'menu')
-  await expect(button).toHaveAttribute('aria-expanded', 'false')
-})
-
-test('o menu lista os cinco temas, pela ordem indicada', async ({ page }) => {
-  await page.goto('/')
-
-  await trigger(page).click()
-
-  const items = menu(page).getByRole('menuitem')
-
-  await expect(items).toHaveCount(5)
-
-  const labels = await items.evaluateAll((elements) =>
-    elements.map((element) => element.textContent?.trim() ?? ''),
-  )
-
-  expect(labels).toEqual([...THEMES])
-})
-
-test('o tema Comum é o tema atual', async ({ page }) => {
-  await page.goto('/')
-
-  await trigger(page).click()
-
-  const active = menu(page).locator('[aria-current="true"]')
-
-  await expect(active).toHaveCount(1)
-  await expect(active).toHaveText('Tema atual')
-})
-
-test('os temas sem implementação estão desativados no DOM', async ({ page }) => {
-  await page.goto('/')
-
-  await trigger(page).click()
-
-  for (const label of UNIMPLEMENTED) {
-    const item = menu(page).getByRole('menuitem', { name: label, exact: true })
-
-    await expect(item).toBeDisabled()
-    await expect(item).toHaveAttribute('aria-disabled', 'true')
-  }
-})
-
-test('o tema Comum não está desativado', async ({ page }) => {
-  await page.goto('/')
-
-  await trigger(page).click()
-
-  await expect(menu(page).getByRole('menuitem', { name: 'Tema atual' })).not.toBeDisabled()
-})
-
-test('o menu abre e fecha ao clicar no botão', async ({ page }) => {
-  await page.goto('/')
-
-  const button = trigger(page)
-
-  await button.click()
-  await expect(menu(page)).toBeVisible()
-  await expect(button).toHaveAttribute('aria-expanded', 'true')
-
-  await button.click()
-  await expect(menu(page)).toHaveCount(0)
-  await expect(button).toHaveAttribute('aria-expanded', 'false')
-})
-
-test('o menu fecha com Escape e o foco volta ao botão', async ({ page }) => {
-  await page.goto('/')
-
-  const button = trigger(page)
-
-  await button.click()
-  await expect(menu(page)).toBeVisible()
-
-  await page.keyboard.press('Escape')
-
-  await expect(menu(page)).toHaveCount(0)
-  await expect(button).toBeFocused()
-})
-
-test('o botão abre e fecha pelo teclado', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.locator('main h2')).toBeVisible()
-
-  const button = trigger(page)
-
-  await button.focus()
-  await expect(button).toBeFocused()
-
-  await page.keyboard.press('Enter')
-
-  await expect(menu(page)).toBeVisible()
-
-  await page.keyboard.press('Escape')
-
-  await expect(menu(page)).toHaveCount(0)
-})
-
-test('o menu não tapa a barra de navegação inferior no ecrã estreito', async ({ page }) => {
-  test.skip(!isBottomBarViewport(page), 'A barra inferior só existe abaixo de 1024px')
-
-  await page.goto('/')
-
-  await trigger(page).click()
-
-  const items = menu(page).getByRole('menuitem')
-
-  await expect(items).toHaveCount(5)
-
-  for (const item of await items.all()) {
-    await expect(item).toBeVisible()
+  for (const caractere of valor) {
+    if (caractere === '(') profundidade += 1
+    else if (caractere === ')') profundidade -= 1
+    else if (caractere === ',' && profundidade === 0) camadas += 1
   }
 
-  /*
-   * A visibilidade não basta: um elemento pode ter caixa e continuar tapado
-   * por outro. O `elementFromPoint` no centro de cada item diz qual é o
-   * elemento que está realmente no topo nesse ponto, e o menu só passa se
-   * o próprio item for esse elemento.
-   */
-  const occluded = await items.evaluateAll((elements) =>
-    elements
-      .filter((item) => {
-        const rect = item.getBoundingClientRect()
-        const top = document.elementFromPoint(
-          rect.left + rect.width / 2,
-          rect.top + rect.height / 2,
-        )
+  return camadas
+}
 
-        return top !== item && !item.contains(top)
-      })
-      .map((item) => item.textContent?.trim() ?? ''),
-  )
-
-  expect(occluded).toEqual([])
-})
-
-test('o botão e os itens do menu têm pelo menos 44 px de altura', async ({ page }) => {
+test('o botão de selecção de tema não está presente na barra lateral', async ({ page }) => {
   await page.goto('/')
 
-  const buttonBox = await trigger(page).boundingBox()
-
-  expect(buttonBox).not.toBeNull()
-  expect(buttonBox?.height ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX)
-
-  await trigger(page).click()
-
-  const items = menu(page).getByRole('menuitem')
-
-  await expect(items).toHaveCount(5)
-
-  for (const item of await items.all()) {
-    const box = await item.boundingBox()
-
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX)
-  }
-})
-
-test('o menu fecha quando a navegação é feita pelo teclado', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.locator('main h2')).toBeVisible()
-
-  await trigger(page).click()
-  await expect(menu(page)).toBeVisible()
-
-  // A navegação pelo teclado não passa por um `mousedown`, e o `Sidebar`
-  // vive fora do `Outlet`, pelo que o componente não é remontado. O menu
-  // fecha porque o foco sai dele.
-  await page
-    .getByRole('navigation', { name: 'Navegação principal' })
-    .getByRole('link', { name: 'Projetos', exact: true })
-    .focus()
-
-  await expect(menu(page)).toHaveCount(0)
-})
-
-test('o menu fecha quando a navegação é feita com o rato', async ({ page }) => {
-  await page.goto('/')
-
-  await trigger(page).click()
-  await expect(menu(page)).toBeVisible()
-
-  await page
-    .getByRole('navigation', { name: 'Navegação principal' })
-    .getByRole('link', { name: 'Projetos', exact: true })
-    .click()
-
-  await expect.poll(() => new URL(page.url()).pathname).toBe('/projetos')
-  await expect(menu(page)).toHaveCount(0)
-})
-
-test('o menu cabe no viewport', async ({ page }) => {
-  await page.goto('/')
-
-  await trigger(page).click()
-
-  const box = await menu(page).boundingBox()
-  const viewport = page.viewportSize()
-
-  expect(box).not.toBeNull()
-  expect(viewport).not.toBeNull()
-
-  expect(box?.x ?? -1).toBeGreaterThanOrEqual(0)
-  expect(box?.y ?? -1).toBeGreaterThanOrEqual(0)
-  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport?.width ?? 0)
-  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewport?.height ?? 0)
-})
-
-test('a aplicação não muda de aspecto ao abrir o menu e escolher o tema Comum', async ({
-  page,
-}) => {
-  await page.goto('/')
-
-  const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-
-  await trigger(page).click()
-  await menu(page).getByRole('menuitem', { name: 'Tema atual' }).click()
-
-  await expect(menu(page)).toHaveCount(0)
-
-  const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-
-  expect(after).toBe(before)
-})
-
-test('o botão de tema não produz erros na consola', async ({ page }) => {
-  const errors: string[] = []
-
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      errors.push(message.text())
-    }
-  })
-
-  page.on('pageerror', (error) => {
-    errors.push(error.message)
-  })
-
-  await page.goto('/')
-
-  await trigger(page).click()
-  await page.keyboard.press('Escape')
-  await trigger(page).click()
-  await menu(page).getByRole('menuitem', { name: 'Tema atual' }).click()
-
-  expect(errors).toEqual([])
-})
-
-test('o tema Game é seleccionável e aplica-se ao documento', async ({ page }) => {
-  await page.goto('/')
-
-  await selectTheme(page, 'Game')
-
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
-})
-
-test('o tema Comum volta a ser seleccionável', async ({ page }) => {
-  await page.goto('/')
-
-  await selectTheme(page, 'Game')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
-
-  await selectTheme(page, 'Comum')
-
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'comum')
-})
-
-test('o tema Game muda a paleta da aplicação', async ({ page }) => {
-  await page.goto('/')
-
-  const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-
-  await selectTheme(page, 'Game')
+  await expect(page.getByRole('button', { name: /^Tema:/ })).toHaveCount(0)
 
   /*
-   * A cor calculada é esperada com `expect.poll`, e não com uma
-   * medição única. O atributo estar presente não garante que o browser
-   * já recalculou os estilos, e a medição podia apanhar a paleta
-   * antiga.
+   * A segunda asserção impede que outro botão ocupe o lugar do selector: a
+   * barra lateral não tem nenhum botão.
    */
-  await expect
-    .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-    .toBe('rgb(6, 5, 5)')
-
-  await expect.poll(() => resolvedColor(page, '--color-accent')).toBe('rgb(223, 154, 2)')
-
-  const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-
-  expect(after).not.toBe(before)
+  await expect(page.locator('aside button')).toHaveCount(0)
 })
 
-test('a selecção do tema persiste entre recarregamentos', async ({ page }) => {
-  await page.goto('/')
-
-  await selectTheme(page, 'Game')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
-
-  await page.reload()
-
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
-  await expect(trigger(page)).toHaveAccessibleName('Tema: Game')
-})
-
-test('a selecção do tema persiste entre páginas', async ({ page }) => {
-  await page.goto('/')
-
-  await selectTheme(page, 'Game')
-
-  await page
-    .getByRole('navigation', { name: 'Navegação principal' })
-    .getByRole('link', { name: 'Projetos', exact: true })
-    .click()
-
-  await expect.poll(() => new URL(page.url()).pathname).toBe('/projetos')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'game')
-})
-
-test('a selecção do tema é guardada em localStorage', async ({ page }) => {
-  await page.goto('/')
-
-  await selectTheme(page, 'Game')
-
-  const stored = await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY)
-
-  expect(stored).toBe('game')
-})
-
-test('o tema guardado é aplicado antes da primeira pintura', async ({ page }) => {
-  await page.goto('/')
-
-  await selectTheme(page, 'Game')
-
-  /*
-   * A página é recarregada com o tema já guardado, e o atributo é lido
-   * no primeiro estado do documento. Se o tema fosse aplicado só pelo
-   * React, o atributo só apareceria depois da primeira pintura.
-   */
-  await page.reload()
-
-  const themeAtLoad = await page.evaluate(() => {
-    const observer = new MutationObserver(() => undefined)
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    })
-
-    return document.documentElement.getAttribute('data-theme')
-  })
-
-  expect(themeAtLoad).toBe('game')
-})
-
-test('a fotografia mantém o mesmo ficheiro nos dois temas', async ({ page }) => {
-  await page.goto('/')
-
-  const before = await page.getByRole('img', { name: /fotografia/i }).getAttribute('src')
-
-  await selectTheme(page, 'Game')
-
-  const after = await page.getByRole('img', { name: /fotografia/i }).getAttribute('src')
-
-  expect(after).toBe(before)
-  expect(before).not.toBeNull()
-})
-
-test('o tema Game não introduz overflow horizontal nas seis rotas', async ({ page }) => {
-  const routes = ['/', '/projetos', '/contato', '/jogos', '/artigos', '/experimentos']
-
-  await page.goto('/')
-  await selectTheme(page, 'Game')
-
-  for (const route of routes) {
+test('o html tem data-theme="comum" em todas as seis rotas', async ({ page }) => {
+  for (const route of ROUTES) {
     await page.goto(route)
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    )
+    const tema = await page.locator('html').getAttribute('data-theme')
 
-    expect(overflow, `overflow horizontal em ${route}`).toBeLessThanOrEqual(0)
+    expect(tema, `data-theme em ${route}`).toBe('comum')
   }
 })
 
-test('a navegação continua funcional no tema Game', async ({ page }) => {
-  await page.goto('/')
+test('o tema é aplicado antes de a página pintar', async ({ page }) => {
+  /*
+   * O script inline de `index.html` é o que aplica o tema, e corre antes do
+   * módulo da aplicação. A garantia é dupla: o atributo tem de estar lá
+   * antes de a página pintar, e não pode ser reescrito depois.
+   *
+   * O observador é instalado no `document-start`, e por isso apanha todas as
+   * escritas do atributo, quaisquer que sejam. A asserção não depende do
+   * instante em que o observador é instalado: interessa a sequência inteira.
+   */
+  await page.addInitScript(() => {
+    const registos: (string | null)[] = []
 
-  await selectTheme(page, 'Game')
+    Object.defineProperty(window, '__temaRegistos', {
+      configurable: true,
+      value: registos,
+    })
 
-  const current = page
-    .getByRole('navigation', { name: 'Navegação principal' })
-    .locator('a[aria-current="page"]')
+    const observar = (): void => {
+      const html = document.documentElement
 
-  await expect(current).toHaveCount(1)
-  await expect(current).toHaveAttribute('href', '/')
-})
+      registos.push(html.getAttribute('data-theme'))
 
-test('o tema Game não produz erros na consola', async ({ page }) => {
-  const errors: string[] = []
+      const observador = new MutationObserver(() => {
+        registos.push(html.getAttribute('data-theme'))
+      })
 
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      errors.push(message.text())
+      observador.observe(html, { attributes: true, attributeFilter: ['data-theme'] })
+    }
+
+    /*
+     * O `document-start` pode correr antes de o elemento `<html>` existir, e
+     * nesse caso o `readystatechange` apanha o elemento já criado. Nos dois
+     * casos o observador é instalado antes de o script inline da página
+     * escrever o atributo.
+     */
+    if (document.documentElement !== null) {
+      observar()
+    } else {
+      document.addEventListener('readystatechange', observar, { once: true })
     }
   })
 
-  page.on('pageerror', (error) => {
-    errors.push(error.message)
-  })
-
   await page.goto('/')
 
-  await selectTheme(page, 'Game')
-  await selectTheme(page, 'Comum')
-
-  expect(errors).toEqual([])
-})
-
-test('a paleta medida é aplicada no tema Game', async ({ page }) => {
-  await page.goto('/')
-
-  await selectTheme(page, 'Game')
-
-  await expect.poll(() => resolvedColor(page, '--color-accent')).toBe('rgb(223, 154, 2)')
-  await expect.poll(() => resolvedColor(page, '--color-text')).toBe('rgb(229, 229, 229)')
-  await expect
-    .poll(() => computedStyle(page.locator('body'), 'background-color'))
-    .toBe('rgb(6, 5, 5)')
-})
-
-test('o item activo do tema Game é um bloco dourado com texto e ícone pretos', async ({ page }) => {
-  await page.goto('/')
-
-  await selectTheme(page, 'Game')
-
-  const link = activeNavLink(page)
-
-  await expect(link).toHaveCount(1)
-  await expect.poll(() => computedStyle(link, 'background-color')).toBe('rgb(223, 154, 2)')
-  await expect.poll(() => computedStyle(link, 'color')).toBe('rgb(6, 5, 5)')
+  const registos = await page.evaluate(
+    () => (window as unknown as { __temaRegistos?: (string | null)[] }).__temaRegistos ?? [],
+  )
 
   /*
-   * O ícone do item activo está dentro de um quadrado preto, e por isso o
-   * seu traço é dourado, para se ler sobre o bloco dourado. É a leitura da
-   * referência: a faixa dourada com o glifo recortado.
+   * O atributo tem de estar presente, e tem de valer `comum`, desde a
+   * primeira leitura. Uma leitura inicial nula significaria que o script
+   * inline ainda não tinha escrito o tema, e que a página se pintaria sem
+   * tema.
    */
-  const icone = link.locator('svg').first()
+  expect(registos.length).toBeGreaterThan(0)
+  expect(registos[0]).toBe('comum')
 
-  await expect.poll(() => computedStyle(icone, 'background-color')).toBe('rgb(6, 5, 5)')
-  await expect.poll(() => computedStyle(icone, 'color')).toBe('rgb(223, 154, 2)')
+  /*
+   * E nenhuma escrita posterior pode mudar o tema. Um `useEffect` que
+   * repusesse o atributo, ou um script que o reescrevesse depois, apareceria
+   * aqui como uma segunda escrita, e o tema mudaria depois da primeira
+   * pintura.
+   *
+   * A asserção é sobre a sequência inteira, e não sobre o primeiro registo:
+   * o observador é instalado no `document-start`, e a primeira leitura pode
+   * já apanhar uma escrita do script inline, o que não prova a ordem. O que
+   * prova a ordem é não haver segunda escrita.
+   */
+  expect(registos).toEqual(['comum'])
 })
 
-test('o recorte do item activo vem de --nav-shape no tema Game', async ({ page }) => {
+test('um valor guardado como game não produz o tema Game', async ({ page }) => {
   await page.goto('/')
 
-  await selectTheme(page, 'Game')
+  await page.evaluate((key) => window.localStorage.setItem(key, 'game'), STORAGE_KEY)
+  await page.reload()
 
-  const expected = await resolvedValue(page, 'clip-path', 'var(--nav-shape)')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'comum')
 
-  expect(expected).toContain('polygon(')
-  await expect.poll(() => computedStyle(activeNavLink(page), 'clip-path')).toBe(expected)
+  /*
+   * O script inline de `index.html` aplica sempre `comum`, e não lê o
+   * `localStorage`. Por isso as seis rotas mostram o mesmo resultado.
+   */
+  for (const route of ROUTES) {
+    await page.goto(route)
+
+    const tema = await page.locator('html').getAttribute('data-theme')
+
+    expect(tema, `data-theme em ${route} com game guardado`).toBe('comum')
+  }
 })
 
-test('o tema Comum mantém a barra e o recorte originais do item activo', async ({ page }) => {
+test('o valor guardado no localStorage não é apagado pelas visitas', async ({ page }) => {
+  await page.goto('/')
+
+  await page.evaluate((key) => window.localStorage.setItem(key, 'game'), STORAGE_KEY)
+
+  /*
+   * O script ignora o valor guardado, e não o apaga: a escolha que o
+   * utilizador fez continua no seu lugar.
+   */
+  for (const route of ROUTES) {
+    await page.goto(route)
+
+    const guardado = await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY)
+
+    expect(guardado, `valor guardado depois de visitar ${route}`).toBe('game')
+  }
+})
+
+test('a paleta do tema Comum mantém-se, e não tem textura de fundo', async ({ page }) => {
+  await page.goto('/')
+
+  /*
+   * Os valores vêm de `src/styles/themes/comum.css` (`#171717` e `#ff922b`),
+   * e são medidos como o browser os calcula, porque é esse valor que se pinta.
+   */
+  expect(await computedStyle(page.locator('body'), 'background-color')).toBe('rgb(23, 23, 23)')
+  expect(await resolvedColor(page, '--color-accent')).toBe('rgb(255, 146, 43)')
+
+  expect(await computedStyle(page.locator('body'), 'background-image')).not.toContain('gradient')
+  expect(await computedStyle(page.locator('aside'), 'background-image')).not.toContain('gradient')
+})
+
+test('o item activo do tema Comum mantém a barra e o recorte originais', async ({ page }) => {
   await page.goto('/')
 
   const link = activeNavLink(page)
 
   await expect(link).toHaveCount(1)
 
-  const original = await resolvedValue(
+  /*
+   * A barra do item activo é o pseudo-elemento `::before`, recortada pelo
+   * `--nav-shape` do Comum. As cores são `--color-accent-soft` e
+   * `--color-accent`, e a cor calculada é a que o browser pinta.
+   */
+  const recorte = await resolvedValue(
     page,
     'clip-path',
     'polygon(0 0, 100% 18%, 100% 100%, 0 100%)',
   )
 
-  expect(original).toContain('polygon(')
-  expect(await computedStyle(link, 'clip-path', '::before')).toBe(original)
+  expect(recorte).toContain('polygon(')
+  expect(await computedStyle(link, 'clip-path', '::before')).toBe(recorte)
   expect(await computedStyle(link, 'clip-path')).toBe('none')
   expect(await computedStyle(link, 'background-color')).toBe('rgba(255, 146, 43, 0.12)')
   expect(await computedStyle(link, 'color')).toBe('rgb(255, 146, 43)')
 })
 
-test('a navegação usa a Barlow Condensed no tema Game, e não no Comum', async ({ page }) => {
+test('a barra lateral mantém a estrutura semântica da navegação', async ({ page }) => {
   await page.goto('/')
 
-  const label = activeNavLink(page).locator('span').first()
+  const nav = page.locator('aside').getByRole('navigation', { name: NAVIGATION_NAME, exact: true })
 
-  expect(await computedStyle(label, 'font-family')).not.toContain('Barlow Condensed')
+  await expect(nav).toHaveCount(1)
+  await expect(nav.getByRole('list')).toHaveCount(1)
+  await expect(nav.getByRole('listitem')).toHaveCount(ROUTES.length)
 
-  await selectTheme(page, 'Game')
+  const links = nav.getByRole('link')
+  const hrefs = await links.evaluateAll((elements) =>
+    elements.map((element) => element.getAttribute('href')),
+  )
 
-  await expect.poll(() => computedStyle(label, 'font-family')).toContain('Barlow Condensed')
+  expect(hrefs).toEqual(ROUTES)
+
+  const atual = nav.locator('a[aria-current="page"]')
+
+  await expect(atual).toHaveCount(1)
+  await expect(atual).toHaveAttribute('href', '/')
 })
 
-test('no tema Game, o item activo tem peso 500 e os inactivos peso 300', async ({ page }) => {
-  await page.goto('/')
+test('as seis rotas não produzem erros na consola', async ({ page }) => {
+  const errors: string[] = []
 
-  await selectTheme(page, 'Game')
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      errors.push(message.text())
+    }
+  })
 
-  const inactive = page
-    .getByRole('navigation', { name: 'Navegação principal' })
-    .getByRole('link', { name: 'Projetos', exact: true })
+  page.on('pageerror', (error) => {
+    errors.push(error.message)
+  })
 
-  await expect.poll(() => computedStyle(inactive, 'font-weight')).toBe('300')
-  await expect.poll(() => computedStyle(activeNavLink(page), 'font-weight')).toBe('500')
+  for (const route of ROUTES) {
+    await page.goto(route)
+  }
+
+  expect(errors).toEqual([])
 })
 
-test('o foco do item activo no tema Game continua visível', async ({ page }) => {
+/*
+ * Os testes seguintes verificam o mecanismo com o tema Game aplicado à mão.
+ * Os valores vêm de `src/styles/themes/game.css`. Garantem que os tokens do
+ * Game continuam a aplicar-se, para que o tema possa voltar a ser escolhido.
+ */
+
+test('o mecanismo de temas aplica a paleta medida do Game', async ({ page }) => {
   await page.goto('/')
 
-  await selectTheme(page, 'Game')
+  await setThemeAttribute(page, 'game')
 
-  // O foco por teclado é o que mostra o contorno, e o Tab cria esse modo antes
-  // do foco programático no item activo.
-  await page.keyboard.press('Tab')
+  expect(await computedStyle(page.locator('body'), 'background-color')).toBe('rgb(6, 5, 5)')
+  expect(await resolvedColor(page, '--color-accent')).toBe('rgb(223, 154, 2)')
+  expect(await resolvedColor(page, '--color-text')).toBe('rgb(229, 229, 229)')
+})
+
+test('o mecanismo de temas aplica os tokens de forma do Game', async ({ page }) => {
+  test.skip(
+    isBottomBarViewport(page),
+    'O recorte é da barra lateral: na barra inferior, o item é um bloco recto',
+  )
+
+  await page.goto('/')
 
   const link = activeNavLink(page)
 
-  await link.focus()
+  /*
+   * Sem o tema Game, o pseudo-elemento de painel não tem recorte, e o raio do
+   * item é o `--button-radius` por omissão de `globals.css`, que são 999px.
+   */
+  expect(await computedStyle(link, 'clip-path', '::after')).toBe('none')
+  expect(await computedStyle(link, 'border-radius')).toBe('999px')
 
-  await expect.poll(() => computedStyle(link, 'outline-style')).toBe('solid')
-  await expect.poll(() => computedStyle(link, 'outline-width')).toBe('2px')
-  await expect.poll(() => computedStyle(link, 'outline-offset')).toBe('2px')
-  await expect.poll(() => computedStyle(link, 'outline-color')).toBe('rgb(223, 154, 2)')
-  await expect.poll(() => computedStyle(link, 'clip-path')).toBe('none')
-})
-
-test('o tema Comum não tem texturas, e o tema Game tem', async ({ page }) => {
-  await page.goto('/')
-
-  const body = page.locator('body')
-  const sidebar = page.locator('aside')
-
-  expect(await computedStyle(body, 'background-image')).not.toContain('gradient')
-  expect(await computedStyle(sidebar, 'background-image')).not.toContain('gradient')
-
-  await selectTheme(page, 'Game')
-
-  await expect.poll(() => computedStyle(body, 'background-image')).toContain('gradient')
-  await expect.poll(() => computedStyle(sidebar, 'background-image')).toContain('gradient')
-})
-
-test('cada camada de fundo do tema Game tem o seu tamanho e repetição', async ({ page }) => {
-  await page.goto('/')
-
-  await selectTheme(page, 'Game')
+  await setThemeAttribute(page, 'game')
 
   /*
-   * Os longhands de `background` repetem a lista quando têm menos valores
-   * do que camadas. Com uma camada a menos, a segunda faixa diagonal do
-   * fundo ficava com o tamanho e a repetição da granulação, e as faixas
-   * da barra lateral perdiam o passo de 26px.
+   * Com o tema Game, o recorte vem de `--nav-shape`, e o raio é zero, porque as
+   * superfícies do Game são rectas.
    */
-  const contaCamadas = (valor: string): number => {
-    let profundidade = 0
-    let camadas = 1
+  const recorte = await computedStyle(link, 'clip-path', '::after')
 
-    for (const caractere of valor) {
-      if (caractere === '(') profundidade += 1
-      else if (caractere === ')') profundidade -= 1
-      else if (caractere === ',' && profundidade === 0) camadas += 1
-    }
+  expect(recorte).toContain('polygon(')
+  expect(recorte).toBe(await resolvedValue(page, 'clip-path', 'var(--nav-shape)'))
+  expect(await computedStyle(link, 'border-radius')).toBe('0px')
+})
 
-    return camadas
-  }
+test('o mecanismo de temas aplica as texturas do Game', async ({ page }) => {
+  await page.goto('/')
 
+  await setThemeAttribute(page, 'game')
+
+  /*
+   * Os longhands de `background` repetem a lista quando têm menos valores do
+   * que camadas. Sem o valor certo em cada longhand, a camada seguinte herda o
+   * tamanho e a repetição da granulação, e o passo das faixas deixa de ser o de
+   * 26px.
+   */
   for (const elemento of [page.locator('body'), page.locator('aside')]) {
     const estilo = await elemento.evaluate((node) => {
       const cs = getComputedStyle(node)
 
       return {
-        image: cs.backgroundImage,
-        repeat: cs.backgroundRepeat,
-        size: cs.backgroundSize,
+        imagem: cs.backgroundImage,
+        repeticao: cs.backgroundRepeat,
+        tamanho: cs.backgroundSize,
       }
     })
 
-    const camadas = contaCamadas(estilo.image)
-    const repeticoes = contaCamadas(estilo.repeat)
-    const tamanhos = contaCamadas(estilo.size)
+    const camadas = contarCamadas(estilo.imagem)
 
     expect(camadas).toBeGreaterThan(1)
-    expect(repeticoes).toBe(camadas)
-    expect(tamanhos).toBe(camadas)
+    expect(contarCamadas(estilo.repeticao)).toBe(camadas)
+    expect(contarCamadas(estilo.tamanho)).toBe(camadas)
   }
 })
 
-/*
- * A forma de cada tema. As familias de tokens de superficie, forma,
- * disposicao e tipografia sao o que permite a um tema ser uma coisa
- * diferente, e nao uma variacao de cor.
- */
-
-test('a largura da barra lateral vem do token, e difere entre os temas', async ({ page }) => {
-  /*
-   * A barra lateral só é fixa no desktop. No ecrã estreito, a navegação é
-   * uma barra inferior, e a largura não se aplica.
-   */
-  test.skip(isBottomBarViewport(page), 'A barra lateral só é fixa no desktop')
+test('o mecanismo de temas inclina a navegação do Game por rotação', async ({ page }) => {
+  test.skip(isBottomBarViewport(page), 'A inclinação é da barra lateral')
 
   await page.goto('/')
 
-  const aside = page.locator('aside')
-  const main = page.locator('main')
+  await setThemeAttribute(page, 'game')
 
-  const larguraComum = await aside.evaluate((node) => node.getBoundingClientRect().width)
+  const matriz = await activeNavLink(page).evaluate((element) => {
+    const correspondencia = getComputedStyle(element).transform.match(/matrix\(([^)]+)\)/)
 
-  expect(await main.evaluate((node) => getComputedStyle(node).marginLeft)).toBe(`${larguraComum}px`)
-
-  await selectTheme(page, 'Game')
-
-  await expect
-    .poll(() => aside.evaluate((node) => node.getBoundingClientRect().width))
-    .not.toBe(larguraComum)
-
-  /*
-   * A barra e mais larga no tema Game, e o conteudo principal acompanha.
-   * Se o `margin-left` nao acompanhasse, o conteudo ficava por baixo da
-   * barra, ou com uma faixa morta ao lado.
-   */
-  const larguraGame = await aside.evaluate((node) => node.getBoundingClientRect().width)
-
-  expect(larguraGame).toBeGreaterThan(larguraComum)
-  expect(await main.evaluate((node) => getComputedStyle(node).marginLeft)).toBe(`${larguraGame}px`)
-})
-
-test('a forma dos painéis e dos botões difere entre os dois temas', async ({ page }) => {
-  await page.goto('/')
-
-  const painel = page.locator('details').first()
-  const itemActivo = activeNavLink(page)
-
-  const formaComum = {
-    raioPainel: await computedStyle(painel, 'border-radius'),
-    recortePainel: await computedStyle(painel, 'clip-path'),
-    raioItem: await computedStyle(itemActivo, 'border-radius'),
-    recorteItem: await computedStyle(itemActivo, 'clip-path'),
-  }
-
-  await selectTheme(page, 'Game')
-
-  await expect.poll(() => computedStyle(painel, 'clip-path')).not.toBe(formaComum.recortePainel)
-  await expect.poll(() => computedStyle(itemActivo, 'border-radius')).not.toBe(formaComum.raioItem)
-
-  // O tema Game não tem raios: as arestas são rectas.
-  expect(await computedStyle(painel, 'border-radius')).toBe('0px')
-  expect(await computedStyle(itemActivo, 'border-radius')).toBe('0px')
-})
-
-test('a estrutura semântica é idêntica nos dois temas', async ({ page }) => {
-  await page.goto('/')
-
-  /*
-   * A apresentação muda com o tema, mas a estrutura não. A comparação é
-   * do DOM: a sequência de elementos, os seus papéis e os seus atributos
-   * acessível, e não a sua aparência.
-   *
-   * O botão do selector de tema fica de fora: o `aria-label` dele anuncia
-   * o tema activo, e por isso muda de propósito. É a única diferença
-   * esperada, e a comparação confirma que é a única.
-   */
-  const descreverEstrutura = () =>
-    page.evaluate(() => {
-      const descritor = (node: Element): string => {
-        const atributos = Array.from(node.attributes)
-          .filter((a) => a.name !== 'class')
-          .map((a) => `${a.name}=${a.value}`)
-          .sort()
-          .join(',')
-
-        const filhos = Array.from(node.children).map(descritor).join('|')
-
-        return `${node.tagName}[${atributos}]{${filhos}}`
-      }
-
-      const aside = document.querySelector('aside') as Element
-      const navegacao = aside.querySelector('nav') as Element
-
-      return {
-        marca: descritor(aside.querySelector('h1') as Element),
-        identidade: descritor(aside.querySelector('nav')?.previousElementSibling as Element),
-        navegacao: descritor(navegacao),
-      }
-    })
-
-  const estruturaComum = await descreverEstrutura()
-
-  await selectTheme(page, 'Game')
-
-  const estruturaGame = await descreverEstrutura()
-
-  expect(estruturaGame.marca).toBe(estruturaComum.marca)
-  expect(estruturaGame.identidade).toBe(estruturaComum.identidade)
-  expect(estruturaGame.navegacao).toBe(estruturaComum.navegacao)
-})
-
-test('a marca do tema Game tem a linha horizontal da referência', async ({ page }) => {
-  await page.goto('/')
-
-  const marca = page.locator('aside h1')
-
-  // No tema Comum, a linha não existe.
-  expect(await computedStyle(marca, 'content', '::after')).not.toContain('""')
-
-  await selectTheme(page, 'Game')
-
-  await expect.poll(() => computedStyle(marca, 'content', '::after')).toContain('""')
-  expect(await computedStyle(marca, 'background-color', '::after')).not.toBe('rgba(0, 0, 0, 0)')
-})
-
-test('o ícone da navegação do tema Game fica num quadrado', async ({ page }) => {
-  /*
-   * A caixa do ícone é da barra lateral. No ecrã estreito, a navegação é
-   * uma barra inferior, e os ícones ficam noutra disposição.
-   */
-  test.skip(isBottomBarViewport(page), 'A caixa do ícone é da barra lateral')
-
-  await page.goto('/')
-
-  const icone = activeNavLink(page).locator('svg').first()
-
-  const tamanhoComum = await icone.evaluate((node) => node.getBoundingClientRect().width)
-
-  await selectTheme(page, 'Game')
-
-  await expect
-    .poll(() => icone.evaluate((node) => node.getBoundingClientRect().width))
-    .not.toBe(tamanhoComum)
-
-  // No tema Game, o ícone está dentro de um quadrado com fundo.
-  const medidas = await icone.evaluate((node) => {
-    const caixa = node.getBoundingClientRect()
-
-    return {
-      largura: caixa.width,
-      altura: caixa.height,
-      fundo: getComputedStyle(node).backgroundColor,
+    if (correspondencia === null) {
+      return null
     }
+
+    const [a, b, c, d] = correspondencia[1].split(',').map(Number)
+
+    return { a, b, c, d }
   })
 
-  expect(medidas.largura).toBe(medidas.altura)
-  expect(medidas.fundo).not.toBe('rgba(0, 0, 0, 0)')
+  if (matriz === null) {
+    throw new Error('O item activo não tem transformação')
+  }
+
+  /*
+   * `--nav-skew` é -6,6°. Num `rotate()`, b e c são o seno e o seu simétrico,
+   * e d é igual a a, que é o cosseno. Um `skewX()` teria b a zero.
+   */
+  expect(Math.abs(matriz.b)).toBeGreaterThan(0.1)
+  expect(Math.abs(matriz.b)).toBeLessThan(0.14)
+  expect(matriz.a).toBeGreaterThan(0.99)
+  expect(Math.abs(matriz.b)).toBeCloseTo(Math.abs(matriz.c), 5)
+  expect(matriz.d).toBeCloseTo(matriz.a, 5)
+})
+
+test('a fotografia mantém o mesmo ficheiro quando o tema muda', async ({ page }) => {
+  await page.goto('/')
+
+  const fotografia = page.getByRole('img', { name: /fotografia/i })
+  const antes = await fotografia.getAttribute('src')
+
+  expect(antes).not.toBeNull()
+
+  /*
+   * O tratamento do Game é feito com camadas de CSS sobre a mesma imagem, e
+   * não com outro ficheiro. Por isso o `src` não muda com o tema.
+   */
+  await setThemeAttribute(page, 'game')
+
+  expect(await fotografia.getAttribute('src')).toBe(antes)
 })
