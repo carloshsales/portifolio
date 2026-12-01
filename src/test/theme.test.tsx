@@ -518,14 +518,21 @@ describe('tokens dos temas', () => {
     expect(tokens).not.toHaveProperty('--font-mono')
   })
 
-  it('o tema Game usa a Barlow Condensed nos títulos e na navegação', async () => {
+  it('o tema Game usa as fontes da referência: pincel no activo e condensado na navegação', async () => {
     const game = declarationsOf(
       await readSource('../styles/themes/game.css'),
       "[data-theme='game']",
     )
 
-    expect(game['--font-display']).toContain('Barlow Condensed')
-    expect(game['--font-heading']).toBe('var(--font-display)')
+    /*
+     * A referência usa duas familias na navegação: o item activo tem o
+     * texto de pincel, e os inactivos um condensado leve. As duas foram
+     * escolhidas por comparação renderizada, e o condensado pela
+     * medida da altura de maiúscula e do avanço.
+     */
+    expect(game['--font-display']).toContain('Knewave')
+    expect(game['--font-nav']).toContain('Barlow Condensed')
+    expect(game['--font-heading']).toBe('var(--font-nav)')
   })
 
   it('o --nav-shape tem por omissão o recorte actual, e o tema Game declara o seu', async () => {
@@ -553,12 +560,13 @@ describe('tokens dos temas', () => {
     expect(themes).toMatch(/@import '\.\/comum\.css';[\s\S]*@import '\.\/game\.css';/)
   })
 
-  it('a Barlow Condensed é carregada em index.html, na mesma ligação das outras fontes', async () => {
+  it('as fontes do tema Game são carregadas em index.html, na mesma ligação das outras', async () => {
     const html = await readSource('../../index.html')
     const padrao = /href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/
     const ligacao = html.match(padrao)?.[1] ?? ''
 
     expect(ligacao).toContain('family=Barlow+Condensed:wght@300;400;500;600')
+    expect(ligacao).toContain('family=Knewave:wght@400;700')
     expect(ligacao).toContain('family=Nunito+Sans')
     expect(ligacao).toContain('family=Manrope')
     expect(ligacao).toContain('display=swap')
@@ -588,6 +596,8 @@ describe('familias de tokens por tema', () => {
       '--sidebar-width': '300px',
       '--card-gap': 'var(--space-6)',
       '--panel-padding': 'var(--space-3)',
+      '--nav-skew': '0deg',
+      '--nav-skew-counter': '0deg',
       '--tracking-wide': 'normal',
       '--tracking-label': '0.04em',
     })
@@ -611,10 +621,83 @@ describe('familias de tokens por tema', () => {
       '--button-radius': '0',
       '--panel-radius': '0',
       '--sidebar-width': '22rem',
+      '--nav-skew': '-6.6deg',
+      /*
+       * O Game não desvia a inclinação: o texto e o pictograma estão
+       * rodados com a lasca, como na referência.
+       */
+      '--nav-skew-counter': '0deg',
     })
     expect(game['--card-shape']).toMatch(/^polygon\(/)
     expect(game['--panel-shape']).toMatch(/^polygon\(/)
     expect(game['--chip-shape']).toMatch(/^polygon\(/)
+  })
+
+  it('o tema Game declara as medidas da navegação, medidas na referência', async () => {
+    const globals = declarationsOf(await readSource('../styles/globals.css'), ':where(:root)')
+    const game = declarationsOf(
+      await readSource('../styles/themes/game.css'),
+      "[data-theme='game']",
+    )
+
+    /*
+     * A referência é um menu de 520px, e a nossa barra tem 352px. A
+     * escala é de 0,677, e as medidas da referência são reduzidas por
+     * esse factor:
+     *
+     *   caixa do pictograma  54px  ->  2,2875rem
+     *   glifo               35px  ->  1,85625rem
+     *   distância ao texto  53px  ->  2,24375rem
+     *   margem à esquerda   51px  ->  2,15625rem
+     *   altura de maiúsc.   18px  ->  0,7625rem
+     *   pincel do activo    35px  ->  1,48125rem
+     *   corpo da lasca      57px  ->  2,4125rem
+     *   passo da pilha      66px  ->  2,79375rem
+     *   faixa activa        75px  ->  3,175rem
+     */
+    expect(game).toMatchObject({
+      '--nav-icon-size': '1.85625rem',
+      '--nav-icon-box': '2.2875rem',
+      '--nav-icon-gap': '2.24375rem',
+      '--nav-icon-inset': '2.15625rem',
+      '--nav-cap-height': '0.7625rem',
+      '--nav-active-cap-height': '1.48125rem',
+      '--nav-panel-height': '2.4125rem',
+      '--nav-panel-pitch': '2.79375rem',
+      '--nav-active-height': '3.175rem',
+    })
+
+    /*
+     * O valor por omissão é o do tema Comum, para que um tema que não
+     * declare nada mantenha o aspecto de hoje.
+     */
+    expect(globals).toMatchObject({
+      '--nav-icon-size': '1.25rem',
+      '--nav-icon-gap': 'var(--space-3)',
+    })
+  })
+
+  it('o tema Game inclina a navegação com uma rotação, e não com um cisalhamento', async () => {
+    const game = declarationsOf(
+      await readSource('../styles/themes/game.css'),
+      "[data-theme='game']",
+    )
+    const sidebar = await readSource('../components/Sidebar.module.css')
+
+    /*
+     * Na referência o texto está RODADO com a lasca: em "HABILIDADES" a
+     * linha de base sobe para a direita e o travessão do A continua
+     * horizontal. Com um `skew`, as letras ficariam deformadas.
+     *
+     * E a inclinação é de cada lasca, e não da pilha: a aresta superior
+     * da faixa dourada sobe 0,1205px por cada px de horizontal, e o
+     * centro dos pictogramas desce 0,054px por cada px de vertical, o
+     * que uma pilha rígida rodada não dava ao mesmo tempo.
+     */
+    expect(game['--nav-skew']).toBe('-6.6deg')
+    expect(game['--nav-skew-counter']).toBe('0deg')
+    expect(sidebar).toContain('transform: rotate(var(--nav-skew))')
+    expect(sidebar).not.toContain('transform: skew(var(--nav-skew))')
   })
 
   it('o tema Comum não declara as formas, e herda as por omissão', async () => {

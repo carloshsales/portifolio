@@ -2,14 +2,20 @@ import type { ComponentType } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { profile } from '../data/profile'
 import { Logo } from './Logo'
-import { ThemeSwitcher } from './ThemeSwitcher'
 import {
+  ActiveArrowIcon,
   ArticlesIcon,
+  ArticlesSolidIcon,
   ContactIcon,
+  ContactSolidIcon,
   ExperimentsIcon,
+  ExperimentsSolidIcon,
   GamesIcon,
+  GamesSolidIcon,
   HomeIcon,
+  HomeSolidIcon,
   ProjectsIcon,
+  ProjectsSolidIcon,
 } from './icons'
 import styles from './Sidebar.module.css'
 
@@ -19,15 +25,28 @@ interface NavItem {
   to: SectionPath
   label: string
   icon: ComponentType<{ className?: string }>
+  solidIcon: ComponentType<{ className?: string }>
 }
 
+/*
+ * Cada item tem dois ícones: um de traço e um cheio.
+ *
+ * A referência usa pictogramas preenchidos, e o tema Comum usa ícones de
+ * traço. Os dois estão no DOM, e o CSS escolhe qual mostrar, para que a
+ * mudança de tema não dependa do JavaScript.
+ */
 const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/', label: 'Início', icon: HomeIcon },
-  { to: '/projetos', label: 'Projetos', icon: ProjectsIcon },
-  { to: '/contato', label: 'Contato', icon: ContactIcon },
-  { to: '/jogos', label: 'Jogos', icon: GamesIcon },
-  { to: '/artigos', label: 'Artigos', icon: ArticlesIcon },
-  { to: '/experimentos', label: 'Experimentos', icon: ExperimentsIcon },
+  { to: '/', label: 'Início', icon: HomeIcon, solidIcon: HomeSolidIcon },
+  { to: '/projetos', label: 'Projetos', icon: ProjectsIcon, solidIcon: ProjectsSolidIcon },
+  { to: '/contato', label: 'Contato', icon: ContactIcon, solidIcon: ContactSolidIcon },
+  { to: '/jogos', label: 'Jogos', icon: GamesIcon, solidIcon: GamesSolidIcon },
+  { to: '/artigos', label: 'Artigos', icon: ArticlesIcon, solidIcon: ArticlesSolidIcon },
+  {
+    to: '/experimentos',
+    label: 'Experimentos',
+    icon: ExperimentsIcon,
+    solidIcon: ExperimentsSolidIcon,
+  },
 ]
 
 export function Sidebar() {
@@ -88,7 +107,7 @@ export function Sidebar() {
 
       <nav className={styles.nav} aria-label="Navegação principal">
         <ul className={styles.navList} role="list">
-          {NAV_ITEMS.map(({ to, label, icon: NavIcon }) => (
+          {NAV_ITEMS.map(({ to, label, icon: NavIcon, solidIcon: SolidIcon }) => (
             <li key={to} className={styles.navItem}>
               <Link
                 to={to}
@@ -97,19 +116,24 @@ export function Sidebar() {
                 className={styles.navLink}
                 aria-label={label}
               >
-                <NavIcon className={styles.navIcon} />
+                <span className={styles.navIcon}>
+                  <NavIcon className={styles.iconStroke} />
+                  <SolidIcon className={styles.iconSolid} />
+                </span>
                 <span className={styles.navLabel}>{label}</span>
+                {/*
+                 * A seta marca o item activo. Só o tema Game a mostra, e é
+                 * decorativa: o `aria-label` do link já identifica o item.
+                 *
+                 * Fica no fim do link, para que o primeiro SVG continue a
+                 * ser o pictograma, e não a seta.
+                 */}
+                <ActiveArrowIcon className={styles.navArrow} />
               </Link>
             </li>
           ))}
         </ul>
       </nav>
-
-      {/*
-       * O selector de tema fica depois da navegacao, e nunca dentro do
-       * `nav`: nao e um item de menu, e nao deve ser anunciado como tal.
-       */}
-      <ThemeSwitcher className={styles.themeSwitcher} />
     </aside>
   )
 }

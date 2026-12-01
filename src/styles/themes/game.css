@@ -22,9 +22,25 @@
  */
 
 [data-theme='game'] {
-  /* Tipografia. A Barlow Condensed é a família da navegação e dos títulos. */
-  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --font-heading: var(--font-display);
+  /*
+   * Tipografia.
+   *
+   * A referência usa duas familias na navegação: os itens inactivos são um
+   * condensado leve e vertical, e o item activo é um pincel.
+   *
+   * O condensado foi medido na referência: a altura de maiúscula é de 18px
+   * num menu de 520px, e "INVENTÁRIO" ocupa 104px, o que dá 0,58 de avanço
+   * por altura de maiúscula. Entre as famílias condensadas comparadas, a
+   * Barlow Condensed é a que reproduce os terminais cortados a direito da
+   * referência, e é a que já estava carregada.
+   *
+   * O pincel é um traço pintado, inclinado e irregular. A Knewave é a
+   * família que mais se lhe aproxima: condensada, pesada e inclinada para a
+   * direita, com o mesmo contraste de traços.
+   */
+  --font-display: 'Knewave', 'Big Noodle Titling', 'Arial Narrow', sans-serif;
+  --font-nav: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-heading: var(--font-nav);
   --font-body: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Courier New', monospace;
 
@@ -55,11 +71,53 @@
   --color-shadow-soft: rgba(0, 0, 0, 0.45);
 
   /*
-   * O recorte do item activo. A ponta tem profundidade fixa em `rem`: com
-   * uma percentagem, o recorte de 18% do tema Comum fica quase horizontal
-   * na barra larga, e um recorte de 50% corta o ícone no ecrã estreito.
+   * A lasca do menu.
+   *
+   * A medição da referência dá o corpo da lasca em rgb(5, 5, 5), quase
+   * preto, e a aresta de cima num gradiente quente e discreto, de
+   * rgb(33, 28, 22) a rgb(18, 17, 18). A lasca é mais escura do que a
+   * arte de fundo, e é essa diferença que a faz ler-se como painel.
+   *
+   * A aresta de cima é o que separa a lasca do que está por baixo, e
+   * por isso é a que dá a leitura de painel sobre um fundo escuro.
    */
-  --nav-shape: polygon(0 0, calc(100% - 1rem) 0, 100% 50%, calc(100% - 1rem) 100%, 0 100%);
+  --color-nav-slat: #050505;
+  --color-nav-slat-edge: rgb(58, 48, 38);
+
+  /*
+   * O recorte do painel inactivo.
+   *
+   * A medição da referência dá a lasca como um quadrilátero de aresta
+   * superior a toda a largura, e de aresta inferior a recuar para a
+   * esquerda. A ponta da direita acaba, por isso, num corte diagonal
+   * longo e pouco inclinado.
+   *
+   * A aresta de cima da lasca chega a x=460, num menu de 520px, e a de
+   * baixo a x=142. São 88% e 27% da largura, e o `--nav-cut` é o valor
+   * de baixo.
+   *
+   * A inclinação do corte é de 9,6° da horizontal: a aresta de cima
+   * chega a x=460, e a de baixo a x=142, 33px mais abaixo.
+   */
+  --nav-panel-shape: polygon(0 0, 100% 0, var(--nav-cut) 100%, 0 100%);
+
+  /*
+   * O recorte do item activo.
+   *
+   * A faixa dourada é um paralelogramo como as lascas inactivas, com o
+   * canto inferior esquerdo cortado a 45°. O canto é a aresta da faixa
+   * que desce 1px por cada 2px de horizontal, medido na referência.
+   */
+  --nav-shape: polygon(0 0, 100% 0, var(--nav-cut) 100%, var(--nav-ramp) 100%);
+
+  /*
+   * As medidas dos cortes.
+   *
+   * O `--nav-cut` é a altura a que a ponta da lasca chega, e o
+   * `--nav-ramp` é o canto a 45° da faixa dourada.
+   */
+  --nav-cut: 27%;
+  --nav-ramp: 1.5rem;
 
   /*
    * O fundo do corpo: granulação cinematográfica e duas faixas diagonais,
@@ -98,6 +156,16 @@
    * no fundo, porque a barra tem o logótipo e a navegação. No pior pixel, o
    * logótipo (#df9a02) dá 3.79:1 sobre a pincelada, e o texto secundário
    * (#b8b8b8) dá 4.58:1.
+   *
+   * A pincelada desce pela diagonal, do canto superior esquerdo, e é
+   * mais forte do que era: na referência, a arte de fundo atrás da
+   * navegação é quente e clara, e é contra ela que as lascas pretas se
+   * leem como painéis. A pincelada dá essa leitura sem trazer a arte
+   * da referência.
+   *
+   * A pincelada é concentrada no canto: no menu da referência, a arte
+   * quente está no topo e na margem de fora, e a zona das lascas é
+   * escura.
    */
   --nav-texture-image:
     repeating-radial-gradient(
@@ -114,11 +182,12 @@
       transparent 2px,
       transparent 26px
     ),
-    linear-gradient(
-      118deg,
-      rgba(134, 78, 3, 0.35) 0%,
-      rgba(134, 78, 3, 0.35) 12%,
-      rgba(134, 78, 3, 0) 30%
+    radial-gradient(
+      120% 55% at 0% 22%,
+      rgba(134, 78, 3, 0.62) 0%,
+      rgba(134, 78, 3, 0.34) 32%,
+      rgba(134, 78, 3, 0.1) 62%,
+      rgba(134, 78, 3, 0) 88%
     );
 
   /*
@@ -153,15 +222,75 @@
   /*
    * Disposição. A barra é mais larga do que a do tema Comum, porque os
    * itens são painéis com altura, e não linhas.
+   *
+   * A largura vem da referência: o menu ocupa 520px de uma janela de
+   * 1672px, e o painel do Game é de 352px, que é a mesma proporção à
+   * escala de um ecrã de 1130px.
    */
   --sidebar-width: 22rem;
   --card-gap: var(--space-4);
   --panel-padding: var(--space-4);
 
   /*
-   * Tipografia. A Barlow Condensed já é a família de display; o
-   * espaçamento entre letras é o que fecha a voz do menu.
+   * A inclinação da navegação, medida na referência.
+   *
+   * A aresta superior da faixa dourada sobe 0,119px por cada px de
+   * horizontal, e a inferior sobe 0,113px. A média é 0,116, que dá 6,6°
+   * da horizontal, ou 6,6° no sentido anti-horário.
+   *
+   * A inclinação é da pilha de painéis, e não da barra inteira: na
+   * referência a marca fica alinhada no topo, e só os itens é que
+   * inclinam.
+   *
+   * E o texto acompanha a inclinação. A referência não desvia o
+   * texto: em "HABILIDADES" e "TUTORIAIS" a linha de base sobe para
+   * a direita, e o glifo está inclinado com a lasca. O
+   * `--nav-skew-counter` é o valor que desfaz a inclinação, e o tema
+   * Game não o usa.
    */
-  --tracking-wide: 0.12em;
+  --nav-skew: -6.6deg;
+  --nav-skew-counter: 0deg;
+
+  /*
+   * As medidas da navegação do Game.
+   *
+   * A referência é um menu de 520px, e a nossa barra tem 352px. A
+   * escala é, por isso, de 0,677, e todas as medidas da referência são
+   * reduzidas por esse factor.
+   *
+   * A medição é feita em duas grandezas: a caixa do pictograma, que é
+   * a faixa de pixels brancos onde o glifo vive, e o glifo em si.
+   *
+   *   caixa do pictograma  54px  ->  36,6px
+   *   glifo               35px  ->  23,7px
+   *   distância ao texto  53px  ->  35,9px
+   *   margem à esquerda   51px  ->  34,5px
+   *   altura de maiúsc.   18px  ->  12,2px
+   *   pincel do activo    35px  ->  23,7px
+   *   corpo da lasca      57px  ->  38,6px
+   *   passo da pilha      66px  ->  44,7px
+   *   faixa activa        75px  ->  50,8px
+   *
+   * O corpo da lasca e o passo da pilha são a mesma medida na
+   * referência: o topo das lascas em x=380 está em 186, 254, 320, 386,
+   * 451 e 511, e o corpo de cada uma vai até à aresta acesa seguinte.
+   */
+  --nav-icon-size: 1.85625rem;
+  --nav-icon-box: 2.2875rem;
+  --nav-icon-gap: 2.24375rem;
+  --nav-icon-inset: 2.15625rem;
+  --nav-cap-height: 0.7625rem;
+  --nav-active-cap-height: 1.48125rem;
+  --nav-panel-height: 2.4125rem;
+  --nav-panel-pitch: 2.79375rem;
+  --nav-active-height: 3.175rem;
+
+  /*
+   * Tipografia. A Barlow Condensed é a família da navegação; o
+   * espaçamento entre letras é o que fecha a voz do menu.
+   *
+   * A referência mede 0,09em de entrelinha nos itens inactivos.
+   */
+  --tracking-wide: 0.09em;
   --tracking-label: 0.16em;
 }

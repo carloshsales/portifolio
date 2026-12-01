@@ -8,33 +8,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@600;700&amp;family=Barlow+Condensed:wght@300;400;500;600&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@600;700&amp;family=Barlow+Condensed:wght@300;400;500;600&amp;family=Knewave:wght@400;700&amp;display=swap"
     />
     <script>
       /*
-       * Aplica o tema guardado antes da primeira pintura, para que a
-       * página não apareça com o tema errado e depois mude.
+       * Aplica o tema antes da primeira pintura, para que a página não
+       * apareça com o tema errado e depois mude.
+       *
+       * Só o tema Comum está activo. O selector de tema foi retirado da
+       * barra lateral, por agora, e o tema Game continua no repositório
+       * à espera de ser redesenhado.
        *
        * O script é deliberadamente mínimo e não pode falhar: um erro aqui
-       * deixa o tema por omissão, que é o tema Comum. O `localStorage`
-       * lança em modo privado de alguns browsers, e quando as cookies
-       * estão bloqueadas, e por isso o acesso é fechado.
+       * deixa a página sem tema. E não toca no `localStorage`, porque não
+       * há escolha a fazer: o valor guardado é ignorado, e não apagado.
        */
       ;(function () {
-        var STORAGE_KEY = 'portfolio-theme'
-        var IMPLEMENTED = ['comum', 'game']
-
-        try {
-          var stored = window.localStorage.getItem(STORAGE_KEY)
-
-          if (IMPLEMENTED.indexOf(stored) !== -1) {
-            document.documentElement.setAttribute('data-theme', stored)
-            return
-          }
-        } catch (error) {
-          // O armazenamento não está disponível. Fica o tema por omissão.
-        }
-
         document.documentElement.setAttribute('data-theme', 'comum')
       })()
     </script>

@@ -212,23 +212,40 @@ texto normal. Quando necessário, utiliza-se texto grafite sobre o laranja.
 
 ### 3.2.1 Temas
 
-A paleta acima é a do tema **Comum**, que é o tema por omissão. O
-portfólio tem um selector de tema, e cada tema define a sua paleta num
-bloco próprio, em `src/styles/themes/`.
+A paleta acima é a do tema **Comum**, que é o tema por omissão. Cada tema
+define a sua paleta num bloco próprio, em `src/styles/themes/`.
 
-O tema activo é escolhido pelo atributo `data-theme` no elemento `<html>`,
-e a selecção é guardada em `localStorage`, sob a chave `portfolio-theme`.
+O tema activo é escolhido pelo atributo `data-theme` no elemento `<html>`.
 
 | Tema | Estado |
 |---|---|
-| Comum | Implementado |
-| Game | Implementado |
+| Comum | Implementado, e o único activo |
+| Game | Implementado, à espera de redesenho |
 | Quadrinhos HQ | Anunciado, por implementar |
 | Vaporwave | Anunciado, por implementar |
 | Blueprint | Anunciado, por implementar |
 
-**Um tema por implementar não é clicável.** Aparece no menu desativado, e
-só passa a ser implementado na sua própria task.
+**O selector de tema está temporariamente indisponível.** O botão que o
+abria foi retirado da barra lateral, e o tema Comum passou a ser o único
+tema activo. A aplicação aplica `data-theme="comum"` antes da primeira
+pintura, e ignora qualquer valor guardado no `localStorage` sob a chave
+`portfolio-theme`.
+
+**Nada foi excluído.** O componente `ThemeSwitcher`, a lista de temas em
+`src/components/themes.ts` e o bloco do tema Game em
+`src/styles/themes/game.css` continuam no repositório, e o Game continua
+correcto. O que se retirou foi o acesso, não o tema: repôr o selector é
+reintroduzir duas linhas no `Sidebar` (o import e o elemento) e uma leitura
+do `localStorage` no script de `index.html`.
+
+**O Game está à espera de ser redesenhado.** A implementação actual
+está verificada em termos técnicos, mas o resultado não é o que se quer
+mostrar. A decisão sobre ele é de redesenho, e é objecto de trabalho
+próprio.
+
+**Um tema por implementar não é clicável.** Quando o selector voltar,
+aparece no menu desativado, e só passa a ser implementado na sua
+própria task.
 
 **A paleta de cada tema é definida por tokens semânticos**, e não por
 cores fixas nos componentes. Os componentes consomem `--color-accent`,
@@ -857,6 +874,24 @@ ser um bloco dourado com texto preto. O recorte angular passa a ser o token
 Esta reformulação é trabalho novo sobre a TASK-016 da change 001. A TASK-016 fica
 intacta, com o estado `COMPLETED` e a verificação `VERIFIED`. A regra de efeitos
 é revista na secção 1.3.
+
+### 9.5 Change 019 — Retirar o selector de tema
+
+Diretório: `specs/changes/019-retirar-o-selector-de-tema/`
+
+Documentos: `proposal.md`, com estado `APPROVED`. A tarefa está em
+`tasks/TASK-001.md`, com o estado `COMPLETED` e a verificação `VERIFIED`.
+
+Objetivo: retirar o botão de selecção de tema da barra lateral, e deixar o
+tema Comum como o único tema activo. A aplicação aplica `data-theme="comum"`
+antes da primeira pintura, e ignora o valor guardado no `localStorage`.
+
+**Nada é excluído.** O componente `ThemeSwitcher`, a lista de temas e o bloco
+do tema Game continuam no repositório, e o Game continua correcto. Retira-se
+o acesso, não o tema, e a operação é reversível.
+
+O tema Game fica à espera de ser redesenhado: a implementação actual está
+verificada em termos técnicos, mas o resultado não é o que se quer mostrar.
 
 ---
 

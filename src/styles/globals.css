@@ -55,6 +55,7 @@ html {
    * `none` não recorta nada.
    */
   --nav-shape: polygon(0 0, 100% 18%, 100% 100%, 0 100%);
+  --nav-panel-shape: none;
   --card-shape: none;
   --panel-shape: none;
   --chip-shape: none;
@@ -65,6 +66,41 @@ html {
   --sidebar-width: 300px;
   --card-gap: var(--space-6);
   --panel-padding: var(--space-3);
+
+  /*
+   * A inclinação da navegação. O zero é o valor por omissão, e não
+   * inclina nada.
+   *
+   * A inclinação é da pilha de painéis, e não da barra inteira: na
+   * referência a marca fica alinhada no topo, e só os itens é que
+   * inclinam. O conteúdo de cada painel leva a inclinação inversa, para
+   * que o texto fique vertical.
+   */
+  --nav-skew: 0deg;
+  --nav-skew-counter: 0deg;
+
+  /*
+   * As medidas da navegação. São as do tema Comum, e os temas que têm
+   * as suas as declaram.
+   */
+  --nav-cap-height: 0.0346;
+  --nav-active-cap-height: 0.0346;
+  --nav-icon-size: 1.25rem;
+  --nav-icon-box: 1.25rem;
+  --nav-icon-gap: var(--space-3);
+  --nav-icon-inset: var(--space-3);
+  --nav-panel-height: auto;
+  --nav-panel-pitch: auto;
+  --nav-active-height: auto;
+  --nav-cut: 100%;
+  --nav-ramp: 0rem;
+
+  /*
+   * A lasca da navegação. Por omissão não há lasca: o tema Comum não
+   * tem painéis, e o pseudo-elemento não pinta nada.
+   */
+  --color-nav-slat: transparent;
+  --color-nav-slat-edge: transparent;
 
   /*
    * Tipografia. O espaçamento entre letras, que é o que distingue uma voz
