@@ -23,9 +23,9 @@ resultado. Não executas comandos, não usas shell e não escreves código.
 ## Referências
 
 - `package.json` — os comandos de verificação disponíveis.
-- O ficheiro da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md` — a secção
+- `docs/agent/verificador.md` — contrato de evidência e prioridade dos estados.
+- O arquivo da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md` — a seção
   `## Testes` diz o que tem de ser executado.
-- `docs/rawspec-v2.md` §10 — as verificações manuais e automáticas.
 
 ## Verificações manuais
 
@@ -91,6 +91,10 @@ o que falta.
 - Se a falha se repetir pelo mesmo motivo, assinala-o explicitamente: é o gatilho de
   escalonamento do modelo.
 - Não faças commit nem push.
+- Não copie conteúdo de arquivos lidos nem diffs completos na resposta.
+  Referencie `caminho:linha`.
+- Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`
+  nem `docs/deployment.md`, salvo pedido explícito do usuário.
 
 ## Formato de saída
 

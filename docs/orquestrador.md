@@ -254,7 +254,8 @@ escritos. Um ficheiro fora do âmbito bloqueia o commit e o push com
         │       ├─ evidência em falta ou ambígua ─► o executor repete, não avança
         │       └─ falha ─────────────────────────► guardiao: fail, volta a [4]
         ├─[6] revisor A ──────────► achados
-        ├─[7] revisor B ──────────► achados
+        │       └─ reprovou ─────► guardiao: fail, volta a [4] (sem revisor B)
+        ├─[7] revisor B ──────────► só depois de A aprovar
         │       └─ desacordo ─────► desempate pelo guardiao
         └─[8] guardiao ───────────► verify, histórico, ADR e commit-task
                 ├─ lint, typecheck, test, build, por esta ordem
@@ -263,14 +264,17 @@ escritos. Um ficheiro fora do âmbito bloqueia o commit e o push com
                 └─ próxima task ───► next --change, depois next
 ```
 
-### 5.1 Regras da revisão em par
+### 5.1 Regras da revisão sequencial
+
+A revisão é sequencial: o `revisor-b` só é invocado depois de o `revisor`
+aprovar.
 
 | Situação | Resultado |
 |---|---|
-| Ambos aprovam | A implementação é aceite |
-| Um reprova, o outro aprova | Volta à implementação; o achado do reprovador é bloqueante |
-| Ambos reprovam | Volta à implementação com ambos os conjuntos de achados |
-| Um reprova e o outro não produz achado | Bloqueante, por ser o caso mais conservador |
+| A aprova e B aprova | A implementação é aceite |
+| A reprova | Volta à implementação; B não é invocado |
+| A aprova e B reprova | Volta à implementação com os achados de B; se houver contestação, o `guardiao` desempata |
+| A aprova e B reprova sem achado | Bloqueante, por ser o caso mais conservador |
 
 **Ressalva medida.** O bake-off mostrou que `gpt-6-luna` e `kimi-k2.7-code`
 encontraram exactamente o mesmo conjunto de defeitos e produziram o mesmo falso
@@ -294,7 +298,8 @@ positivo conhecido e não bloqueia.
 
 **Reprovação.** Qualquer reprovação devolve a tarefa a `IN PROGRESS`: o `guardiao`
 regista `fail` com o achado como motivo, e a implementação recomeça. Depois de nova
-implementação, o `executor` volta a correr `pnpm test` e `pnpm test:e2e`.
+implementação, repetem-se apenas a verificação que falhou e os revisores que
+reprovaram. O pipeline inteiro não é repetido.
 
 ### 5.2 Condições do commit e do push
 
@@ -357,6 +362,19 @@ descreve o que quer que seja observado em cada rota.
 O `pnpm test:e2e` não é afectado: ele corre o `pnpm build` e o Playwright, que
 arranjam o seu próprio `dist/` e o seu próprio servidor de teste.
 
+### 5.5 Controle de sessão
+
+Cada task roda em uma sessão própria. O orquestrador para e pede uma sessão nova
+quando a task termina, quando a task volta à implementação pela segunda vez,
+quando usa 25 ou mais dos 40 `steps`, ou quando o usuário ou a interface indica
+contexto grande.
+
+Ao parar, nenhuma etapa nova começa. O orquestrador escreve o bloco
+`CONTINUAR EM NOVA SESSAO`, com task, change, branch, etapa, próximo passo,
+falhas anteriores e pendências, e pede ao usuário para colar o bloco em uma
+sessão nova. O plano de ação da task continua sendo o estado oficial; o bloco é
+um atalho, e o histórico não é relido.
+
 ## 6. Economia de tokens
 
 Custos medidos no bake-off, não estimados.
@@ -389,6 +407,30 @@ A razão do custo baixo é o contexto mínimo por etapa. As etapas do pipeline
 recebem a task, o ficheiro e o resultado da etapa anterior. As sessões manuais
 gastavam em média 279K tokens de input e 17,9M de cache read por task, porque
 reliam o repositório inteiro a cada passo.
+
+### 6.1 Medidas de contenção
+
+Os valores acima vêm do bake-off, com contexto mínimo. Não medem o uso real, que
+inclui o contexto acumulado da sessão do orquestrador, a releitura de documentos
+longos e a repetição do pipeline após cada falha. As medidas abaixo reduzem esse
+custo:
+
+- **Sessão própria por task.** O orquestrador para nos critérios da §5.5 e deixa
+  um bloco de continuação curto. O histórico não é relido.
+- **Referências curtas.** Cada agente referencia `docs/agent/<agente>.md`, de 1 a
+  2 KB, em vez de `docs/projeto.md` (37 KB), `docs/rawspec-v2.md` (22 KB) ou
+  `docs/orquestrador.md` (24 KB). `docs/history.md` (124 KB),
+  `docs/orquestrador.md`, `docs/conteudo-real.md` e `docs/deployment.md` não são
+  lidos sem pedido explícito do usuário.
+- **Saídas limitadas.** A evidência do `executor` e do `implementador` tem no
+  máximo 15 linhas; os revisores entregam no máximo 10 achados; o analista não
+  justifica critérios com 10/10. Nenhum agente copia arquivos ou diffs.
+- **Revisão sequencial.** O `revisor-b` só entra depois de o `revisor` aprovar.
+- **Repetição parcial.** Depois de uma falha, repetem-se apenas a verificação que
+  falhou e os revisores que reprovaram.
+- **Esforço de raciocínio.** A redução de `executor` e `verificador` para a
+  variante mais baixa e de `implementador` para `high`, com subida no
+  escalonamento, está proposta e depende de aprovação; não foi aplicada.
 
 ## 7. Verificação
 

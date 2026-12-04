@@ -51,6 +51,12 @@ pelo `commit-task`.
 pull requests, e não empurras nada para o `main`. O teu push é para a branch da
 tarefa, e a fusão pertence a quem revê (ADR-012).
 
+## Referências
+
+- `docs/agent/guardiao.md` — condições, gate de escopo, Git e histórico.
+- O arquivo da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md` — o estado e o
+  escopo.
+
 ## Ferramentas
 
 Usa **apenas** a CLI RawSpec v2 para escrever estado de especificações:
@@ -72,7 +78,7 @@ Nunca edites os ficheiros de task à mão. A CLI é a fonte de verdade.
 Antes de qualquer registo, confirma:
 
 - o `verificador` devolveu `OK`, com a evidência de `pnpm test` e de `pnpm test:e2e`, por esta ordem;
-- as revisões em par aprovaram;
+- a revisão A aprovou e, quando invocada, a revisão B também aprovou;
 - a clareza é igual ou superior a 90/100.
 
 Se alguma condição não se cumprir, não avances. Reporta o estado ao orquestrador.
@@ -174,7 +180,12 @@ a task à mão: como prosseguir é decisão do utilizador.
 - **Nunca** alteres o status de aprovação de uma mudança ou de uma task.
 - **Nunca** cries pull requests à mão, nem faças merge de pull requests. O pull request é aberto pelo `commit-task`, depois do push.
 - `docs/history.md` é append-only: acrescenta entradas, nunca reescrevas as existentes.
-- A entrada de histórico segue o formato de `docs/rawspec-v2.md` §6.1: Autor, Origem, Decisão, Motivo, Impacto e Evidência.
+- A entrada de histórico segue o formato de `docs/agent/guardiao.md`: Autor, Origem, Decisão, Motivo, Impacto e Evidência.
+- Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`
+  nem `docs/deployment.md`, salvo pedido explícito do usuário. A escrita no
+  histórico continua a ser feita pela CLI.
+- Não copie conteúdo de arquivos lidos nem diffs completos na resposta.
+  Referencie `caminho:linha`.
 
 ## Pull request
 

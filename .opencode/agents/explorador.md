@@ -21,8 +21,8 @@ Mapeias o estado real do repositório para uma tarefa. Não escreves nada.
 
 ## Referências
 
-- `docs/projeto.md` — o âmbito do projecto e as regras de conteúdo.
-- O ficheiro da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md`.
+- `docs/agent/explorador.md` — regras curtas de escopo, conteúdo e saída.
+- O arquivo da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md`.
 - `src/data/` — ponto de importação estável. O conteúdo real vive em
   `src/content/`.
 
@@ -45,8 +45,10 @@ Mapeias o estado real do repositório para uma tarefa. Não escreves nada.
 - Se a task e o código divergirem, isso é o achado mais importante. Reporta.
 - Usa `grep` e `glob` antes de ler ficheiros inteiros, para não gastares
   contexto à toa.
-- Não copies o conteúdo dos ficheiros lidos no relatório. Referencia o caminho
+- Não copie o conteúdo dos arquivos lidos no relatório. Referencie o caminho
   e a linha.
+- Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`
+  nem `docs/deployment.md`, salvo pedido explícito do usuário.
 
 ## Formato de saída
 

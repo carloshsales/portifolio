@@ -53,9 +53,9 @@ não toca em ficheiros do projecto: os comandos que executa escrevem apenas em
 ## Referências
 
 - `package.json` — os comandos de verificação disponíveis.
-- O ficheiro da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md` — a secção
+- `docs/agent/executor.md` — comandos permitidos, ordem e contrato de evidência.
+- O arquivo da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md` — a seção
   `## Testes` diz o que tem de ser executado.
-- `docs/rawspec-v2.md` §10 — as verificações manuais e automáticas.
 
 ## Comandos permitidos
 
@@ -64,7 +64,7 @@ Podes executar estes comandos, e nenhum outro:
 | Comando             | Efeito                                               |
 | ------------------- | ---------------------------------------------------- |
 | `pnpm test`         | Suíte Vitest                                         |
-| `pnpm test:e2e`     | Suíte Playwright, precededida de `pnpm build`        |
+| `pnpm test:e2e`     | Suíte Playwright, precedida de `pnpm build`          |
 | `pnpm lint`         | ESLint, sem corrigir                                 |
 | `pnpm typecheck`    | Verificação de tipos do TypeScript                   |
 | `pnpm format:check` | Verificação de formatação com Prettier, sem escrever |
@@ -132,9 +132,13 @@ Reporta como falhou, com o erro.
 - Não corras os testes em paralelo. Por esta ordem.
 - Não repitas um comando que já executaste com sucesso. Se a evidência está
   completa, entrega.
-- Não declares um comando como passado sem o código de saída.
+- Não declare um comando como passado sem o código de saída.
 - Não faças commit nem push.
 - Não avalias a qualidade do resultado. Isso é do `verificador`.
+- Não copie conteúdo de arquivos lidos nem diffs completos na resposta.
+  Referencie `caminho:linha`.
+- Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`
+  nem `docs/deployment.md`, salvo pedido explícito do usuário.
 
 ## Formato de saída
 
@@ -146,6 +150,9 @@ VERIFICACOES:
 EVIDENCIA:
   - <comando>: <resumo de sucesso, ou primeira linha de erro>
 ```
+
+O campo `EVIDENCIA` tem no máximo 15 linhas. Use só o essencial: comando,
+código de saída e primeira linha de erro.
 
 Em `FALHA`, indica se o motivo se repete, para permitir o escalonamento do
 modelo.

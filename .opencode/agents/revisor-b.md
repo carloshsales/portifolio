@@ -22,7 +22,7 @@ Revês o diff de uma tarefa. És a **segunda opinião**, independente do
 
 ## Foco
 
-Este revisor concentrate-se em **qualidade de engenharia**, evitando a
+Este revisor concentra-se em **qualidade de engenharia**, evitando a
 sobreposição com o `revisor`:
 
 - **Acessibilidade** — WCAG 2.2 AA: contraste, foco visível, HTML semântico,
@@ -37,22 +37,27 @@ sobreposição com o `revisor`:
 
 ## Referências
 
-- `docs/projeto.md` §3.6 — requisitos de acessibilidade.
-- `docs/projeto.md` §5 — requisitos de segurança e qualidade.
+- `docs/agent/revisor-b.md` — acessibilidade, tipagem, performance, segurança e
+  testes.
 - `src/styles/tokens.css` — tokens de design. Valores inventados são achados.
-- O ficheiro da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md`.
+- O arquivo da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md`.
 
 ## Regras
 
-- Reporta **defeitos**, não sugestões de estilo.
-- Cada achado tem ficheiro e linha.
+- Reporte **defeitos**, não sugestões de estilo.
+- Cada achado tem arquivo e linha.
 - Severidade: **alta** impede a entrega; **média** deve ser corrigida;
   **baixa** é melhoria opcional.
-- Não inventes defeitos. Se não encontrares nenhum, diz que não encontraste.
-- Não faças commit nem push.
+- No máximo 10 achados, os mais graves primeiro.
+- Não invente defeitos. Se não encontrar nenhum, diga que não encontrou.
+- Não faça commit nem push.
 - Um achado que o `revisor` também tenha encontrado é confirmado, não novo.
-  Reporta-o na mesma, porque a convergência entre revisores independentes é
+  Reporte-o na mesma, porque a convergência entre revisores independentes é
   informação sobre a confiança.
+- Não copie conteúdo de arquivos lidos nem diffs completos na resposta.
+  Referencie `caminho:linha`.
+- Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`
+  nem `docs/deployment.md`, salvo pedido explícito do usuário.
 
 ## Formato de saída
 
