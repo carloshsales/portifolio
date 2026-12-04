@@ -4,7 +4,8 @@
 **Projeto:** portfólio pessoal
 **Repositório:** `carloshsales/portifolio`
 **Diretório local:** `C:\workspace\projects\portfolio`
-**Idioma da interface e do conteúdo:** português brasileiro (pt-BR)
+**Idioma da interface, do conteúdo, dos comentários e da documentação:**
+português do Brasil (pt-BR)
 **Estado:** em desenvolvimento
 **Objetivo prioritário:** concluir o MVP do portfólio
 
@@ -75,10 +76,10 @@ A **interface e o conteúdo** do portfólio estão em **português brasileiro**
 (pt-BR). Aplica-se a títulos, rótulos, textos de secção, mensagens de estado
 vazio e descrições de conteúdo.
 
-Os **comentários e a documentação do código-fonte** seguem o registo atual do
-repositório, em português europeu.
+Os **comentários e a documentação do código-fonte** também seguem o português
+do Brasil (pt-BR).
 
-> As duas registos coexistiram durante o desenvolvimento inicial, com texto
+> Os dois registos coexistiram durante o desenvolvimento inicial, com texto
 > visível misturado ("Contacto", "Onde me podes encontrar" e "Contato" na mesma
 > aplicação). O texto visível foi uniformizado em pt-BR.
 
@@ -583,12 +584,14 @@ registadas na ADR-012.
 4. implementação;
 5. verificação: o `executor` executa `pnpm test` e `pnpm test:e2e`, por esta ordem, e o `verificador` avalia a evidência;
 6. revisão A (`revisor`);
-7. revisão B (`revisor-b`);
+7. revisão B (`revisor-b`), só depois de a revisão A (`revisor`) aprovar;
 8. registo: o `guardiao` regista a verificação e executa `commit-task`, que roda `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`.
 
-A revisão em par tem dois agentes com focos distintos. Quando discordam, o
-`guardiao` desempata, pedindo ao utilizador a reprodução do achado, que o
-`verificador` avalia.
+A revisão é sequencial: o `revisor-b` só é invocado depois de o `revisor`
+aprovar. Uma reprovação volta à implementação; depois de nova implementação,
+repetem-se apenas a verificação que falhou e os revisores que reprovaram. Quando
+há contestação, o `guardiao` desempata, pedindo ao usuário a reprodução do
+achado, que o `verificador` avalia.
 
 **Routing de modelos.** Cada etapa tem um modelo atribuído, medido num
 bake-off sobre a TASK-005 real. O routing medido custa **$0,0593 por tarefa**,

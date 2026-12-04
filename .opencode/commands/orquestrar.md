@@ -26,6 +26,17 @@ node scripts/rawspec-v2-cli.mjs next --change <change-id>
 
 Se a task não existir, for ambígua ou já estiver arquivada, pára e reporta.
 
+## Controle de sessão
+
+Cada task roda em uma sessão própria. Pare e peça uma sessão nova quando a task
+terminar, quando ela voltar à implementação pela segunda vez, quando 25 ou mais
+dos 40 `steps` forem usados, ou quando o usuário ou a interface indicar que o
+contexto está grande.
+
+Ao parar, não inicie etapa nova. Use o bloco `CONTINUAR EM NOVA SESSAO` definido
+no agente `orquestrador` e peça ao usuário para abrir uma sessão nova e colar o
+bloco. O estado oficial continua no plano de ação da task.
+
 ## Pipeline
 
 Executa as etapas por ordem, usando os agentes indicados.
@@ -41,8 +52,8 @@ Executa as etapas por ordem, usando os agentes indicados.
 
 2. **Clareza** — invoca o agente `analista-clareza` com o ficheiro da task.
 
-   **Gate:** abaixo de 90/100, pára. Apresenta a pontuação criterion a criterion
-   e pergunta ao utilizador como reformular a task. Não implementas.
+   **Gate:** abaixo de 90/100, pára. Apresenta a pontuação critério a critério
+   e pergunta ao usuário como reformular a task. Não implemente.
 
 3. **Aprovação** — apresentas o resumo segundo `AGENTS.md`: a tarefa, o que
    será feito, os ficheiros afectados e as verificações.
@@ -69,15 +80,18 @@ Executa as etapas por ordem, usando os agentes indicados.
    - Se estiver em falta ou for ambígua: invoca de novo o `executor` para
      repetir o que falta.
 
-6. **Revisor A** — invoca o agente `revisor`, com foco em correcção funcional.
+6. **Revisor A** — invoca o agente `revisor`, com foco em correção funcional.
+
+   - Reprovou: peça ao `guardiao` o `fail` e volte a 4 com os achados. Não
+     invoque o `revisor-b`.
+   - Aprovou: continue.
 
 7. **Revisor B** — invoca o agente `revisor-b`, com foco em acessibilidade,
-   tipagem, performance e segurança.
+   tipagem, performance e segurança, só depois de o `revisor` aprovar.
 
-   - Ambos reprovam: pede ao `guardiao` o `fail` e volta a 4 com os dois
-     conjuntos de achados.
-   - Discordam: invoca o `guardiao` para desempate.
-   - Ambos aprovam: continua.
+   - Reprovou: se o achado se reproduzir, peça ao `guardiao` o `fail` e volte a
+     4 com os achados. Se houver contestação, o `guardiao` desempata.
+   - Aprovou: continue.
 
 8. **Registo** — invoca o agente `guardiao`.
 
@@ -112,6 +126,8 @@ Executa as etapas por ordem, usando os agentes indicados.
 - Não escrevas em `src/content/`. O conteúdo real é do utilizador.
 - Nunca alteres o status de aprovação de uma mudança ou de uma task.
 - Se qualquer gate falhar, pára e apresenta o resultado. Não avances.
+- Depois de uma `FALHA`, repita apenas a verificação que falhou e os revisores
+  que reprovaram. Não repita o pipeline inteiro.
 - Se uma etapa precisar de uma decisão que é do utilizador, pergunta. Não
   decidas por ele.
 

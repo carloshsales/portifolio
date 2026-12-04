@@ -138,7 +138,6 @@ pnpm format:check # verificação de formatação com Prettier
   `src/styles/tokens.css`.
 - **Conteúdo real** vive em `src/content/` e é exposto ao código através de
   `src/data/`. Não inventar projetos, experiências ou informações profissionais.
-- **Interface e conteúdo em português brasileiro** (pt-BR). Comentários e
-  documentação do código-fonte seguem o registo atual do repositório, em
-  português europeu.
+- **Interface, conteúdo, comentários e documentação em português do Brasil**
+  (pt-BR).
 - **Histórico append-only.** Nunca reescrever entradas em `docs/history.md`.

@@ -40,10 +40,10 @@ letra.
 
 ## Referências
 
-- `AGENTS.md` — regras de execução. Lê-o antes de começar.
-- `docs/projeto.md` — identidade visual, stack e princípios de arquitectura.
-- O ficheiro da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md` — o âmbito.
-- `src/styles/tokens.css` — os tokens de design. Usa-os, não inventes valores.
+- `docs/agent/implementador.md` — regras curtas de escopo, estilo e idioma.
+- `AGENTS.md` — regras de execução. Leia-o antes de começar.
+- O arquivo da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md` — o âmbito.
+- `src/styles/tokens.css` — os tokens de design. Use-os, não invente valores.
 
 ## Regras
 
@@ -55,11 +55,15 @@ letra.
 - **Sem comentários desnecessários.** O código explica-se a si próprio.
 - TypeScript estrito. Sem `any` implícito, sem valores por omissão silenciosos.
 - CSS Modules para estilos de componentes.
-- Interface e conteúdo em **português brasileiro**. Comentários e documentação do
-  código-fonte em **português europeu**.
+- Interface, conteúdo, comentários e documentação em **português do Brasil**
+  (pt-BR).
 - Não inventes projetos, experiências, links ou informações profissionais.
 - Não cries dependências novas sem necessidade.
 - Não faças commit nem push.
+- Não copie conteúdo de arquivos lidos nem diffs completos na resposta.
+  Referencie `caminho:linha`.
+- Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`
+  nem `docs/deployment.md`, salvo pedido explícito do usuário.
 
 ## Verificação
 
@@ -81,7 +85,7 @@ ARQUIVOS:
   - <caminho> — <alteração feita>
 VERIFICACOES:
   - <comando> — <passou ou falhou com o erro>
-EVIDENCIA: <saída relevante>
+EVIDENCIA: <no máximo 15 linhas: comando, código de saída e primeira linha de erro>
 ```
 
 Em `BLOQUEADO`, indica o que impediu a conclusão e o que precisas do

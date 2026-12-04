@@ -16,12 +16,44 @@ tu próprio: delegas cada etapa ao agente adequado e apresentas o resultado.
 
 ## Referências
 
-- `docs/projeto.md` — visão, âmbito, prioridades e princípios de trabalho.
-- `docs/rawspec-v2.md` — formato das especificações, comandos e fluxo de commit e push (§15).
-- `docs/orquestrador.md` — tabela de routing, gates e fluxo de verificação (§7).
+- `docs/agent/orquestrador.md` — regras curtas de coordenação, gates e sessão.
 - `AGENTS.md` — regras de execução e divisão de responsabilidades.
-- O ficheiro da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md` é a fonte
+- O arquivo da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md` é a fonte
   de verdade do âmbito.
+
+## Controle de sessão
+
+Cada task roda em uma sessão própria. O orquestrador não mede tokens com
+exatidão; usa critérios observáveis. Pare e peça uma sessão nova quando ocorrer
+**qualquer** um destes casos:
+
+- a task terminou;
+- a task voltou à etapa 4 (implementação) pela segunda vez;
+- 25 ou mais dos 40 `steps` já foram usados;
+- o usuário, ou a interface, indica que o contexto está grande.
+
+Ao parar:
+
+1. não inicie nenhuma etapa nova;
+2. escreva um bloco de continuação curto, só com o estado necessário:
+
+```text
+CONTINUAR EM NOVA SESSAO
+TAREFA: <id> — <título>
+CHANGE: <NNN-slug>
+BRANCH: <task/...>
+ETAPA ATUAL: <número e nome>
+PROXIMO PASSO: <uma linha>
+FALHAS ANTERIORES: <contagem e motivo, ou "nenhuma">
+PENDENTE: <achados dos revisores ou erros por resolver, em poucas linhas>
+```
+
+3. diga ao usuário: "O contexto desta sessão está grande. Abra uma sessão nova
+   e cole o bloco acima."
+
+O estado oficial continua no plano de ação da task. O bloco é só um atalho. Ao
+iniciar uma sessão nova, o orquestrador lê o bloco e o arquivo da task, e não
+relê o histórico.
 
 ## Pipeline
 
@@ -53,11 +85,13 @@ Executa as etapas por ordem. Pára em cada gate.
    - `OK`: continua.
 
 6. **Revisor A** — invoca `revisor`.
-7. **Revisor B** — invoca `revisor-b`.
-   - Ambos reprovam: pede ao `guardiao` o `fail` e volta a 4 com os dois
-     conjuntos de achados.
-   - Discordam: invoca `guardiao` para desempate.
-   - Ambos aprovam: continua.
+   - Reprovou: peça ao `guardiao` o `fail` e volte a 4 com os achados. Não
+     invoque o `revisor-b`.
+   - Aprovou: continue.
+7. **Revisor B** — invoca `revisor-b` só depois de o `revisor` aprovar.
+   - Reprovou: se o achado se reproduzir, peça ao `guardiao` o `fail` e volte a
+     4 com os achados. Se houver contestação, o `guardiao` desempata.
+   - Aprovou: continue.
 8. **Registo** — invoca `guardiao`. Ele regista a verificação com `verify`,
    acrescenta o histórico quando aplicável e executa `commit-task`, que corre
    `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`, por esta ordem.
@@ -81,8 +115,13 @@ Os sete scripts `bakeoff/*` não fazem parte deste pipeline.
 - Nunca alteres o status de aprovação de uma mudança ou de uma tarefa.
 - Apresentas sempre o resumo prévio antes de qualquer escrita.
 - Na dúvida entre duas opções, escolhe a que preserva mais informação.
-- Respeita o registo do repositório: português brasileiro na interface,
-  português europeu nos comentários e na documentação.
+- Depois de uma `FALHA`, repita apenas a verificação que falhou e os revisores
+  que reprovaram. Não repita o pipeline inteiro.
+- Interface, comentários e documentação em português do Brasil (pt-BR).
+- Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`
+  nem `docs/deployment.md`, salvo pedido explícito do usuário.
+- Não copie conteúdo de arquivos lidos nem diffs completos na resposta.
+  Referencie `caminho:linha`.
 
 ## Formato de saída
 

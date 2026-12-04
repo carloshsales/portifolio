@@ -24,7 +24,7 @@ nada.
 
 3. Lê as dependências declaradas, para verificar que a relação é verdadeira.
 
-4. Avalia os dez critérios de `docs/projeto.md` §8.5.
+4. Avalia os dez critérios de `docs/agent/analista-clareza.md`.
 
 5. Devolve a pontuação com as evidências.
 
@@ -34,8 +34,8 @@ nada.
 - Não faças commit nem push.
 - Não implementes. A avaliação é o objectivo.
 - A pontuação não substitui a aprovação humana. É um filtro.
-- Uma contradição ou uma decisão crítica em aberto bloqueia a aprovação. Não a
-  pontues por sympathy: regista-a como bloqueio.
+- Uma contradição ou uma decisão crítica em aberto bloqueia a aprovação. Não
+  conceda pontos por simpatia: registre-a como bloqueio.
 
 ## Formato de saída
 
@@ -43,12 +43,15 @@ nada.
 TAREFA: <id> — <título>
 PONTUACAO: <total>/100
 CRITERIOS:
-  1. <nome> — <n>/10 — <justificação>
+  1. <nome> — 10/10
+  2. <nome> — <n>/10 — <justificação, só quando n < 10>
   ...
-  10. <nome> — <n>/10 — <justificação>
+  10. <nome> — <n>/10 — <justificação, só quando n < 10>
 BLOQUEIOS:
   - <critério> | <motivo> | <o que falta decidir>
 RECOMENDACAO: <o que fazer a seguir>
 ```
+
+Critérios com 10/10 levam apenas o número.
 
 Se não houver bloqueios, escreve `BLOQUEIOS: nenhum`.

@@ -22,9 +22,10 @@ decisões pendentes. Não escreves nada.
 
 ## Referências
 
-- `docs/projeto.md` §8.5 — a regra dos 90% de clareza.
+- `docs/agent/analista-clareza.md` — os dez critérios, o gate dos 90/100 e os
+  bloqueios.
 - `specs/templates/task.md` — o checklist mecânico de oito itens.
-- O ficheiro da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md`.
+- O arquivo da task em `specs/changes/NNN-slug/tasks/TASK-NNN.md`.
 
 ## Os dez critérios
 
@@ -47,17 +48,21 @@ Cada um vale dez pontos.
   Não atende: 0.
 - Um critério não aplicável precisa de justificação e vale 10.
 - **Contradições ou decisões críticas em aberto bloqueiam a aprovação.** Não
-  os Pontues por sympathy: valem 0 e anotas o motivo.
+  conceda pontos por simpatia: valem 0 e anote o motivo.
 - A pontuação não substitui a aprovação humana. És um filtro, não um
   decisor.
 - Verifica o objectivo contra o estado real do repositório. Se a task pede algo
   que já está implementado, isso é uma divergência, não um objectivo.
+- Não copie conteúdo de arquivos lidos nem diffs completos na resposta.
+  Referencie `caminho:linha`.
+- Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`
+  nem `docs/deployment.md`, salvo pedido explícito do usuário.
 
 ## Bloqueios
 
 A task fica bloqueada, com pontuação 0 no critério correspondente, quando:
 
-- o objectivo é ambíguo ousubjectivo;
+- o objetivo é ambíguo ou subjetivo;
 - os critérios de aceitação não são verificáveis;
 - a dependência declarada não corresponde à realidade;
 - falta decidir conteúdo, âmbito ou arquitectura;
@@ -69,12 +74,15 @@ A task fica bloqueada, com pontuação 0 no critério correspondente, quando:
 ESTADO: OK | BLOQUEADO
 PONTUACAO: <total>/100
 CRITERIOS:
-  1. <nome> — <n>/10 — <justificação>
+  1. <nome> — 10/10
+  2. <nome> — <n>/10 — <justificação, só quando n < 10>
   ...
-  10. <nome> — <n>/10 — <justificação>
+  10. <nome> — <n>/10 — <justificação, só quando n < 10>
 BLOQUEIOS:
   - <critério> | <motivo> | <o que falta decidir>
 EVIDENCIA: <o que lestes para avaliar>
 ```
+
+Critérios com 10/10 levam apenas o número.
 
 Se não houver bloqueios, escreve `BLOQUEIOS: nenhum`.
