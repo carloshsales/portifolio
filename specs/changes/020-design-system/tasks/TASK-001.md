@@ -1,11 +1,11 @@
 # TASK-001 — Substituir os tokens e a tipografia do tema Comum
 
 - Change: 020-design-system
-- Status: PENDING
+- Status: COMPLETED
 - Depende de: nenhuma
-- Início: —
-- Verificação: PENDING
-- Evidência: —
+- Início: 2026-12-04
+- Verificação: VERIFIED (2026-12-06) — pnpm test: exit 0, 7 ficheiros, 475 testes passaram, 1 ignorado; pnpm test:e2e: exit 0, build concluído, 144 testes, 136 passaram, 8 ignorados, 0 falhas; pnpm lint: exit 0, 0 erros e 1 aviso pré-existente; pnpm typecheck: exit 0; prettier --check: sem alterações; git diff -- src/styles/themes/game.css src/styles/themes/index.css: vazio
+- Evidência: pnpm test: exit 0, 7 ficheiros, 475 testes passaram, 1 ignorado; pnpm test:e2e: exit 0, build concluído, 144 testes, 136 passaram, 8 ignorados, 0 falhas; pnpm lint: exit 0, 0 erros e 1 aviso pré-existente; pnpm typecheck: exit 0; prettier --check: sem alterações; git diff -- src/styles/themes/game.css src/styles/themes/index.css: vazio
 - Plano de ação: none
 
 ## Objetivo
@@ -20,7 +20,10 @@ sem alterar o tema Game.
 - `src/styles/tokens.css` (alteração)
 - `src/styles/themes/comum.css` (alteração)
 - `src/styles/globals.css` (alteração)
+- `src/components/Sidebar.module.css` (alteração)
+- `src/components/ThemeSwitcher.module.css` (alteração)
 - `src/test/theme.test.tsx` (alteração)
+- `e2e/theme.spec.ts` (alteração)
 
 ## Entregáveis
 
@@ -36,6 +39,12 @@ sem alterar o tema Game.
 - `src/styles/globals.css` não declara cores; apenas encaminha os tokens.
 - `src/test/theme.test.tsx` verifica os valores de cor do tema e a presença das
   duas famílias novas.
+- `src/components/Sidebar.module.css` e
+  `src/components/ThemeSwitcher.module.css` usam `--heading-weight` nos textos
+  em New Amsterdam, para que o Comum fique no peso 400 e o Game mantenha o
+  peso que já usava, e a navegação lateral consome `--tracking-nav`.
+- `e2e/theme.spec.ts` verifica a paleta, a cor do item activo, o raio por
+  omissão e a tipografia sem negrito sintetizado do tema Comum.
 
 ## Regras
 
@@ -57,15 +66,16 @@ sem alterar o tema Game.
 - `pnpm typecheck`
 - `pnpm test`
 - `pnpm build`
+- `pnpm test:e2e`
 - Verificação de leitura: `src/styles/themes/comum.css` não contém os valores
   do destaque laranja anterior, `Manrope` nem `Nunito Sans`; o diff de
   `src/styles/themes/game.css` está vazio.
 
 ## Aceitação
 
-`pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` passam. O tema Comum
-aplica `#202020`, `#b2e204` e as famílias New Amsterdam/Barlow, e o tema Game
-não tem alterações.
+`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` e `pnpm test:e2e`
+passam. O tema Comum aplica `#202020`, `#b2e204` e as famílias New
+Amsterdam/Barlow, e o tema Game não tem alterações.
 
 ## Checklist de clareza
 

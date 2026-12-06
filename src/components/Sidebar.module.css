@@ -23,7 +23,7 @@
 .brand {
   font-size: var(--text-lg);
   font-family: var(--font-heading);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--heading-weight);
   letter-spacing: 0.02em;
 }
 
@@ -71,7 +71,7 @@
 .name {
   font-family: var(--font-heading);
   font-size: var(--text-xl);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--heading-weight);
 }
 
 .role {
@@ -101,6 +101,7 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--button-radius);
   color: var(--color-text-muted);
+  letter-spacing: var(--tracking-nav);
   text-decoration: none;
   transition:
     background-color 150ms ease,

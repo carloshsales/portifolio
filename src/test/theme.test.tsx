@@ -437,19 +437,29 @@ async function readSource(caminhoRelativo: string): Promise<string> {
  */
 function declarationsOf(css: string, seletor: string): Record<string, string> {
   const codigo = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  const inicio = codigo.indexOf(`${seletor} {`)
+  const marcador = `${seletor} {`
+  const declaracoes: Record<string, string> = {}
+  let inicio = codigo.indexOf(marcador)
 
   if (inicio === -1) {
     throw new Error(`Bloco não encontrado: ${seletor}`)
   }
 
-  const abre = codigo.indexOf('{', inicio)
-  const fecha = codigo.indexOf('}', abre)
-  const corpo = codigo.slice(abre + 1, fecha)
-  const declaracoes: Record<string, string> = {}
+  /*
+   * Um seletor pode aparecer em mais do que um bloco, como o tema Comum,
+   * que separa a identidade que não deve vazar para o Game. As declarações
+   * dos blocos são fundidas.
+   */
+  while (inicio !== -1) {
+    const abre = codigo.indexOf('{', inicio)
+    const fecha = codigo.indexOf('}', abre)
+    const corpo = codigo.slice(abre + 1, fecha)
 
-  for (const [, nome, valor] of corpo.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-    declaracoes[nome] = valor.replace(/\s+/g, ' ').trim()
+    for (const [, nome, valor] of corpo.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+      declaracoes[nome] = valor.replace(/\s+/g, ' ').trim()
+    }
+
+    inicio = codigo.indexOf(marcador, fecha)
   }
 
   return declaracoes
@@ -490,24 +500,55 @@ describe('tokens dos temas', () => {
     })
   })
 
-  it('o tema Comum mantém a paleta e as famílias de letra actuais', async () => {
+  it('o tema Comum usa a paleta e as famílias da nova identidade', async () => {
     const comum = declarationsOf(
       await readSource('../styles/themes/comum.css'),
       "[data-theme='comum']",
     )
 
     expect(comum).toMatchObject({
-      '--color-bg': '#171717',
-      '--color-surface': '#222222',
-      '--color-accent': '#ff922b',
-      '--color-text': '#f5f5f5',
-      '--color-text-muted': '#b8b8b8',
-      '--color-on-accent': '#171717',
-      '--font-heading': "'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif",
-      '--font-body': "'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
-      '--font-mono': "'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Courier New', monospace",
+      '--color-bg': '#202020',
+      '--color-surface': '#292929',
+      '--color-surface-raised': '#323232',
+      '--color-border': '#3c3c3c',
+      '--color-line': '#575757',
+      '--color-line-strong': '#737373',
+      '--color-text': '#ffffff',
+      '--color-text-muted': '#c7c7c7',
+      '--color-text-subtle': '#8f8f8f',
+      '--color-accent': '#b2e204',
+      '--color-accent-bright': '#c8ff01',
+      '--color-accent-muted': '#748f10',
+      '--color-accent-soft': '#32381c',
+      '--color-on-accent': '#202020',
+      '--color-ink': '#141414',
+      '--color-media-placeholder': '#d9d9d9',
+      '--color-online': '#b2e204',
+      '--color-star': '#c8ff01',
+      '--font-display': "'New Amsterdam', 'Arial Narrow', sans-serif",
+      '--font-heading': 'var(--font-display)',
+      '--font-body': "'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif",
+      '--font-mono': "ui-monospace, 'Cascadia Code', 'Courier New', monospace",
+      '--heading-weight': 'var(--font-weight-regular)',
+      '--heading-tracking': 'var(--tracking-display)',
+      '--tracking-nav': '0.02em',
     })
-    expect(comum).not.toHaveProperty('--font-display')
+    expect(comum).not.toHaveProperty('--color-danger')
+    expect(comum).not.toHaveProperty('--font-nav')
+  })
+
+  it('o tema Comum deriva as transparências do lima', async () => {
+    const comum = declarationsOf(
+      await readSource('../styles/themes/comum.css'),
+      "[data-theme='comum']",
+    )
+
+    expect(comum).toMatchObject({
+      '--color-accent-soft-strong': 'rgba(178, 226, 4, 0.18)',
+      '--color-accent-border': 'rgba(178, 226, 4, 0.55)',
+      '--color-accent-faint': 'rgba(178, 226, 4, 0.08)',
+      '--color-accent-glow': 'rgba(200, 255, 1, 0.35)',
+    })
   })
 
   it('as famílias de letra descem dos tokens comuns para os temas', async () => {
@@ -516,6 +557,62 @@ describe('tokens dos temas', () => {
     expect(tokens).not.toHaveProperty('--font-heading')
     expect(tokens).not.toHaveProperty('--font-body')
     expect(tokens).not.toHaveProperty('--font-mono')
+  })
+
+  it('os tokens estruturais acrescentam espaço, forma, movimento e camadas', async () => {
+    const tokens = declarationsOf(await readSource('../styles/tokens.css'), ':root')
+
+    expect(tokens).toMatchObject({
+      '--space-5': '1.25rem',
+      '--space-10': '2.5rem',
+      '--space-20': '5rem',
+      '--radius-none': '0',
+      '--radius-circle': '50%',
+      '--rule-thickness': '1px',
+      '--rule-thickness-strong': '2px',
+      '--duration-fast': '160ms',
+      '--duration-base': '280ms',
+      '--duration-slow': '700ms',
+      '--ease-out': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      '--line-drift-duration': '60s',
+      '--star-twinkle-duration': '4s',
+      '--star-drift-duration': '120s',
+      '--z-background': '0',
+      '--z-content': '1',
+      '--z-header': '10',
+      '--z-menu': '20',
+      '--leading-display-xl': '0.95',
+      '--leading-display-lg': '1',
+      '--leading-display-md': '1',
+      '--leading-display-sm': '1.1',
+      '--leading-body-lg': '1.5',
+      '--leading-body': '1.5',
+      '--leading-body-sm': '1.4',
+      '--leading-label': '1.2',
+    })
+  })
+
+  it('o tracking da navegação é redefinido pelo tema e herda o Game', async () => {
+    const tokens = declarationsOf(await readSource('../styles/tokens.css'), ':root')
+    const globals = declarationsOf(await readSource('../styles/globals.css'), ':where(:root)')
+    const comum = declarationsOf(
+      await readSource('../styles/themes/comum.css'),
+      "[data-theme='comum']",
+    )
+
+    expect(tokens).not.toHaveProperty('--tracking-nav')
+    expect(globals['--tracking-nav']).toBe('var(--tracking-wide)')
+    expect(comum['--tracking-nav']).toBe('0.02em')
+  })
+
+  it('os textos em New Amsterdam herdam o peso do tema, sem negrito fixo', async () => {
+    const sidebar = await readSource('../components/Sidebar.module.css')
+    const switcher = await readSource('../components/ThemeSwitcher.module.css')
+
+    expect(sidebar).toMatch(/\.brand\s*\{[^}]*font-weight:\s*var\(--heading-weight\)/)
+    expect(sidebar).toMatch(/\.name\s*\{[^}]*font-weight:\s*var\(--heading-weight\)/)
+    expect(switcher).toMatch(/\.triggerLabel\s*\{[^}]*font-weight:\s*var\(--heading-weight\)/)
+    expect(sidebar).toMatch(/\.navLink\s*\{[^}]*letter-spacing:\s*var\(--tracking-nav\)/)
   })
 
   it('o tema Game usa as fontes da referência: pincel no activo e condensado na navegação', async () => {
@@ -560,16 +657,19 @@ describe('tokens dos temas', () => {
     expect(themes).toMatch(/@import '\.\/comum\.css';[\s\S]*@import '\.\/game\.css';/)
   })
 
-  it('as fontes do tema Game são carregadas em index.html, na mesma ligação das outras', async () => {
+  it('as fontes da nova identidade e do tema Game são carregadas em index.html', async () => {
     const html = await readSource('../../index.html')
     const padrao = /href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/
     const ligacao = html.match(padrao)?.[1] ?? ''
 
+    expect(ligacao).toContain('family=New+Amsterdam')
+    expect(ligacao).toContain('family=Barlow:wght@400;500;600')
     expect(ligacao).toContain('family=Barlow+Condensed:wght@300;400;500;600')
     expect(ligacao).toContain('family=Knewave:wght@400;700')
     expect(ligacao).toContain('family=Nunito+Sans')
-    expect(ligacao).toContain('family=Manrope')
+    expect(ligacao).toContain('family=JetBrains+Mono')
     expect(ligacao).toContain('display=swap')
+    expect(ligacao).not.toContain('Manrope')
   })
 })
 
@@ -584,12 +684,12 @@ describe('familias de tokens por tema', () => {
     const globals = declarationsOf(await readSource('../styles/globals.css'), ':where(:root)')
 
     expect(globals).toMatchObject({
-      '--surface-radius': '0.75rem',
-      '--surface-border': '1px solid var(--color-overlay)',
+      '--surface-radius': '0',
+      '--surface-border': '1px solid var(--color-border)',
       '--surface-shadow': 'none',
-      '--chip-radius': '999px',
-      '--button-radius': '999px',
-      '--panel-radius': '0.5rem',
+      '--chip-radius': '0',
+      '--button-radius': '0',
+      '--panel-radius': '0',
       '--card-shape': 'none',
       '--panel-shape': 'none',
       '--chip-shape': 'none',
@@ -599,7 +699,9 @@ describe('familias de tokens por tema', () => {
       '--nav-skew': '0deg',
       '--nav-skew-counter': '0deg',
       '--tracking-wide': 'normal',
-      '--tracking-label': '0.04em',
+      '--tracking-label': '0.12em',
+      '--heading-weight': 'var(--font-weight-bold)',
+      '--heading-tracking': 'normal',
     })
   })
 
