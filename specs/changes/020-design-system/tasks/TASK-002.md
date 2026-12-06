@@ -1,9 +1,9 @@
 # TASK-002 — Criar a barra superior e o mapa de rotas
 
 - Change: 020-design-system
-- Status: PENDING
+- Status: IN PROGRESS
 - Depende de: TASK-001
-- Início: —
+- Início: 2026-12-06
 - Verificação: PENDING
 - Evidência: —
 - Plano de ação: none
