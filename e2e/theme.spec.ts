@@ -11,7 +11,16 @@ import type { Locator, Page } from '@playwright/test'
 
 type ThemeId = 'comum' | 'game'
 
-const ROUTES = ['/', '/projetos', '/contato', '/jogos', '/artigos', '/experimentos'] as const
+const PAGE_ROUTES = ['/', '/contato', '/sobre-mim'] as const
+
+const SIDEBAR_ROUTES = [
+  '/',
+  '/projetos',
+  '/contato',
+  '/jogos',
+  '/artigos',
+  '/experimentos',
+] as const
 
 const NAVIGATION_NAME = 'Navegação principal'
 
@@ -117,8 +126,8 @@ test('o botão de selecção de tema não está presente na barra lateral', asyn
   await expect(page.locator('aside button')).toHaveCount(0)
 })
 
-test('o html tem data-theme="comum" em todas as seis rotas', async ({ page }) => {
-  for (const route of ROUTES) {
+test('o html tem data-theme="comum" em todas as páginas', async ({ page }) => {
+  for (const route of PAGE_ROUTES) {
     await page.goto(route)
 
     const tema = await page.locator('html').getAttribute('data-theme')
@@ -209,9 +218,9 @@ test('um valor guardado como game não produz o tema Game', async ({ page }) => 
 
   /*
    * O script inline de `index.html` aplica sempre `comum`, e não lê o
-   * `localStorage`. Por isso as seis rotas mostram o mesmo resultado.
+   * `localStorage`. Por isso todas as páginas mostram o mesmo resultado.
    */
-  for (const route of ROUTES) {
+  for (const route of PAGE_ROUTES) {
     await page.goto(route)
 
     const tema = await page.locator('html').getAttribute('data-theme')
@@ -229,7 +238,7 @@ test('o valor guardado no localStorage não é apagado pelas visitas', async ({ 
    * O script ignora o valor guardado, e não o apaga: a escolha que o
    * utilizador fez continua no seu lugar.
    */
-  for (const route of ROUTES) {
+  for (const route of PAGE_ROUTES) {
     await page.goto(route)
 
     const guardado = await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY)
@@ -313,14 +322,14 @@ test('a barra lateral mantém a estrutura semântica da navegação', async ({ p
 
   await expect(nav).toHaveCount(1)
   await expect(nav.getByRole('list')).toHaveCount(1)
-  await expect(nav.getByRole('listitem')).toHaveCount(ROUTES.length)
+  await expect(nav.getByRole('listitem')).toHaveCount(SIDEBAR_ROUTES.length)
 
   const links = nav.getByRole('link')
   const hrefs = await links.evaluateAll((elements) =>
     elements.map((element) => element.getAttribute('href')),
   )
 
-  expect(hrefs).toEqual(ROUTES)
+  expect(hrefs).toEqual(SIDEBAR_ROUTES)
 
   const atual = nav.locator('a[aria-current="page"]')
 
@@ -328,7 +337,7 @@ test('a barra lateral mantém a estrutura semântica da navegação', async ({ p
   await expect(atual).toHaveAttribute('href', '/')
 })
 
-test('as seis rotas não produzem erros na consola', async ({ page }) => {
+test('as páginas não produzem erros na consola', async ({ page }) => {
   const errors: string[] = []
 
   page.on('console', (message) => {
@@ -341,7 +350,7 @@ test('as seis rotas não produzem erros na consola', async ({ page }) => {
     errors.push(error.message)
   })
 
-  for (const route of ROUTES) {
+  for (const route of PAGE_ROUTES) {
     await page.goto(route)
   }
 

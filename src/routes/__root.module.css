@@ -1,12 +1,25 @@
 .shell {
+  --layout-header-height: 4.5rem;
+  --layout-margin: var(--space-5);
+
   min-height: 100vh;
+  padding-top: var(--layout-header-height);
 }
 
 .main {
   min-width: 0;
-  height: 100vh;
-  height: 100dvh;
+  height: calc(100dvh - var(--layout-header-height));
   overflow-y: auto;
+}
+
+/*
+ * A regra usa `:where()` para não competir com a especificidade da regra
+ * que a TASK-003 escreve em `Section.module.css`. O valor segue a secção
+ * 5.3 de `design.md`, e funciona como salvaguarda caso a secção ainda não
+ * tenha a sua própria margem.
+ */
+:where(.main) section {
+  scroll-margin-top: calc(var(--layout-header-height) + var(--space-6));
 }
 
 .skipLink {
@@ -30,6 +43,9 @@
 
 @media (min-width: 1024px) {
   .shell {
+    --layout-header-height: 6rem;
+    --layout-margin: 4.5rem;
+
     display: flex;
     align-items: flex-start;
   }
@@ -37,6 +53,12 @@
   .main {
     flex: 1;
     margin-left: var(--sidebar-width);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .shell {
+    --layout-margin: var(--space-6);
   }
 }
 

@@ -13,7 +13,7 @@ antes do início desta task. Sem ele, a task não inicia.
 
 ## Objetivo
 
-Construir o hero da landing page com a ilustração circular, a lista real de
+Construir o hero da landing page com a ilustração presente em src/assets/hero.svg, a lista real de
 habilidades e as camadas decorativas de linhas e estrelas, com alternativa
 estática para `prefers-reduced-motion`.
 

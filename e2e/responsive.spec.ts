@@ -2,13 +2,19 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import type { Profile } from '../src/types'
 
-const ROUTES = [
+const SIDEBAR_ROUTES = [
   { path: '/', label: 'Início' },
   { path: '/projetos', label: 'Projetos' },
   { path: '/contato', label: 'Contato' },
   { path: '/jogos', label: 'Jogos' },
   { path: '/artigos', label: 'Artigos' },
   { path: '/experimentos', label: 'Experimentos' },
+] as const
+
+const PAGE_ROUTES = [
+  { path: '/', label: 'INÍCIO' },
+  { path: '/contato', label: 'CONTATO' },
+  { path: '/sobre-mim', label: 'SOBRE MIM' },
 ] as const
 
 const MIN_TOUCH_TARGET_PX = 44
@@ -47,6 +53,10 @@ async function setProfileOverride(page: Page, profile: Profile): Promise<void> {
 }
 
 function navigation(page: Page): Locator {
+  return page.getByRole('navigation', { name: 'Navegação do site', exact: true })
+}
+
+function sidebarNavigation(page: Page): Locator {
   return page.getByRole('navigation', { name: 'Navegação principal', exact: true })
 }
 
@@ -73,8 +83,8 @@ async function horizontalOverflow(page: Page): Promise<number> {
   )
 }
 
-test('não tem overflow horizontal em nenhuma das seis rotas', async ({ page }) => {
-  for (const route of ROUTES) {
+test('não tem overflow horizontal em nenhuma das páginas', async ({ page }) => {
+  for (const route of PAGE_ROUTES) {
     await page.goto(route.path)
 
     const overflow = await horizontalOverflow(page)
@@ -88,7 +98,7 @@ test('não tem overflow horizontal durante a navegação por clique', async ({ p
 
   const menu = navigation(page)
 
-  for (const route of ROUTES.slice(1)) {
+  for (const route of PAGE_ROUTES.slice(1)) {
     await menu.getByRole('link', { name: route.label, exact: true }).click()
     await expect.poll(() => new URL(page.url()).pathname).toBe(route.path)
 
@@ -98,12 +108,12 @@ test('não tem overflow horizontal durante a navegação por clique', async ({ p
   }
 })
 
-test('o menu mostra os seis links, visíveis e com o destino da rota', async ({ page }) => {
+test('a barra lateral mostra os seis links, visíveis e com o destino da rota', async ({ page }) => {
   await page.goto('/')
 
-  const menu = navigation(page)
+  const menu = sidebarNavigation(page)
 
-  for (const route of ROUTES) {
+  for (const route of SIDEBAR_ROUTES) {
     const link = menu.getByRole('link', { name: route.label, exact: true })
 
     await expect(link).toBeVisible()
@@ -111,14 +121,16 @@ test('o menu mostra os seis links, visíveis e com o destino da rota', async ({ 
   }
 })
 
-test('abaixo de 1024px, cada link mostra só o ícone e mantém o rótulo no DOM', async ({ page }) => {
+test('abaixo de 1024px, cada link da barra lateral mostra só o ícone e mantém o rótulo no DOM', async ({
+  page,
+}) => {
   test.skip(!isBottomBarViewport(page), 'A barra inferior só existe abaixo de 1024px')
 
   await page.goto('/')
 
-  const menu = navigation(page)
+  const menu = sidebarNavigation(page)
 
-  for (const route of ROUTES) {
+  for (const route of SIDEBAR_ROUTES) {
     const link = menu.getByRole('link', { name: route.label, exact: true })
 
     /*
@@ -149,7 +161,7 @@ test('abaixo de 1024px, os alvos de toque têm pelo menos 44 × 44 px', async ({
    * de tema era um botão, e por isso nunca entrou nesta contagem: a remoção
    * não altera o número.
    */
-  await expect(targets).toHaveCount(ROUTES.length + 1)
+  await expect(targets).toHaveCount(SIDEBAR_ROUTES.length + 1)
 
   for (const target of await targets.all()) {
     const href = (await target.getAttribute('href')) ?? ''
@@ -163,7 +175,7 @@ test('abaixo de 1024px, os alvos de toque têm pelo menos 44 × 44 px', async ({
 test('abaixo de 1024px, a barra inferior não cobre o fim do conteúdo', async ({ page }) => {
   test.skip(!isBottomBarViewport(page), 'A barra inferior só existe abaixo de 1024px')
 
-  await page.goto('/projetos')
+  await page.goto('/')
 
   const layout = await page.evaluate(() => {
     const content = document.getElementById('conteudo')
@@ -197,7 +209,7 @@ test('abaixo de 1024px, a barra inferior não cobre o fim do conteúdo', async (
 test('o último elemento do conteúdo permanece acessível', async ({ page }) => {
   test.skip(!isBottomBarViewport(page), 'A barra inferior só existe abaixo de 1024px')
 
-  await page.goto('/projetos')
+  await page.goto('/')
 
   const probe = await page.evaluate(() => {
     const content = document.getElementById('conteudo')
@@ -217,9 +229,29 @@ test('o último elemento do conteúdo permanece acessível', async ({ page }) =>
     // O último elemento de conteúdo que está visível no fundo da área de
     // conteúdo. Medir o último elemento do DOM não serve, porque pode ter
     // ficado acima da área visível e a comparação seria trivialmente
-    // verdadeira.
+    // verdadeira. Os painéis das habilidades fechados continuam a ter
+    // caixas de layout para os filhos, e por isso esses filhos não contam
+    // como conteúdo visível.
+    const estaVisivel = (el: Element): boolean => {
+      if (el.getBoundingClientRect().height === 0) {
+        return false
+      }
+
+      const details = el.closest('details')
+
+      if (details !== null && !details.open) {
+        const summary = details.querySelector('summary')
+
+        if (summary === null || (el !== summary && !summary.contains(el))) {
+          return false
+        }
+      }
+
+      return true
+    }
+
     const candidatos = Array.from(section.querySelectorAll('p, li, a, h3, img, ul, div')).filter(
-      (el) => el.getBoundingClientRect().height > 0,
+      estaVisivel,
     )
     const visiveis = candidatos.filter((el) => {
       const r = el.getBoundingClientRect()
@@ -263,19 +295,20 @@ test('o último elemento do conteúdo permanece acessível', async ({ page }) =>
   if (probe?.transborda === true) {
     expect(probe?.scrollTop).toBeGreaterThan(0)
   } else {
-    console.log(
-      'Condição de conteúdo não observada: /projetos: o conteúdo atual não excede a viewport',
-    )
+    console.log('Condição de conteúdo não observada: /: o conteúdo atual não excede a viewport')
   }
 })
 
-test('o tabulador percorre o link de salto, a marca e os seis links de navegação', async ({
-  page,
-}) => {
+test('o tabulador percorre o link de salto, a barra lateral e o menu do site', async ({ page }) => {
   await page.goto('/')
   await waitForRoute(page)
 
-  const expected = ['#conteudo', '/', ...ROUTES.map((route) => route.path)]
+  const expected = [
+    '#conteudo',
+    '/',
+    ...SIDEBAR_ROUTES.map((route) => route.path),
+    ...PAGE_ROUTES.map((route) => route.path),
+  ]
   const actual: string[] = []
 
   for (let index = 0; index < expected.length; index += 1) {
@@ -291,7 +324,7 @@ test('o foco é sempre visível durante a navegação por teclado', async ({ pag
   await page.goto('/')
   await waitForRoute(page)
 
-  const focusableCount = ROUTES.length + 2
+  const focusableCount = SIDEBAR_ROUTES.length + PAGE_ROUTES.length + 2
 
   for (let index = 0; index < focusableCount; index += 1) {
     await page.keyboard.press('Tab')

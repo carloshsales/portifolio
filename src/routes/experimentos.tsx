@@ -1,9 +1,10 @@
-import { createRoute } from '@tanstack/react-router'
-import { Experiments } from '../sections/Experiments/Experiments'
+import { createRoute, redirect } from '@tanstack/react-router'
 import { rootRoute } from './__root'
 
 export const Route = createRoute({
   getParentRoute: () => rootRoute,
   path: '/experimentos',
-  component: Experiments,
+  beforeLoad: () => {
+    throw redirect({ to: '/', hash: 'experimentos' })
+  },
 })

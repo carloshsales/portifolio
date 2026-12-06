@@ -1,12 +1,13 @@
 # TASK-001 — Substituir os tokens e a tipografia do tema Comum
 
 - Change: 020-design-system
-- Status: COMPLETED
+- Status: ARCHIVED
 - Depende de: nenhuma
 - Início: 2026-12-04
 - Verificação: VERIFIED (2026-12-06) — pnpm test: exit 0, 7 ficheiros, 475 testes passaram, 1 ignorado; pnpm test:e2e: exit 0, build concluído, 144 testes, 136 passaram, 8 ignorados, 0 falhas; pnpm lint: exit 0, 0 erros e 1 aviso pré-existente; pnpm typecheck: exit 0; prettier --check: sem alterações; git diff -- src/styles/themes/game.css src/styles/themes/index.css: vazio
 - Evidência: pnpm test: exit 0, 7 ficheiros, 475 testes passaram, 1 ignorado; pnpm test:e2e: exit 0, build concluído, 144 testes, 136 passaram, 8 ignorados, 0 falhas; pnpm lint: exit 0, 0 erros e 1 aviso pré-existente; pnpm typecheck: exit 0; prettier --check: sem alterações; git diff -- src/styles/themes/game.css src/styles/themes/index.css: vazio
 - Plano de ação: none
+- Arquivada em: 2026-12-06
 
 ## Objetivo
 

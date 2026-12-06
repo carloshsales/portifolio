@@ -300,7 +300,8 @@ describe('canalização de conteúdo com dados de teste completos', () => {
   })
 
   it('apresenta cada projeto com título, descrição, tecnologias e links', async () => {
-    await renderApp('/projetos')
+    const { Projects } = await import('../sections/Projects/Projects')
+    render(<Projects />)
 
     const section = screen.getByRole('region', { name: 'Projetos' })
     const titles = within(section).getAllByRole('heading', { level: 3 })
@@ -358,7 +359,7 @@ describe('canalização de conteúdo com dados de teste completos', () => {
   })
 
   it('não renderiza marcadores de placeholder nem ligações de exemplo', async () => {
-    for (const path of ['/', '/projetos', '/contato']) {
+    for (const path of ['/', '/contato', '/sobre-mim']) {
       const { container, unmount } = await renderAt(path)
       const text = container.textContent ?? ''
 

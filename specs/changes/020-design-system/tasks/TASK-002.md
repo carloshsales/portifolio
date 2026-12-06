@@ -1,11 +1,11 @@
 # TASK-002 — Criar a barra superior e o mapa de rotas
 
 - Change: 020-design-system
-- Status: PENDING
+- Status: VERIFYING
 - Depende de: TASK-001
-- Início: —
-- Verificação: PENDING
-- Evidência: —
+- Início: 2026-12-06
+- Verificação: PASSED
+- Evidência: verificação manual do utilizador em 2026-12-06, ao abrigo da ADR-013 — `pnpm test` exit 0 (7 ficheiros, 470 passed, 1 skipped) e `pnpm test:e2e` exit 0 (139 passed, 8 skipped); `pnpm lint`, `pnpm typecheck`, `pnpm build` e `prettier --check` nos ficheiros tocados também passaram
 - Plano de ação: none
 
 ## Objetivo
@@ -30,9 +30,15 @@ landing page.
 - `src/components/TopNav.module.css` (criação)
 - `src/components/IdentityStatus.tsx` (criação)
 - `src/components/IdentityStatus.module.css` (criação)
+- `src/components/Sidebar.module.css` (alteração — deslocar a barra lateral para baixo da barra superior no desktop)
 - `src/sections/About/About.tsx` (criação)
 - `src/sections/About/About.module.css` (criação)
 - `e2e/navigation.spec.ts` (alteração)
+- `src/App.test.tsx` (alteração)
+- `src/test/content.test.tsx` (alteração)
+- `src/test/accessibility.test.tsx` (alteração)
+- `e2e/responsive.spec.ts` (alteração)
+- `e2e/theme.spec.ts` (alteração)
 
 ## Entregáveis
 
@@ -49,6 +55,8 @@ landing page.
 - `src/router.tsx` inclui a rota nova.
 - `e2e/navigation.spec.ts` cobre as três páginas, a marcação activa e os
   redireccionamentos.
+- Os testes unitários e E2E restantes acompanham o novo mapa de rotas, sem
+  perderem a cobertura das secções que passam a viver na landing.
 
 ## Regras
 
