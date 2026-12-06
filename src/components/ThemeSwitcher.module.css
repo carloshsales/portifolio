@@ -36,7 +36,7 @@
 
 .triggerLabel {
   font-family: var(--font-heading);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--heading-weight);
 }
 
 .triggerValue {

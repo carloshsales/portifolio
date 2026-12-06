@@ -1,58 +1,68 @@
 /*
  * O tema Comum.
  *
- * É o tema por omissão, e é o estado actual do portfólio. Os valores
- * não mudam: o tema Comum tem de continuar exactamente igual depois de
- * a paleta passar a estar em blocos por tema.
+ * É a identidade principal do portfólio: fundo grafite, destaque lima e
+ * títulos altos em New Amsterdam, com corpo em Barlow. Os valores vêm da
+ * secção 4 de `design.md`.
  */
 
 :root,
 [data-theme='comum'] {
   /* Tipografia */
-  --font-heading: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Courier New', monospace;
+  --font-display: 'New Amsterdam', 'Arial Narrow', sans-serif;
+  --font-heading: var(--font-display);
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'Courier New', monospace;
 
   /* Paleta */
-  --color-bg: #171717;
-  --color-surface: #222222;
-  --color-accent: #ff922b;
-  --color-accent-muted: #c99525;
-  --color-text: #f5f5f5;
-  --color-text-muted: #b8b8b8;
-  --color-danger: #8d2925;
-  --color-danger-strong: #a83a34;
-  --color-on-accent: #171717;
+  --color-bg: #202020;
+  --color-surface: #292929;
+  --color-surface-raised: #323232;
+  --color-border: #3c3c3c;
+  --color-line: #575757;
+  --color-line-strong: #737373;
+  --color-text: #ffffff;
+  --color-text-muted: #c7c7c7;
+  --color-text-subtle: #8f8f8f;
+  --color-accent: #b2e204;
+  --color-accent-bright: #c8ff01;
+  --color-accent-muted: #748f10;
+  --color-accent-soft: #32381c;
+  --color-on-accent: #202020;
+  --color-ink: #141414;
+  --color-media-placeholder: #d9d9d9;
+  --color-online: #b2e204;
+  --color-star: #c8ff01;
 
   /*
-   * As transparências sobre a cor de destaque e sobre o branco. São
-   * tokens, e não cores fixas nos componentes, porque têm de acompanhar
-   * a cor de destaque de cada tema.
+   * As transparências sobre o destaque. São tokens, e não cores fixas nos
+   * componentes, porque têm de acompanhar a cor de destaque de cada tema.
    */
-  --color-accent-soft: rgba(255, 146, 43, 0.12);
-  --color-accent-border: rgba(255, 146, 43, 0.4);
-  --color-accent-hover: rgba(255, 146, 43, 0.25);
-  --color-accent-faint: rgba(255, 146, 43, 0.05);
-  --color-accent-outline: rgba(255, 146, 43, 0.35);
+  --color-accent-soft-strong: rgba(178, 226, 4, 0.18);
+  --color-accent-border: rgba(178, 226, 4, 0.55);
+  --color-accent-faint: rgba(178, 226, 4, 0.08);
+  --color-accent-glow: rgba(200, 255, 1, 0.35);
+  --color-accent-hover: rgba(178, 226, 4, 0.28);
+  --color-accent-outline: rgba(178, 226, 4, 0.45);
 
-  /* Superfícies, bordas e sombras */
-  --color-surface-raised: rgba(255, 255, 255, 0.03);
+  /* Sobreposições e sombras */
   --color-overlay: rgba(255, 255, 255, 0.06);
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-soft: rgba(255, 255, 255, 0.06);
   --color-shadow: rgba(0, 0, 0, 0.45);
   --color-shadow-soft: rgba(0, 0, 0, 0.35);
+}
 
-  /*
-   * As camadas da fotografia. Os valores são os que o `PhotoFrame` usa
-   * por omissão, e estão aqui para que a cor não fique escrita no
-   * componente.
-   */
-  --photo-ink: rgba(0, 0, 0, 0.55);
-  --photo-warm: rgba(201, 149, 37, 0.35);
-  --photo-light: rgba(255, 255, 255, 0.22);
-  --photo-grain: rgba(255, 255, 255, 0.5);
-  --photo-grain-opacity: 0;
-  --photo-saturation: 1;
-  --photo-contrast: 1;
+/*
+ * Os tokens de identidade que não podem vazar para o tema Game.
+ *
+ * O `:root` do bloco anterior casa sempre com o `html`, mesmo quando o
+ * tema activo é o Game. Por isso estes valores vivem apenas no selector
+ * do Comum, e o Game herda os valores por omissão de `globals.css`.
+ *
+ * A New Amsterdam só tem o peso 400. A hierarquia faz-se por tamanho,
+ * caixa alta e espaçamento entre letras, e não por peso.
+ */
+[data-theme='comum'] {
+  --heading-weight: var(--font-weight-regular);
+  --heading-tracking: var(--tracking-display);
+  --tracking-nav: 0.02em;
 }

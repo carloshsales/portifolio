@@ -35,20 +35,22 @@ html {
  * de cada tema ganhe sem `!important` e sem depender da ordem de
  * importação. O mesmo mecanismo do `--nav-shape`.
  *
- * Os valores por omissão são os valores actuais, para que um tema que não
- * declara nada mantenha o aspecto de hoje. A regra é: se um tema precisa
- * de uma excepção, falta um token.
+ * Os valores por omissão são os da identidade Comum. A regra é: se um
+ * tema precisa de uma excepção, falta um token.
  */
 :where(:root) {
   /*
    * Superfície. A forma das superfícies: raio, borda e sombra.
+   *
+   * Os valores por omissão são os da identidade Comum. Um tema que
+   * queira outra forma declara os seus.
    */
-  --surface-radius: 0.75rem;
-  --surface-border: 1px solid var(--color-overlay);
+  --surface-radius: 0;
+  --surface-border: 1px solid var(--color-border);
   --surface-shadow: none;
-  --chip-radius: 999px;
-  --button-radius: 999px;
-  --panel-radius: 0.5rem;
+  --chip-radius: 0;
+  --button-radius: 0;
+  --panel-radius: 0;
 
   /*
    * Forma. Os recortes. `none` é o valor por omissão, e o `clip-path` com
@@ -104,10 +106,14 @@ html {
 
   /*
    * Tipografia. O espaçamento entre letras, que é o que distingue uma voz
-   * de outra quando a família é a mesma.
+   * de outra quando a família é a mesma, e o peso dos títulos. O tema
+   * Comum usa a New Amsterdam, que só tem o peso 400.
    */
   --tracking-wide: normal;
-  --tracking-label: 0.04em;
+  --tracking-nav: var(--tracking-wide);
+  --tracking-label: 0.12em;
+  --heading-weight: var(--font-weight-bold);
+  --heading-tracking: normal;
 }
 
 body {
@@ -149,7 +155,8 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
   line-height: var(--leading-tight);
 }
 

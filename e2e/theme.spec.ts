@@ -238,18 +238,47 @@ test('o valor guardado no localStorage não é apagado pelas visitas', async ({ 
   }
 })
 
-test('a paleta do tema Comum mantém-se, e não tem textura de fundo', async ({ page }) => {
+test('a paleta do tema Comum aplica o grafite e o lima, e não tem textura de fundo', async ({
+  page,
+}) => {
   await page.goto('/')
 
   /*
-   * Os valores vêm de `src/styles/themes/comum.css` (`#171717` e `#ff922b`),
+   * Os valores vêm de `src/styles/themes/comum.css` (`#202020` e `#b2e204`),
    * e são medidos como o browser os calcula, porque é esse valor que se pinta.
    */
-  expect(await computedStyle(page.locator('body'), 'background-color')).toBe('rgb(23, 23, 23)')
-  expect(await resolvedColor(page, '--color-accent')).toBe('rgb(255, 146, 43)')
+  expect(await computedStyle(page.locator('body'), 'background-color')).toBe('rgb(32, 32, 32)')
+  expect(await resolvedColor(page, '--color-accent')).toBe('rgb(178, 226, 4)')
 
   expect(await computedStyle(page.locator('body'), 'background-image')).not.toContain('gradient')
   expect(await computedStyle(page.locator('aside'), 'background-image')).not.toContain('gradient')
+})
+
+test('a marca do tema Comum usa New Amsterdam no peso 400', async ({ page }) => {
+  await page.goto('/')
+
+  /*
+   * A New Amsterdam só tem o peso 400. A marca é o `h1` da barra lateral, e
+   * o `--heading-weight` do Comum tem de chegar ao valor calculado, para que
+   * o browser não sintetize um negrito que a família não tem.
+   */
+  const brand = page.locator('aside h1')
+  const name = page.locator('aside p[aria-hidden="true"]')
+  const link = activeNavLink(page)
+
+  expect(await computedStyle(brand, 'font-family')).toContain('New Amsterdam')
+  expect(await computedStyle(brand, 'font-weight')).toBe('400')
+  expect(await computedStyle(name, 'font-family')).toContain('New Amsterdam')
+  expect(await computedStyle(name, 'font-weight')).toBe('400')
+
+  /*
+   * O tracking é lido como razão entre o espaço calculado e o tamanho da
+   * letra, para não depender do tamanho de fonte em cada viewport.
+   */
+  const fontSize = parseFloat(await computedStyle(link, 'font-size'))
+  const letterSpacing = parseFloat(await computedStyle(link, 'letter-spacing'))
+
+  expect(letterSpacing / fontSize).toBeCloseTo(0.02, 3)
 })
 
 test('o item activo do tema Comum mantém a barra e o recorte originais', async ({ page }) => {
@@ -273,8 +302,8 @@ test('o item activo do tema Comum mantém a barra e o recorte originais', async 
   expect(recorte).toContain('polygon(')
   expect(await computedStyle(link, 'clip-path', '::before')).toBe(recorte)
   expect(await computedStyle(link, 'clip-path')).toBe('none')
-  expect(await computedStyle(link, 'background-color')).toBe('rgba(255, 146, 43, 0.12)')
-  expect(await computedStyle(link, 'color')).toBe('rgb(255, 146, 43)')
+  expect(await computedStyle(link, 'background-color')).toBe('rgb(50, 56, 28)')
+  expect(await computedStyle(link, 'color')).toBe('rgb(178, 226, 4)')
 })
 
 test('a barra lateral mantém a estrutura semântica da navegação', async ({ page }) => {
@@ -335,6 +364,24 @@ test('o mecanismo de temas aplica a paleta medida do Game', async ({ page }) => 
   expect(await resolvedColor(page, '--color-text')).toBe('rgb(229, 229, 229)')
 })
 
+test('o tema Game mantém o peso e o tracking da marca e da navegação', async ({ page }) => {
+  await page.goto('/')
+
+  await setThemeAttribute(page, 'game')
+
+  const brand = page.locator('aside h1')
+  const name = page.locator('aside p[aria-hidden="true"]')
+  const link = navigation(page).getByRole('link').nth(1)
+
+  expect(await computedStyle(brand, 'font-weight')).toBe('700')
+  expect(await computedStyle(name, 'font-weight')).toBe('700')
+
+  const fontSize = parseFloat(await computedStyle(link, 'font-size'))
+  const letterSpacing = parseFloat(await computedStyle(link, 'letter-spacing'))
+
+  expect(letterSpacing / fontSize).toBeCloseTo(0.09, 3)
+})
+
 test('o mecanismo de temas aplica os tokens de forma do Game', async ({ page }) => {
   test.skip(
     isBottomBarViewport(page),
@@ -347,10 +394,10 @@ test('o mecanismo de temas aplica os tokens de forma do Game', async ({ page }) 
 
   /*
    * Sem o tema Game, o pseudo-elemento de painel não tem recorte, e o raio do
-   * item é o `--button-radius` por omissão de `globals.css`, que são 999px.
+   * item é o `--button-radius` por omissão de `globals.css`, que é zero.
    */
   expect(await computedStyle(link, 'clip-path', '::after')).toBe('none')
-  expect(await computedStyle(link, 'border-radius')).toBe('999px')
+  expect(await computedStyle(link, 'border-radius')).toBe('0px')
 
   await setThemeAttribute(page, 'game')
 
