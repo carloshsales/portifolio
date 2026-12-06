@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { axe } from 'vitest-axe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const SECTION_PATHS = ['/', '/projetos', '/contato', '/jogos', '/artigos', '/experimentos'] as const
+const PAGE_PATHS = ['/', '/contato', '/sobre-mim'] as const
 
 async function renderAt(path: string): Promise<ReturnType<typeof render>> {
   const { RouterProvider, createMemoryHistory, createRouter } =
@@ -42,7 +42,7 @@ describe('acessibilidade', () => {
 
   it('não apresenta violações automáticas na navegação', async () => {
     const { container } = await renderAt('/')
-    const navigation = container.querySelector('nav')
+    const navigation = container.querySelector('nav[aria-label="Navegação do site"]')
 
     expect(navigation).not.toBeNull()
 
@@ -75,7 +75,7 @@ describe('acessibilidade', () => {
 
   it('não apresenta violações automáticas na navegação com a rota ativa', async () => {
     const { container } = await renderAt('/')
-    const navigation = container.querySelector('nav')
+    const navigation = container.querySelector('nav[aria-label="Navegação do site"]')
     const active = navigation?.querySelector('a[aria-current="page"]')
 
     expect(active).not.toBeNull()
@@ -87,7 +87,7 @@ describe('acessibilidade', () => {
 })
 
 describe('acessibilidade em cada página', () => {
-  it.each(SECTION_PATHS)('não apresenta violações automáticas na página %s', async (path) => {
+  it.each(PAGE_PATHS)('não apresenta violações automáticas na página %s', async (path) => {
     const { container } = await renderAt(path)
 
     const results = await axe(container)
@@ -117,7 +117,8 @@ describe('acessibilidade com projetos preenchidos', () => {
   })
 
   it('não apresenta violações automáticas com projetos preenchidos', async () => {
-    const { container } = await renderAt('/projetos')
+    const { Projects } = await import('../sections/Projects/Projects')
+    const { container } = render(<Projects />)
 
     const results = await axe(container)
 
@@ -125,7 +126,8 @@ describe('acessibilidade com projetos preenchidos', () => {
   })
 
   it('não apresenta violações automáticas na secção de projetos preenchida', async () => {
-    const { container } = await renderAt('/projetos')
+    const { Projects } = await import('../sections/Projects/Projects')
+    const { container } = render(<Projects />)
     const section = container.querySelector('section#projetos')
 
     expect(section).not.toBeNull()
@@ -261,7 +263,8 @@ describe('acessibilidade com jogos preenchidos', () => {
   })
 
   it('não apresenta violações automáticas com jogos preenchidos', async () => {
-    const { container } = await renderAt('/jogos')
+    const { Games } = await import('../sections/Games/Games')
+    const { container } = render(<Games />)
 
     const results = await axe(container)
 
@@ -269,7 +272,8 @@ describe('acessibilidade com jogos preenchidos', () => {
   })
 
   it('não apresenta violações automáticas na secção de jogos preenchida', async () => {
-    const { container } = await renderAt('/jogos')
+    const { Games } = await import('../sections/Games/Games')
+    const { container } = render(<Games />)
     const section = container.querySelector('section#jogos')
 
     expect(section).not.toBeNull()
@@ -301,7 +305,8 @@ describe('acessibilidade com artigos preenchidos', () => {
   })
 
   it('não apresenta violações automáticas com artigos preenchidos', async () => {
-    const { container } = await renderAt('/artigos')
+    const { Articles } = await import('../sections/Articles/Articles')
+    const { container } = render(<Articles />)
 
     const results = await axe(container)
 
@@ -309,7 +314,8 @@ describe('acessibilidade com artigos preenchidos', () => {
   })
 
   it('não apresenta violações automáticas na secção de artigos preenchida', async () => {
-    const { container } = await renderAt('/artigos')
+    const { Articles } = await import('../sections/Articles/Articles')
+    const { container } = render(<Articles />)
     const section = container.querySelector('section#artigos')
 
     expect(section).not.toBeNull()
@@ -341,7 +347,8 @@ describe('acessibilidade com experimentos preenchidos', () => {
   })
 
   it('não apresenta violações automáticas com experimentos preenchidos', async () => {
-    const { container } = await renderAt('/experimentos')
+    const { Experiments } = await import('../sections/Experiments/Experiments')
+    const { container } = render(<Experiments />)
 
     const results = await axe(container)
 
@@ -349,7 +356,8 @@ describe('acessibilidade com experimentos preenchidos', () => {
   })
 
   it('não apresenta violações automáticas na secção de experimentos preenchida', async () => {
-    const { container } = await renderAt('/experimentos')
+    const { Experiments } = await import('../sections/Experiments/Experiments')
+    const { container } = render(<Experiments />)
     const section = container.querySelector('section#experimentos')
 
     expect(section).not.toBeNull()

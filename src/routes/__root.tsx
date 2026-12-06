@@ -1,5 +1,6 @@
 import { Outlet, createRootRoute } from '@tanstack/react-router'
 import { Sidebar } from '../components/Sidebar'
+import { SiteHeader } from '../components/SiteHeader'
 import styles from './__root.module.css'
 
 function RootLayout() {
@@ -10,6 +11,7 @@ function RootLayout() {
       </a>
 
       <Sidebar />
+      <SiteHeader />
 
       <main id="conteudo" className={styles.main} tabIndex={-1}>
         <Outlet />

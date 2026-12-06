@@ -2,7 +2,13 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { profile } from './data/profile'
 
-const SECTION_ROUTES = [
+const PAGE_ROUTES = [
+  { path: '/', label: 'INÍCIO' },
+  { path: '/contato', label: 'CONTATO' },
+  { path: '/sobre-mim', label: 'SOBRE MIM' },
+] as const
+
+const SIDEBAR_ROUTES = [
   { path: '/', label: 'Início' },
   { path: '/projetos', label: 'Projetos' },
   { path: '/contato', label: 'Contato' },
@@ -26,6 +32,10 @@ async function renderAt(path: string): Promise<ReturnType<typeof render>> {
 }
 
 function getNavigation(): HTMLElement {
+  return screen.getByRole('navigation', { name: /navegação do site/i })
+}
+
+function getSidebarNavigation(): HTMLElement {
   return screen.getByRole('navigation', { name: /navegação principal/i })
 }
 
@@ -68,17 +78,17 @@ describe('App', () => {
     expect(heading.textContent).toBe(profile.name)
   })
 
-  it.each(SECTION_ROUTES.slice(1))(
-    'apresenta em $path um único h2, com o título $label',
-    async ({ path, label }) => {
-      await renderAt(path)
+  it.each([
+    { path: '/contato', label: 'Contato' },
+    { path: '/sobre-mim', label: 'Sobre mim' },
+  ])('apresenta em $path um único h2, com o título $label', async ({ path, label }) => {
+    await renderAt(path)
 
-      const headings = screen.getAllByRole('heading', { level: 2 })
+    const headings = screen.getAllByRole('heading', { level: 2 })
 
-      expect(headings).toHaveLength(1)
-      expect(headings[0].textContent).toBe(label)
-    },
-  )
+    expect(headings).toHaveLength(1)
+    expect(headings[0].textContent).toBe(label)
+  })
 
   it('apresenta cada card de projeto com título h3 dentro da secção Projetos', async () => {
     vi.doMock('./data/projects', () => ({
@@ -96,7 +106,8 @@ describe('App', () => {
       ],
     }))
 
-    await renderAt('/projetos')
+    const { Projects } = await import('./sections/Projects/Projects')
+    render(<Projects />)
 
     const section = screen.getByRole('region', { name: 'Projetos' })
     const cardTitles = within(section).getAllByRole('heading', { level: 3 })
@@ -154,12 +165,12 @@ describe('App', () => {
 
     const navigation = getNavigation()
 
-    for (const { path } of SECTION_ROUTES) {
+    for (const { path } of PAGE_ROUTES) {
       expect(navigation.querySelector(`a[href="${path}"]`)).not.toBeNull()
     }
   })
 
-  it.each(SECTION_ROUTES)(
+  it.each(PAGE_ROUTES)(
     'marca apenas o link de $path com aria-current="page" quando essa rota está visitada',
     async ({ path }) => {
       await renderAt(path)
@@ -178,19 +189,19 @@ describe('App', () => {
       link.getAttribute('href'),
     )
 
-    expect(hrefs).toEqual(SECTION_ROUTES.map(({ path }) => path))
+    expect(hrefs).toEqual(PAGE_ROUTES.map(({ path }) => path))
   })
 
   it('mantém as classes base no link activo, para que o item não perca o layout', async () => {
-    await renderAt('/projetos')
+    await renderAt('/contato')
 
     const current = getNavigation().querySelector('a[aria-current="page"]')
 
     expect(current).not.toBeNull()
 
     // O `activeProps.className` é acrescentado ao `className` base pelo
-    // router. Se deixasse de o ser, o item activo perdia o `display: flex`,
-    // o `gap` e o `padding`, e o alinhamento dos ícones partir-se-ia.
+    // router. Se deixasse de o ser, o item activo perdia o `display: inline-flex`,
+    // a altura mínima e o espaçamento, e o alvo de toque encolhia.
     const className = current?.className ?? ''
 
     expect(className.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(2)
@@ -199,10 +210,10 @@ describe('App', () => {
   it('renders decorative icons per navigation link', async () => {
     await renderAt('/')
 
-    const navigation = getNavigation()
+    const navigation = getSidebarNavigation()
     const links = Array.from(navigation.querySelectorAll('a'))
 
-    expect(links).toHaveLength(SECTION_ROUTES.length)
+    expect(links).toHaveLength(SIDEBAR_ROUTES.length)
 
     for (const link of links) {
       const icons = Array.from(link.querySelectorAll('svg'))
@@ -288,7 +299,7 @@ describe('secção de contato', () => {
 })
 
 describe('ações da secção inicial', () => {
-  it('o CTA Ver projetos navega para a página de projetos', async () => {
+  it('o CTA Ver projetos aponta para a rota antiga que redirecciona', async () => {
     vi.doMock('./data/projects', () => ({
       projects: [
         {
@@ -304,9 +315,6 @@ describe('ações da secção inicial', () => {
     const link = within(getHomeSection()).getByRole('link', { name: 'Ver projetos' })
 
     expect(link).toHaveAttribute('href', '/projetos')
-    fireEvent.click(link)
-
-    expect(await screen.findByRole('heading', { level: 2, name: 'Projetos' })).toBeInTheDocument()
   })
 
   it('o CTA Contato navega para a página de contato', async () => {
@@ -329,5 +337,103 @@ describe('ações da secção inicial', () => {
     fireEvent.click(link)
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Contato' })).toBeInTheDocument()
+  })
+})
+
+describe('barra superior', () => {
+  function getHeader(): HTMLElement {
+    const navigation = screen.getByRole('navigation', { name: /navegação do site/i })
+    const header = navigation.closest('header')
+
+    if (header === null) {
+      throw new Error('Barra superior não encontrada')
+    }
+
+    return header
+  }
+
+  function getContent(): HTMLElement {
+    const content = document.querySelector<HTMLElement>('main#conteudo')
+
+    if (content === null) {
+      throw new Error('Contentor de conteúdo não encontrado')
+    }
+
+    return content
+  }
+
+  function scrollContentTo(scrollTop: number): void {
+    const content = getContent()
+
+    Object.defineProperty(content, 'scrollTop', {
+      value: scrollTop,
+      configurable: true,
+      writable: true,
+    })
+    fireEvent.scroll(content)
+  }
+
+  it('mostra o nome do perfil e o estado Online a partir dos dados do perfil', async () => {
+    await renderAt('/')
+
+    const header = getHeader()
+
+    expect(within(header).getByText(profile.name)).toHaveAttribute('aria-hidden', 'true')
+    expect(within(header).getByText('Online')).toBeInTheDocument()
+  })
+
+  it('não mostra o estado Online quando o perfil não tem nome', async () => {
+    vi.doMock('./data/profile', () => ({
+      profile: {
+        name: '',
+        role: '',
+        summary: '',
+        photoUrl: '',
+        location: '',
+        social: [],
+      },
+    }))
+
+    await renderAt('/')
+
+    expect(within(getHeader()).queryByText('Online')).not.toBeInTheDocument()
+  })
+
+  it('mostra a divisória quando o conteúdo deixa o topo', async () => {
+    await renderAt('/')
+
+    const header = getHeader()
+
+    expect(header).not.toHaveAttribute('data-scrolled')
+
+    scrollContentTo(120)
+
+    expect(header).toHaveAttribute('data-scrolled', 'true')
+
+    scrollContentTo(0)
+
+    expect(header).not.toHaveAttribute('data-scrolled')
+  })
+
+  it('reavalia a divisória quando muda de rota', async () => {
+    await renderAt('/')
+
+    const header = getHeader()
+
+    scrollContentTo(120)
+
+    expect(header).toHaveAttribute('data-scrolled', 'true')
+
+    Object.defineProperty(getContent(), 'scrollTop', {
+      value: 0,
+      configurable: true,
+      writable: true,
+    })
+
+    fireEvent.click(screen.getByRole('link', { name: 'CONTATO' }))
+
+    await screen.findByRole('heading', { level: 2, name: 'Contato' })
+
+    expect(header).not.toHaveAttribute('data-scrolled')
   })
 })

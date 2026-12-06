@@ -1,0 +1,30 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  height: var(--layout-header-height);
+  padding: 0 var(--space-4);
+  background: var(--color-bg);
+  border-bottom: var(--rule-thickness) solid transparent;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.header[data-scrolled='true'] {
+  border-bottom-color: var(--color-border);
+}
+
+@media (min-width: 768px) {
+  .header {
+    padding: 0 var(--space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .header {
+    padding: 0 var(--layout-margin);
+  }
+}

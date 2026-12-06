@@ -1,26 +1,30 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-interface SectionRoute {
+interface PageRoute {
   path: string
   id: string
   label: string
   heading?: string
 }
 
-const ROUTES: readonly SectionRoute[] = [
-  { path: '/', id: 'inicio', label: 'Início' },
-  { path: '/projetos', id: 'projetos', label: 'Projetos', heading: 'Projetos' },
-  { path: '/contato', id: 'contato', label: 'Contato', heading: 'Contato' },
-  { path: '/jogos', id: 'jogos', label: 'Jogos', heading: 'Jogos' },
-  { path: '/artigos', id: 'artigos', label: 'Artigos', heading: 'Artigos' },
-  { path: '/experimentos', id: 'experimentos', label: 'Experimentos', heading: 'Experimentos' },
+const PAGES: readonly PageRoute[] = [
+  { path: '/', id: 'inicio', label: 'INÍCIO' },
+  { path: '/contato', id: 'contato', label: 'CONTATO', heading: 'Contato' },
+  { path: '/sobre-mim', id: 'sobre-mim', label: 'SOBRE MIM', heading: 'Sobre mim' },
 ]
+
+const REDIRECTS = [
+  { path: '/projetos', hash: '#projetos' },
+  { path: '/jogos', hash: '#jogos' },
+  { path: '/artigos', hash: '#artigos' },
+  { path: '/experimentos', hash: '#experimentos' },
+] as const
 
 const SCROLL_TOLERANCE_PX = 1
 
 function navigation(page: Page): Locator {
-  return page.getByRole('navigation', { name: 'Navegação principal', exact: true })
+  return page.getByRole('navigation', { name: 'Navegação do site', exact: true })
 }
 
 /**
@@ -36,7 +40,7 @@ async function waitForRoute(page: Page): Promise<void> {
   await expect(page.locator('main h2')).toBeVisible()
 }
 
-for (const route of ROUTES) {
+for (const route of PAGES) {
   test(`carregamento direto de ${route.path} apresenta a seção e marca o link ativo`, async ({
     page,
   }) => {
@@ -65,7 +69,30 @@ for (const route of ROUTES) {
   })
 }
 
-test('o menu lista as seis seções pela ordem das rotas', async ({ page }) => {
+for (const route of REDIRECTS) {
+  test(`carregamento direto de ${route.path} redirecciona para a âncora da página inicial`, async ({
+    page,
+  }) => {
+    const response = await page.goto(route.path)
+
+    expect(response?.status()).toBe(200)
+
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/')
+    await expect.poll(() => new URL(page.url()).hash).toBe(route.hash)
+
+    const heading = page.locator('main section#inicio h2')
+
+    await expect(heading).toBeVisible()
+    await expect(heading).not.toHaveText('')
+
+    const current = navigation(page).locator('a[aria-current="page"]')
+
+    await expect(current).toHaveCount(1)
+    await expect(current).toHaveAttribute('href', '/')
+  })
+}
+
+test('o menu lista as três páginas pela ordem declarada', async ({ page }) => {
   await page.goto('/')
 
   const links = navigation(page).locator('a')
@@ -73,7 +100,7 @@ test('o menu lista as seis seções pela ordem das rotas', async ({ page }) => {
     elements.map((element) => element.getAttribute('href')),
   )
 
-  expect(hrefs).toEqual(ROUTES.map((route) => route.path))
+  expect(hrefs).toEqual(PAGES.map((route) => route.path))
 })
 
 test('os painéis das habilidades abrem e fecham ao clicar no seu rótulo', async ({ page }) => {
@@ -167,12 +194,12 @@ test('o painel de uma habilidade abre e fecha pelo teclado', async ({ page }) =>
   expect(await isOpen()).toBe(false)
 })
 
-test('clicar num item de menu muda de página sem deslocar o documento', async ({ page }) => {
+test('clicar num item do menu muda de página sem deslocar o documento', async ({ page }) => {
   await page.goto('/')
 
   const menu = navigation(page)
 
-  for (const route of ROUTES.slice(1)) {
+  for (const route of PAGES.slice(1)) {
     const scrollBefore = await page.evaluate(() => window.scrollY)
 
     await menu.getByRole('link', { name: route.label, exact: true }).click()
@@ -195,7 +222,7 @@ test('clicar num item de menu muda de página sem deslocar o documento', async (
 test('cada página tem a sua própria barra de rolagem e o documento não faz scroll', async ({
   page,
 }) => {
-  for (const route of ROUTES) {
+  for (const route of PAGES) {
     await page.goto(route.path)
 
     const metrics = await page.evaluate(() => {
@@ -229,7 +256,7 @@ test('a barra de rolagem da página aparece quando o conteúdo excede a viewport
 }, testInfo) => {
   const semConteudoExcedente: string[] = []
 
-  for (const route of ROUTES) {
+  for (const route of PAGES) {
     await page.goto(route.path)
 
     const excedeViewport = await page.evaluate(() => {
@@ -268,7 +295,7 @@ test('a barra de rolagem da página aparece quando o conteúdo excede a viewport
 })
 
 test('o link de salto leva o foco ao conteúdo da página atual', async ({ page }) => {
-  await page.goto('/projetos')
+  await page.goto('/sobre-mim')
   await waitForRoute(page)
 
   await page.keyboard.press('Tab')
@@ -279,5 +306,5 @@ test('o link de salto leva o foco ao conteúdo da página atual', async ({ page 
   await page.keyboard.press('Enter')
 
   await expect(page.locator('main#conteudo')).toBeFocused()
-  await expect.poll(() => new URL(page.url()).pathname).toBe('/projetos')
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/sobre-mim')
 })

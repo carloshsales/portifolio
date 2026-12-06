@@ -3,6 +3,7 @@ import { rootRoute } from './routes/__root'
 import { Route as indexRoute } from './routes/index'
 import { Route as projetosRoute } from './routes/projetos'
 import { Route as contatoRoute } from './routes/contato'
+import { Route as sobreMimRoute } from './routes/sobre-mim'
 import { Route as jogosRoute } from './routes/jogos'
 import { Route as artigosRoute } from './routes/artigos'
 import { Route as experimentosRoute } from './routes/experimentos'
@@ -11,6 +12,7 @@ export const routeTree = rootRoute.addChildren([
   indexRoute,
   projetosRoute,
   contatoRoute,
+  sobreMimRoute,
   jogosRoute,
   artigosRoute,
   experimentosRoute,
