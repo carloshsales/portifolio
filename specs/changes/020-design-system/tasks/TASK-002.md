@@ -1,10 +1,10 @@
 # TASK-002 — Criar a barra superior e o mapa de rotas
 
 - Change: 020-design-system
-- Status: VERIFYING
+- Status: COMPLETED
 - Depende de: TASK-001
 - Início: 2026-12-06
-- Verificação: PASSED
+- Verificação: VERIFIED (2026-12-06)
 - Evidência: verificação manual do utilizador em 2026-12-06, ao abrigo da ADR-013 — `pnpm test` exit 0 (7 ficheiros, 470 passed, 1 skipped) e `pnpm test:e2e` exit 0 (139 passed, 8 skipped); `pnpm lint`, `pnpm typecheck`, `pnpm build` e `prettier --check` nos ficheiros tocados também passaram
 - Plano de ação: none
 

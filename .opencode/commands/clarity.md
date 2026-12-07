@@ -14,7 +14,7 @@ nada.
 
 ## Execução
 
-1. Resolve a task:
+1. Resolve a task. O comando é pedido ao utilizador:
 
    ```bash
    node scripts/rawspec-v2-cli.mjs resolve $ARGUMENTS

@@ -220,14 +220,8 @@
   --chip-shape: polygon(0 0, calc(100% - 0.5rem) 0, 100% 0.5rem, 100% 100%, 0 100%);
 
   /*
-   * Disposição. A barra é mais larga do que a do tema Comum, porque os
-   * itens são painéis com altura, e não linhas.
-   *
-   * A largura vem da referência: o menu ocupa 520px de uma janela de
-   * 1672px, e o painel do Game é de 352px, que é a mesma proporção à
-   * escala de um ecrã de 1130px.
+   * Disposição. O tema Game tem as suas medidas de cartão e de painel.
    */
-  --sidebar-width: 22rem;
   --card-gap: var(--space-4);
   --panel-padding: var(--space-4);
 

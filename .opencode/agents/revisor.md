@@ -46,8 +46,8 @@ Este revisor concentra-se em **correção funcional**:
 - No máximo 10 achados, os mais graves primeiro.
 - Não invente defeitos. Se não encontrar nenhum, diga que não encontrou.
 - Não faça commit nem push.
-- Leia o diff com `git diff` e o contexto com `read`. Não presuma o que o diff
-  mostra sem ver.
+- Leia o diff que o orquestrador te entrega, obtido pelo utilizador com `git diff`, e o contexto com `read`. Não executes `git`.
+- Não presuma o que o diff mostra sem ver.
 - Não copie conteúdo de arquivos lidos nem diffs completos na resposta.
   Referencie `caminho:linha`.
 - Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`

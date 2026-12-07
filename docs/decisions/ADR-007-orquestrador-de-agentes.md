@@ -3,6 +3,12 @@
 - Status: Accepted
 - Data: 2026-11-16
 
+> **Nota de actualização (2026-12-06).** A secção "Push automático" descreve o
+> desenho original. Hoje o `commit-task` é executado pelo utilizador, e nenhum
+> agente corre `git` nem `gh`. O resto da decisão mantém-se: o orquestrador
+> coordena e delega, e os revisores trabalham em par. Ver `AGENTS.md` e a
+> entrada de 2026-12-06 em `docs/history.md`.
+
 ## Contexto
 
 O projecto tem um processo maduro e documentado: RawSpec v2 com dezassete

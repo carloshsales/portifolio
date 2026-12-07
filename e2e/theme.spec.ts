@@ -13,32 +13,35 @@ type ThemeId = 'comum' | 'game'
 
 const PAGE_ROUTES = ['/', '/contato', '/sobre-mim'] as const
 
-const SIDEBAR_ROUTES = [
-  '/',
-  '/projetos',
-  '/contato',
-  '/jogos',
-  '/artigos',
-  '/experimentos',
+const SECTION_ROUTES = [
+  { id: 'inicio', label: 'INÍCIO' },
+  { id: 'projetos', label: 'PROJETOS' },
+  { id: 'jogos', label: 'JOGOS' },
+  { id: 'artigos', label: 'ARTIGOS' },
+  { id: 'experimentos', label: 'EXPERIMENTOS' },
 ] as const
 
-const NAVIGATION_NAME = 'Navegação principal'
+const SIDE_NAVIGATION_NAME = 'Secções da página'
 
 const STORAGE_KEY = 'portfolio-theme'
 
-/** Abaixo deste valor, a navegação é a barra inferior (ver `Sidebar.module.css`). */
-const BOTTOM_BAR_BREAKPOINT_PX = 1024
+/**
+ * Abaixo deste valor a navegação por secções não é renderizada.
+ *
+ * No mobile, a navegação por secções passa a viver no menu em painel.
+ */
+const MOBILE_BREAKPOINT_PX = 768
 
-function isBottomBarViewport(page: Page): boolean {
-  return (page.viewportSize()?.width ?? 0) < BOTTOM_BAR_BREAKPOINT_PX
+function sideNavigation(page: Page): Locator {
+  return page.getByRole('navigation', { name: SIDE_NAVIGATION_NAME, exact: true })
 }
 
-function navigation(page: Page): Locator {
-  return page.getByRole('navigation', { name: NAVIGATION_NAME, exact: true })
+function activeSideNavLink(page: Page): Locator {
+  return sideNavigation(page).locator('a[aria-current="true"]')
 }
 
-function activeNavLink(page: Page): Locator {
-  return navigation(page).locator('a[aria-current="page"]')
+function isMobileViewport(page: Page): boolean {
+  return (page.viewportSize()?.width ?? 0) < MOBILE_BREAKPOINT_PX
 }
 
 /**
@@ -114,16 +117,16 @@ function contarCamadas(valor: string): number {
   return camadas
 }
 
-test('o botão de selecção de tema não está presente na barra lateral', async ({ page }) => {
+test('o botão de selecção de tema não está presente na navegação', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.getByRole('button', { name: /^Tema:/ })).toHaveCount(0)
 
   /*
    * A segunda asserção impede que outro botão ocupe o lugar do selector: a
-   * barra lateral não tem nenhum botão.
+   * navegação não tem nenhum botão.
    */
-  await expect(page.locator('aside button')).toHaveCount(0)
+  await expect(page.locator('nav button')).toHaveCount(0)
 })
 
 test('o html tem data-theme="comum" em todas as páginas', async ({ page }) => {
@@ -260,81 +263,89 @@ test('a paleta do tema Comum aplica o grafite e o lima, e não tem textura de fu
   expect(await resolvedColor(page, '--color-accent')).toBe('rgb(178, 226, 4)')
 
   expect(await computedStyle(page.locator('body'), 'background-image')).not.toContain('gradient')
-  expect(await computedStyle(page.locator('aside'), 'background-image')).not.toContain('gradient')
+  expect(await computedStyle(page.locator('main'), 'background-image')).not.toContain('gradient')
 })
 
-test('a marca do tema Comum usa New Amsterdam no peso 400', async ({ page }) => {
+test('a identidade da landing usa New Amsterdam no peso 400', async ({ page }) => {
   await page.goto('/')
 
   /*
-   * A New Amsterdam só tem o peso 400. A marca é o `h1` da barra lateral, e
-   * o `--heading-weight` do Comum tem de chegar ao valor calculado, para que
-   * o browser não sintetize um negrito que a família não tem.
+   * A New Amsterdam só tem o peso 400. A identidade é o `h1` da secção
+   * `#inicio`, e o `--heading-weight` do Comum tem de chegar ao valor
+   * calculado, para que o browser não sintetize um negrito que a família
+   * não tem.
    */
-  const brand = page.locator('aside h1')
-  const name = page.locator('aside p[aria-hidden="true"]')
-  const link = activeNavLink(page)
+  const identity = page.locator('main section#inicio h1')
 
-  expect(await computedStyle(brand, 'font-family')).toContain('New Amsterdam')
-  expect(await computedStyle(brand, 'font-weight')).toBe('400')
-  expect(await computedStyle(name, 'font-family')).toContain('New Amsterdam')
-  expect(await computedStyle(name, 'font-weight')).toBe('400')
+  expect(await computedStyle(identity, 'font-family')).toContain('New Amsterdam')
+  expect(await computedStyle(identity, 'font-weight')).toBe('400')
 
   /*
    * O tracking é lido como razão entre o espaço calculado e o tamanho da
    * letra, para não depender do tamanho de fonte em cada viewport.
    */
+  test.skip(isMobileViewport(page), 'A navegação por secções não é renderizada no mobile')
+
+  const link = activeSideNavLink(page)
   const fontSize = parseFloat(await computedStyle(link, 'font-size'))
   const letterSpacing = parseFloat(await computedStyle(link, 'letter-spacing'))
 
   expect(letterSpacing / fontSize).toBeCloseTo(0.02, 3)
 })
 
-test('o item activo do tema Comum mantém a barra e o recorte originais', async ({ page }) => {
+test('o item activo do tema Comum mantém a régua e a cor de destaque', async ({ page }) => {
+  test.skip(isMobileViewport(page), 'A navegação por secções não é renderizada no mobile')
+
   await page.goto('/')
 
-  const link = activeNavLink(page)
+  const link = activeSideNavLink(page)
 
   await expect(link).toHaveCount(1)
 
   /*
-   * A barra do item activo é o pseudo-elemento `::before`, recortada pelo
-   * `--nav-shape` do Comum. As cores são `--color-accent-soft` e
-   * `--color-accent`, e a cor calculada é a que o browser pinta.
+   * A régua do item activo é o pseudo-elemento `::before`, com 2 px em
+   * `--color-accent`. As cores são `--color-text` e `--color-accent`, e a
+   * cor calculada é a que o browser pinta.
    */
-  const recorte = await resolvedValue(
-    page,
-    'clip-path',
-    'polygon(0 0, 100% 18%, 100% 100%, 0 100%)',
-  )
+  const regua = await link.evaluate((element) => {
+    const style = window.getComputedStyle(element, '::before')
 
-  expect(recorte).toContain('polygon(')
-  expect(await computedStyle(link, 'clip-path', '::before')).toBe(recorte)
-  expect(await computedStyle(link, 'clip-path')).toBe('none')
-  expect(await computedStyle(link, 'background-color')).toBe('rgb(50, 56, 28)')
-  expect(await computedStyle(link, 'color')).toBe('rgb(178, 226, 4)')
+    return {
+      content: style.content,
+      width: parseFloat(style.width),
+      background: style.backgroundColor,
+    }
+  })
+
+  expect(regua.content).not.toBe('none')
+  expect(regua.width).toBe(2)
+  expect(regua.background).toBe('rgb(178, 226, 4)')
+
+  expect(await computedStyle(link, 'color')).toBe('rgb(255, 255, 255)')
 })
 
-test('a barra lateral mantém a estrutura semântica da navegação', async ({ page }) => {
+test('a navegação por secções mantém a estrutura semântica', async ({ page }) => {
+  test.skip(isMobileViewport(page), 'A navegação por secções não é renderizada no mobile')
+
   await page.goto('/')
 
-  const nav = page.locator('aside').getByRole('navigation', { name: NAVIGATION_NAME, exact: true })
+  const nav = sideNavigation(page)
 
   await expect(nav).toHaveCount(1)
   await expect(nav.getByRole('list')).toHaveCount(1)
-  await expect(nav.getByRole('listitem')).toHaveCount(SIDEBAR_ROUTES.length)
+  await expect(nav.getByRole('listitem')).toHaveCount(SECTION_ROUTES.length)
 
   const links = nav.getByRole('link')
   const hrefs = await links.evaluateAll((elements) =>
     elements.map((element) => element.getAttribute('href')),
   )
 
-  expect(hrefs).toEqual(SIDEBAR_ROUTES)
+  expect(hrefs).toEqual(SECTION_ROUTES.map((section) => `#${section.id}`))
 
-  const atual = nav.locator('a[aria-current="page"]')
+  const atual = nav.locator('a[aria-current="true"]')
 
   await expect(atual).toHaveCount(1)
-  await expect(atual).toHaveAttribute('href', '/')
+  await expect(atual).toHaveAttribute('href', '#inicio')
 })
 
 test('as páginas não produzem erros na consola', async ({ page }) => {
@@ -373,52 +384,14 @@ test('o mecanismo de temas aplica a paleta medida do Game', async ({ page }) => 
   expect(await resolvedColor(page, '--color-text')).toBe('rgb(229, 229, 229)')
 })
 
-test('o tema Game mantém o peso e o tracking da marca e da navegação', async ({ page }) => {
+test('o tema Game mantém o peso e o tracking da identidade', async ({ page }) => {
   await page.goto('/')
 
   await setThemeAttribute(page, 'game')
 
-  const brand = page.locator('aside h1')
-  const name = page.locator('aside p[aria-hidden="true"]')
-  const link = navigation(page).getByRole('link').nth(1)
+  const identity = page.locator('main section#inicio h1')
 
-  expect(await computedStyle(brand, 'font-weight')).toBe('700')
-  expect(await computedStyle(name, 'font-weight')).toBe('700')
-
-  const fontSize = parseFloat(await computedStyle(link, 'font-size'))
-  const letterSpacing = parseFloat(await computedStyle(link, 'letter-spacing'))
-
-  expect(letterSpacing / fontSize).toBeCloseTo(0.09, 3)
-})
-
-test('o mecanismo de temas aplica os tokens de forma do Game', async ({ page }) => {
-  test.skip(
-    isBottomBarViewport(page),
-    'O recorte é da barra lateral: na barra inferior, o item é um bloco recto',
-  )
-
-  await page.goto('/')
-
-  const link = activeNavLink(page)
-
-  /*
-   * Sem o tema Game, o pseudo-elemento de painel não tem recorte, e o raio do
-   * item é o `--button-radius` por omissão de `globals.css`, que é zero.
-   */
-  expect(await computedStyle(link, 'clip-path', '::after')).toBe('none')
-  expect(await computedStyle(link, 'border-radius')).toBe('0px')
-
-  await setThemeAttribute(page, 'game')
-
-  /*
-   * Com o tema Game, o recorte vem de `--nav-shape`, e o raio é zero, porque as
-   * superfícies do Game são rectas.
-   */
-  const recorte = await computedStyle(link, 'clip-path', '::after')
-
-  expect(recorte).toContain('polygon(')
-  expect(recorte).toBe(await resolvedValue(page, 'clip-path', 'var(--nav-shape)'))
-  expect(await computedStyle(link, 'border-radius')).toBe('0px')
+  expect(await computedStyle(identity, 'font-weight')).toBe('700')
 })
 
 test('o mecanismo de temas aplica as texturas do Game', async ({ page }) => {
@@ -432,57 +405,21 @@ test('o mecanismo de temas aplica as texturas do Game', async ({ page }) => {
    * tamanho e a repetição da granulação, e o passo das faixas deixa de ser o de
    * 26px.
    */
-  for (const elemento of [page.locator('body'), page.locator('aside')]) {
-    const estilo = await elemento.evaluate((node) => {
-      const cs = getComputedStyle(node)
+  const estilo = await page.locator('body').evaluate((node) => {
+    const cs = getComputedStyle(node)
 
-      return {
-        imagem: cs.backgroundImage,
-        repeticao: cs.backgroundRepeat,
-        tamanho: cs.backgroundSize,
-      }
-    })
-
-    const camadas = contarCamadas(estilo.imagem)
-
-    expect(camadas).toBeGreaterThan(1)
-    expect(contarCamadas(estilo.repeticao)).toBe(camadas)
-    expect(contarCamadas(estilo.tamanho)).toBe(camadas)
-  }
-})
-
-test('o mecanismo de temas inclina a navegação do Game por rotação', async ({ page }) => {
-  test.skip(isBottomBarViewport(page), 'A inclinação é da barra lateral')
-
-  await page.goto('/')
-
-  await setThemeAttribute(page, 'game')
-
-  const matriz = await activeNavLink(page).evaluate((element) => {
-    const correspondencia = getComputedStyle(element).transform.match(/matrix\(([^)]+)\)/)
-
-    if (correspondencia === null) {
-      return null
+    return {
+      imagem: cs.backgroundImage,
+      repeticao: cs.backgroundRepeat,
+      tamanho: cs.backgroundSize,
     }
-
-    const [a, b, c, d] = correspondencia[1].split(',').map(Number)
-
-    return { a, b, c, d }
   })
 
-  if (matriz === null) {
-    throw new Error('O item activo não tem transformação')
-  }
+  const camadas = contarCamadas(estilo.imagem)
 
-  /*
-   * `--nav-skew` é -6,6°. Num `rotate()`, b e c são o seno e o seu simétrico,
-   * e d é igual a a, que é o cosseno. Um `skewX()` teria b a zero.
-   */
-  expect(Math.abs(matriz.b)).toBeGreaterThan(0.1)
-  expect(Math.abs(matriz.b)).toBeLessThan(0.14)
-  expect(matriz.a).toBeGreaterThan(0.99)
-  expect(Math.abs(matriz.b)).toBeCloseTo(Math.abs(matriz.c), 5)
-  expect(matriz.d).toBeCloseTo(matriz.a, 5)
+  expect(camadas).toBeGreaterThan(1)
+  expect(contarCamadas(estilo.repeticao)).toBe(camadas)
+  expect(contarCamadas(estilo.tamanho)).toBe(camadas)
 })
 
 test('a fotografia mantém o mesmo ficheiro quando o tema muda', async ({ page }) => {

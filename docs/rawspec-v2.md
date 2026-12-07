@@ -10,7 +10,7 @@ Referência do formato das especificações: uma tarefa por arquivo, arquivament
 4. Ambiguidade é resolvida pelo usuário.
 5. Escrita mínima e atômica.
 6. Sem destruição.
-7. Commit e push automáticos só na sequência da branch por tarefa (§15 e ADR-005), com os gates cumpridos e sem `--no-verify`.
+7. Commit e push apenas na sequência da branch por tarefa, quando o utilizador executa o `commit-task` (§15 e ADR-005), com os gates cumpridos e sem `--no-verify`.
 8. Histórico obrigatório e append-only.
 9. Baixo acoplamento: um único parser compartilhado.
 10. Modificabilidade: templates e documentação versionados.
@@ -150,13 +150,13 @@ Tipos: `Decisão`, `Evento`, `Detalhe`.
 
 | Comando | Responsabilidade |
 |---|---|
-| `/startspec [TASK-ID] [--change CHANGE-ID]` | Inicia tarefa `PENDING`. |
-| `/continuespec [TASK-ID] [--change CHANGE-ID]` | Continua, regista a evidência de verificação e conclui com `commit-task`, que abre o pull request. |
-| `/arquivespec TASK-ID [--change CHANGE-ID]` | Arquiva tarefa após aprovação. |
-| `/archivespec [CHANGE-ID]` | Arquiva mudança elegível. |
-| `/logspec ...` | Registra histórico. |
+| `/startspec [TASK-ID] [--change CHANGE-ID]` | Prepara o início: identifica a branch da tarefa, envia o nome exacto ao utilizador e pede que ele crie/sincronize a branch (`git checkout main`, `git pull`, `git checkout -b <branch>`). O agente não executa comandos; só prossegue após confirmação do utilizador. |
+| `/continuespec [TASK-ID] [--change CHANGE-ID]` | Continua o trabalho, regista evidência com base no resultado que o utilizador devolver e entrega o passo a passo de commit/push/PR para o utilizador executar. O agente não executa comandos. |
+| `/arquivespec TASK-ID [--change CHANGE-ID]` | Arquiva tarefa após aprovação. O agente não executa comandos; entrega ao utilizador os passos/comandos necessários. |
+| `/archivespec [CHANGE-ID]` | Arquiva mudança elegível. O agente não executa comandos; entrega ao utilizador os passos/comandos necessários. |
+| `/logspec ...` | Registra histórico. O agente não executa comandos; entrega ao utilizador os passos/comandos necessários. |
 
-Regras comuns: resolver antes de agir, perguntar em ambiguidade, validar aprovação e dependências, nunca alterar aprovação, nunca fazer commit ou push fora do `commit-task` (§15).
+Regras comuns: resolver antes de agir, perguntar em ambiguidade, validar aprovação e dependências, nunca alterar aprovação, **nenhum agente executa comandos** (nem `pnpm`, nem `git`, nem `gh`, nem CLI RawSpec) — o agente pede ao utilizador que os execute e devolva o resultado. Ver §9, §10 e §15.
 
 ## 8. Migração de mudanças legadas
 
@@ -168,34 +168,49 @@ Regras comuns: resolver antes de agir, perguntar em ambiguidade, validar aprova�
 
 ## 9. Política de Git
 
-- Nenhum commit ou push automático sem a sequência da branch por tarefa (ADR-005).
+- Nenhum commit ou push sem a sequência da branch por tarefa (ADR-005), e nenhum é executado por um agente.
 - Staging apenas em caminhos exactos: os declarados na secção `## Arquivos` da task e os ficheiros de especificação que a CLI actualizou.
 - Um ficheiro tocado fora do âmbito bloqueia o commit com `E_SCOPE_VIOLATION`.
 - Nenhuma reescrita de histórico.
+- **O `git add`, o `git commit`, o `git push` e a abertura do pull request são do utilizador.** O agente não os executa, nem executa o `commit-task`, que os agrega.
+- **Nenhum agente executa comandos de shell.** Qualquer comando, de `npm`, `pnpm`, `git`, `node`, `gh` ou de outra ferramenta, é pedido ao utilizador.
 
 ## 10. Verificações
 
-Automáticas, executadas pelo `commit-task` por esta ordem (§15.2):
+**As verificações são executadas pelo utilizador.** O agente escreve o código e
+revê o diff, e pede ao utilizador que corra os comandos. A regra abrange qualquer
+comando, incluindo os que apenas lêem ou inspeccionam o repositório.
+
+Automáticas, executadas pelo `commit-task` por esta ordem (§15.2), quando o
+utilizador o executa:
 
 1. `pnpm lint`
 2. `pnpm typecheck`
 3. `pnpm test`
 4. `pnpm build`
 
-Manuais, executadas pelo agente `executor` no fluxo padrão, antes da revisão e do registo, por esta ordem:
+Manuais, pedidas ao utilizador pelo agente `executor` no fluxo padrão, antes da
+revisão e do registo, por esta ordem:
 
 1. `pnpm test`
 2. `pnpm test:e2e`
 
 `pnpm test:e2e` executa `pnpm build` antes do Playwright, porque o `vite preview` serve `dist/`, que é ignorado pelo Git e não existe num clone novo.
 
-O `executor` devolve a evidência de cada comando: o comando exacto, o código de saída e a saída relevante. O verificador avalia-a sem executar shell. Os hooks do Husky podem repetir parte das verificações automáticas (§15.3).
+A evidência que o `executor` traz é a do resultado devolvido pelo utilizador: o comando exacto, o código de saída e a saída relevante. O verificador avalia-a sem executar shell. Os hooks do Husky podem repetir parte das verificações automáticas (§15.3).
+
+Nenhum agente executa comandos de shell: nem as verificações, nem `git add`,
+`git commit`, `git push` ou `gh pr create`, nem os comandos de consulta da
+CLI RawSpec.
 
 A formatação com Prettier é aplicada pelo hook `pre-commit` (lint-staged) aos arquivos preparados; não é uma verificação manual.
 
 ## 11. CLI e exemplos
 
 Todas as operações usam `scripts/rawspec-v2-cli.mjs`, que chama o helper compartilhado `scripts/rawspec-v2.mjs`.
+
+Os exemplos seguintes são executados pelo utilizador. O agente indica o comando e
+o efeito esperado, e espera pelo resultado.
 
 ```bash
 # consulta
@@ -204,6 +219,8 @@ node scripts/rawspec-v2-cli.mjs next --change 001-portfolio-mvp
 node scripts/rawspec-v2-cli.mjs open
 
 # execução
+# create-branch é alternativa ao git checkout -b; falha com E_BRANCH_EXISTS se a branch já existir
+node scripts/rawspec-v2-cli.mjs create-branch TASK-005 --change 001-portfolio-mvp
 node scripts/rawspec-v2-cli.mjs start TASK-005 --change 001-portfolio-mvp
 node scripts/rawspec-v2-cli.mjs begin-verify TASK-005
 node scripts/rawspec-v2-cli.mjs verify TASK-005 --evidence "testes aprovados"
@@ -290,7 +307,8 @@ Executar `pnpm test` valida esse fluxo sem escrever em `specs/changes/` real.
 
 ## 15. Branch por tarefa e commit/push
 
-Toda tarefa é executada em sua própria branch e, ao concluir, pode ser commitada e enviada automaticamente.
+Toda tarefa é executada em sua própria branch e, ao concluir, é publicada pelo
+utilizador, que executa o `commit-task`.
 
 ### 15.1 Nomenclatura
 
@@ -302,17 +320,21 @@ Exemplo: `task/001-005-implementar-secao-inicial`.
 
 ### 15.2 Fluxo
 
-1. `/startspec` resolve a tarefa e cria a branch com `create-branch`.
-2. A tarefa é iniciada com `start`.
-3. Ao concluir a implementação, a tarefa passa a `VERIFYING` com `begin-verify`. O agente `executor` executa `pnpm test` e `pnpm test:e2e`, por esta ordem, e devolve a evidência. O verificador avalia-a sem executar shell.
-4. Depois das revisões, o `guardiao` regista a verificação com `verify` (`COMPLETED` + `VERIFIED`) e executa `commit-task`.
-5. `commit-task` roda `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`, por esta ordem. Se uma falhar, para e não há commit nem push.
+1. `/startspec` identifica a branch da tarefa e apresenta ao utilizador `git checkout main`, `git pull` e `git checkout -b <branch>` (ou `git checkout <branch>`, se já existir). O utilizador executa-os e confirma a branch. A CLI dispõe do `create-branch` como alternativa, que aplica a nomenclatura e recusa uma branch existente com `E_BRANCH_EXISTS`.
+2. O utilizador executa `start`, que inicia a tarefa.
+3. Ao concluir a implementação, a tarefa passa a `VERIFYING` com `begin-verify`. O agente `executor` **pede ao utilizador** que corra `pnpm test` e `pnpm test:e2e`, por esta ordem, e traz a evidência do resultado devolvido. O verificador avalia-a sem executar shell.
+4. Depois das revisões, o `guardiao` prepara o comando `verify` (`COMPLETED` + `VERIFIED`) e o utilizador executa-o.
+5. **A publicação é do utilizador.** O utilizador executa `commit-task`, que roda `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`, por esta ordem. Se uma falhar, para e não há commit nem push.
 6. Se passarem, faz o gate de âmbito. Com alterações, faz `git add` com caminhos explícitos, `git commit` com a mensagem gerada e `git push -u origin <branch>`. Com a worktree limpa, aplica o publish-existing (§15.7), sem criar commit.
-7. Depois de um push bem-sucedido, ou quando o remote já aponta para `HEAD`, a automação abre ou reutiliza o pull request da branch para `main` (§15.6–15.7).
+7. Depois de um push bem-sucedido, ou quando o remote já aponta para `HEAD`, o
+   `commit-task` abre ou reutiliza o pull request da branch para `main`
+   (§15.6–15.7).
 8. O relatório indica a branch, o resultado do push, o URL do pull request e a próxima task a realizar.
-9. A próxima task é obtida com `node scripts/rawspec-v2-cli.mjs next`, primeiro na change da task e depois nas restantes changes aprovadas. É informação para o utilizador: não altera o estado de nenhuma task.
+9. A próxima task é obtida, a pedido do agente, com `node scripts/rawspec-v2-cli.mjs next`, primeiro na change da task e depois nas restantes changes aprovadas. É informação para o utilizador: não altera o estado de nenhuma task.
 
-Se a evidência falhar ou uma revisão reprovar, o `guardiao` regista `fail` com o motivo, e a tarefa volta a `IN PROGRESS`.
+O agente **nunca** executa os passos 1 a 7: a CLI RawSpec, os comandos de verificação, o `git add`, o `git commit`, o `git push` e a abertura do pull request pertencem ao utilizador. O `commit-message`, que apenas imprime a mensagem de commit sem escrever nada, também é pedido ao utilizador.
+
+Se a evidência falhar ou uma revisão reprovar, o `guardiao` prepara o `fail` com o motivo, o utilizador executa-o, e a tarefa volta a `IN PROGRESS`.
 
 ### 15.2.1 Gate de âmbito
 
@@ -323,7 +345,7 @@ O `commit-task` compara os ficheiros tocados com o âmbito da task:
 
 Um ficheiro fora do âmbito bloqueia o commit com `E_SCOPE_VIOLATION`, que lista os ficheiros culpados. Nada é descartado: a decisão sobre cada ficheiro é do utilizador.
 
-O gate existe porque as permissões de caminho do OpenCode não são uma barreira. Uma escrita feita por shell contorna a negação de edição, e o gate é aplicado depois da acção e antes do commit.
+O gate existe porque as permissões de caminho do OpenCode não são uma barreira. Uma escrita feita fora das ferramentas do agente contorna a negação de edição, e o gate é aplicado depois da acção e antes do commit.
 
 ### 15.3 Hooks do Husky
 

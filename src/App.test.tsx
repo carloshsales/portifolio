@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { profile } from './data/profile'
 
@@ -8,13 +8,12 @@ const PAGE_ROUTES = [
   { path: '/sobre-mim', label: 'SOBRE MIM' },
 ] as const
 
-const SIDEBAR_ROUTES = [
-  { path: '/', label: 'Início' },
-  { path: '/projetos', label: 'Projetos' },
-  { path: '/contato', label: 'Contato' },
-  { path: '/jogos', label: 'Jogos' },
-  { path: '/artigos', label: 'Artigos' },
-  { path: '/experimentos', label: 'Experimentos' },
+const SECTION_ROUTES = [
+  { id: 'inicio', label: 'INÍCIO' },
+  { id: 'projetos', label: 'PROJETOS' },
+  { id: 'jogos', label: 'JOGOS' },
+  { id: 'artigos', label: 'ARTIGOS' },
+  { id: 'experimentos', label: 'EXPERIMENTOS' },
 ] as const
 
 async function renderAt(path: string): Promise<ReturnType<typeof render>> {
@@ -35,8 +34,8 @@ function getNavigation(): HTMLElement {
   return screen.getByRole('navigation', { name: /navegação do site/i })
 }
 
-function getSidebarNavigation(): HTMLElement {
-  return screen.getByRole('navigation', { name: /navegação principal/i })
+function getSideNavigation(): HTMLElement {
+  return screen.getByRole('navigation', { name: /secções da página/i })
 }
 
 function getHomeSection(): HTMLElement {
@@ -69,11 +68,14 @@ describe('App', () => {
   it('renders the home section heading', async () => {
     await renderAt('/')
 
-    // O `h2` da secção Início é o nome do perfil quando o perfil tem nome,
-    // e "Início" quando não tem. Esta task preenche o perfil real, por isso
-    // a asserção verifica o título que a secção apresenta de facto.
+    /*
+     * A secção Início é a identidade da landing, e por isso o seu título
+     * é o `h1` da página. É o nome do perfil quando o perfil tem nome, e
+     * "Início" quando não tem. Esta task preenche o perfil real, por isso
+     * a asserção verifica o título que a secção apresenta de facto.
+     */
     const section = getHomeSection()
-    const heading = within(section).getByRole('heading', { level: 2 })
+    const heading = within(section).getByRole('heading', { level: 1 })
 
     expect(heading.textContent).toBe(profile.name)
   })
@@ -88,6 +90,14 @@ describe('App', () => {
 
     expect(headings).toHaveLength(1)
     expect(headings[0].textContent).toBe(label)
+  })
+
+  it('apresenta um único h1 na landing', async () => {
+    await renderAt('/')
+
+    const headings = screen.getAllByRole('heading', { level: 1 })
+
+    expect(headings).toHaveLength(1)
   })
 
   it('apresenta cada card de projeto com título h3 dentro da secção Projetos', async () => {
@@ -150,8 +160,8 @@ describe('App', () => {
     await renderAt('/')
 
     const section = getHomeSection()
-    const heading = within(section).getByRole('heading', { level: 3, name: 'Habilidades' })
-    const groupTitles = within(section).getAllByRole('heading', { level: 4 })
+    const heading = within(section).getByRole('heading', { level: 2, name: 'Habilidades' })
+    const groupTitles = within(section).getAllByRole('heading', { level: 3 })
 
     expect(heading).toBeInTheDocument()
     expect(groupTitles.map((title) => title.textContent)).toEqual([
@@ -207,32 +217,51 @@ describe('App', () => {
     expect(className.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(2)
   })
 
-  it('renders decorative icons per navigation link', async () => {
+  it('apresenta as cinco secções da landing como âncoras na navegação lateral', async () => {
     await renderAt('/')
 
-    const navigation = getSidebarNavigation()
+    const navigation = getSideNavigation()
     const links = Array.from(navigation.querySelectorAll('a'))
 
-    expect(links).toHaveLength(SIDEBAR_ROUTES.length)
+    expect(links).toHaveLength(SECTION_ROUTES.length)
 
-    for (const link of links) {
-      const icons = Array.from(link.querySelectorAll('svg'))
+    for (const [index, { id, label }] of SECTION_ROUTES.entries()) {
+      const link = links[index]
 
-      /*
-       * A navegação carrega os dois conjuntos de ícones, um de traço e um
-       * cheio, e o CSS escolhe qual mostrar conforme o tema. O jsdom não
-       * processa CSS, e por isso a visibilidade é verificada no E2E.
-       *
-       * O que importa aqui é o contrato do DOM: cada link tem os dois
-       * conjuntos, e todos são decorativos.
-       */
-      expect(icons.length).toBeGreaterThanOrEqual(2)
-
-      for (const icon of icons) {
-        expect(icon).toHaveAttribute('aria-hidden', 'true')
-        expect(icon).toHaveAttribute('focusable', 'false')
-      }
+      expect(link.getAttribute('href')).toBe(`#${id}`)
+      expect(link.textContent).toBe(label)
     }
+  })
+
+  it('marca a secção visível com aria-current na navegação lateral', async () => {
+    await renderAt('/')
+
+    const navigation = getSideNavigation()
+    const active = navigation.querySelectorAll('a[aria-current="true"]')
+
+    expect(active).toHaveLength(1)
+    expect(active[0].getAttribute('href')).toBe('#inicio')
+
+    const section = document.getElementById('jogos')
+
+    expect(section).not.toBeNull()
+
+    // A notificação do observador actualiza o estado do React, e por isso
+    // corre dentro de `act`.
+    act(() => {
+      window.__intersect__?.(section as Element)
+    })
+
+    const updated = getSideNavigation().querySelectorAll('a[aria-current="true"]')
+
+    expect(updated).toHaveLength(1)
+    expect(updated[0].getAttribute('href')).toBe('#jogos')
+  })
+
+  it('não renderiza a navegação lateral fora da landing', async () => {
+    await renderAt('/contato')
+
+    expect(screen.queryByRole('navigation', { name: /secções da página/i })).not.toBeInTheDocument()
   })
 
   it('renders a skip link pointing to the main content', async () => {
@@ -373,13 +402,21 @@ describe('barra superior', () => {
     fireEvent.scroll(content)
   }
 
-  it('mostra o nome do perfil e o estado Online a partir dos dados do perfil', async () => {
+  it('na landing, oculta o nome do cabeçalho porque o h1 da secção #inicio já o anuncia', async () => {
     await renderAt('/')
 
     const header = getHeader()
 
     expect(within(header).getByText(profile.name)).toHaveAttribute('aria-hidden', 'true')
     expect(within(header).getByText('Online')).toBeInTheDocument()
+  })
+
+  it('fora da landing, anuncia o nome do cabeçalho', async () => {
+    await renderAt('/sobre-mim')
+
+    const name = within(getHeader()).getByText(profile.name)
+
+    expect(name).not.toHaveAttribute('aria-hidden')
   })
 
   it('não mostra o estado Online quando o perfil não tem nome', async () => {

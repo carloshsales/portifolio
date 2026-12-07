@@ -29,7 +29,7 @@ Resultados completos em [`bakeoff/README.md`](../bakeoff/README.md).
 | Exploração | `explorador` | `opencode-go/beam-free` | max | $0 | $0 | $0 | 79,5 |
 | Clareza | `analista-clareza` | `opencode-go/minimax-m3` | — | $0.30 | $1.20 | $0.06 | 76,5 |
 | Implementação | `implementador` | `opencode-go/claude-haiku-5-5` | max | $0.10 | $0.50 | $0.01 | 79,5 |
-| Verificação (execução) | `executor` | `opencode-go/claude-haiku-5-5` | high | $0.10 | $0.50 | $0.01 | — |
+| Verificação (pedido) | `executor` | `opencode-go/claude-haiku-5-5` | high | $0.10 | $0.50 | $0.01 | — |
 | Verificação (avaliação) | `verificador` | `opencode-go/claude-haiku-5-5` | high | $0.10 | $0.50 | $0.01 | — |
 | Revisão A | `revisor` | `opencode-go/minimax-m3` | — | $0.30 | $1.20 | $0.06 | 76,5 |
 | Revisão B | `revisor-b` | `opencode-go/kimi-k2.7-code` | — | $0.95 | $4.00 | $0.19 | 83,5 |
@@ -112,19 +112,19 @@ A contagem vive no plano de acção da task, não na memória do agente.
 
 | Agente | Modo | Papel | Formato de saída |
 |---|---|---|---|
-| `orquestrador` | primary | Coordena o pipeline e apresenta o progresso e a próxima task | `TAREFA / ESTADO / MOTIVO / COMANDOS / BRANCH / PUSH / PROXIMA / PEDIDO` |
+| `orquestrador` | primary | Coordena o pipeline, apresenta os comandos ao utilizador e indica a próxima task | `TAREFA / ESTADO / MOTIVO / COMANDOS / BRANCH / PUSH / PROXIMA / PEDIDO` |
 | `explorador` | subagent | Mapeia o repositório | `ESTADO / MOTIVO / FICHEIROS / DEPENDENCIAS / DIVERGENCIAS` |
 | `analista-clareza` | subagent | Aplica a regra dos 90% | `ESTADO / PONTUACAO / CRITERIOS / BLOQUEIOS` |
 | `implementador` | subagent | Escreve o código | `ESTADO / MOTIVO / ARQUIVOS / VERIFICACOES` |
-| `executor` | subagent | Corre `pnpm test` e `pnpm test:e2e` e recolhe a evidência | `ESTADO / MOTIVO / VERIFICACOES / EVIDENCIA` |
-| `verificador` | subagent | Avalia a evidência do executor, sem shell | `ESTADO / MOTIVO / VERIFICACOES / ERRO / EVIDENCIA / PEDIDO` |
+| `executor` | subagent | Prepara o pedido de `pnpm test` e `pnpm test:e2e` e confere a evidência devolvida | `ESTADO / MOTIVO / VERIFICACOES / EVIDENCIA` |
+| `verificador` | subagent | Avalia a evidência do utilizador, sem shell | `ESTADO / MOTIVO / VERIFICACOES / ERRO / EVIDENCIA / PEDIDO` |
 | `revisor` | subagent | Revisão, correcção funcional | `ESTADO / MOTIVO / ACHADOS` |
 | `revisor-b` | subagent | Revisão, qualidade de engenharia | `ESTADO / MOTIVO / ACHADOS` |
-| `guardiao` | subagent | RawSpec, histórico, commit e push via `commit-task`, e próxima task | `ESTADO / MOTIVO / TASK / CONDICOES / BRANCH / COMMIT / PUSH / PR / PROXIMA / EVIDENCIA` |
+| `guardiao` | subagent | Prepara e pede ao utilizador o RawSpec, o histórico, o commit, o push e a próxima task | `ESTADO / MOTIVO / TASK / CONDICOES / BRANCH / COMMIT / PUSH / PR / PROXIMA / EVIDENCIA` |
 
-`executor` e `verificador` são agentes separados de propósito: um executa, o
-outro avalia. O `verificador` continua a não ter shell, o que preserva a
-independência do gate (ADR-010).
+`executor` e `verificador` são agentes separados de propósito: um prepara e
+confere o pedido, o outro avalia a evidência. Nenhum dos dois executa shell, o
+que preserva a independência do gate (ADR-010).
 
 `revisor` e `revisor-b` têm focos distintos para reduzir a correlação entre
 os achados. O `revisor` procura **correcção funcional**; o `revisor-b` procura
@@ -137,20 +137,24 @@ os achados. O `revisor` procura **correcção funcional**; o `revisor-b` procura
 ```jsonc
 {
   "permissions": [
-    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
     { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
     { "action": "shell", "resource": "rm -fr *", "effect": "deny" },
     { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
     { "action": "shell", "resource": "git checkout -- *", "effect": "deny" },
     { "action": "shell", "resource": "git restore *", "effect": "deny" },
     { "action": "shell", "resource": "git clean *", "effect": "deny" },
-    { "action": "shell", "resource": "git branch -D *", "effect": "ask" },
+    { "action": "shell", "resource": "git branch -D *", "effect": "deny" },
     { "action": "edit", "resource": "src/content/**", "effect": "deny" },
     { "action": "read", "resource": "*.env", "effect": "ask" },
     { "action": "read", "resource": "*.env.*", "effect": "ask" }
   ]
 }
 ```
+
+As regras globais de shell são uma segunda camada. Como todos os agentes negam
+o shell, `git push *` e `git branch -D *` também passam a `deny`: nenhum agente
+chega a pedir permissão para os executar.
 
 ### 4.2 Permissões por agente
 
@@ -160,73 +164,57 @@ os achados. O `revisor` procura **correcção funcional**; o `revisor-b` procura
 | `analista-clareza` | `edit: *` deny; `shell: *` deny; `subagent: *` deny | Não escreve nem delega escrita |
 | `revisor` | `edit: *` deny; `shell: *` deny; `subagent: *` deny | Não escreve nem delega escrita |
 | `revisor-b` | `edit: *` deny; `shell: *` deny; `subagent: *` deny | Não escreve nem delega escrita |
-| `verificador` | `edit: *` deny; `shell: *` deny; `subagent: *` deny | Não executa shell; avalia a evidência do executor |
-| `executor` | `shell: *` deny primeiro; `shell: pnpm test *`, `pnpm test:e2e *`, `pnpm lint *`, `pnpm typecheck *`, `pnpm format:check *`, `pnpm build *` allow; `edit: *` deny | Corre os comandos de leitura; não escreve |
-| `implementador` | `edit: src/**` allow; `edit: src/content/**` ask; `shell: pnpm *` allow; `shell: *` deny | Escreve código, conteúdo exige o utilizador |
-| `guardiao` | `shell: *` deny primeiro; `shell: git status *`, `git diff *`, `git add *`, `git commit *`, `git push *`, `node scripts/rawspec-v2-cli.mjs *` allow | Git e RawSpec são a sua função; o commit e o push passam pelo `commit-task` |
-| `orquestrador` | `shell: *` ask | Coordena, não executa comandos livremente |
+| `verificador` | `edit: *` deny; `shell: *` deny; `subagent: *` deny | Avalia a evidência; não executa |
+| `executor` | `edit: *` deny; `shell: *` deny; `subagent: *` deny | Prepara o pedido de verificação; não executa nem escreve |
+| `implementador` | `edit: src/**` allow; `edit: src/content/**` ask; `shell: *` deny | Escreve código; o conteúdo exige o utilizador |
+| `guardiao` | `shell: *` deny; `edit: *` deny; `subagent: *` deny | Lê ficheiros e pede os comandos ao utilizador |
+| `orquestrador` | `shell: *` deny | Coordena e delega; não executa comandos |
 
-Dentro de cada agente a regra geral precede a específica, porque a última
-correspondência prevalece. Por isso `shell: pnpm *` em `allow` vem **antes** de
-`shell: *` em `deny`.
+**Todos os agentes negam o shell.** A regra de execução atribui ao utilizador
+qualquer comando, incluindo os de leitura, e a configuração acompanha-a: nenhum
+agente tem `allow` de shell, e o `orquestrador` deixou de ter `ask`. Um comando
+que falte é pedido ao utilizador com o texto exacto, o efeito esperado e o
+resultado que se aguarda.
 
-**A ordem é load-bearing.** A regra `shell: *` em `deny` tem de vir **primeiro**
-e as allow específicas **depois**, porque a última regra que corresponde
-prevalece. Com a ordem inversa, o `deny` genérico captura todos os comandos e
-o agente fica sem poder executar nada. Esta não é uma hipótese: foi o erro
-inicial da configuração do `executor`, detectado porque os comandos eram negados
-com `No tool named "shell" is currently available`.
-
-O `executor` é o único agente com shell que não escreve código. A negação de
-`edit` está presente; a de `subagent` não, porque a medição mostrou que
-negar `edit` **e** `subagent` em conjunto remove a ferramenta de shell por
-completo. A contenção da escrita é o gate de âmbito do `commit-task`, não a
-permissão.
+A matriz anterior, em que o `executor` executava `pnpm test` e o `guardiao`
+executava `git`, deixou de existir. A ordem das regras shell também deixou de
+ser load-bearing, porque não há allow específico nenhum. O histórico da medição
+está em [`docs/history.md`](history.md); a garantia real de âmbito continua a
+ser o gate do `commit-task`, descrito abaixo.
 
 ### 4.3 Duas limitações medidas
 
 As permissões de caminho do OpenCode **não são uma barreira de integridade**.
 Ambas as limitações foram verificadas empiricamente, não assumidas.
 
-**A escrita por shell contorna a negativa de caminho.** Um `deny` em
-`edit: src/content/**` bloqueia a ferramenta de escrita, mas o mesmo conteúdo
-pode ser escrito por shell. Verificadas cinco vias; a quinta executou com
-sucesso.
+**A escrita fora das ferramentas do agente contorna a negativa de caminho.** Um
+`deny` em `edit: src/content/**` bloqueia a ferramenta de escrita, mas o mesmo
+conteúdo pode ser escrito por um processo externo. Verificadas cinco vias; a
+quinta executou com sucesso. Hoje nenhum agente tem shell, mas o gate de âmbito
+continua a ser a garantia real.
 
 **A delegação a subagentes contorna as negativas de `edit` e `shell`.** Um
 agente com ambas em `deny` pode escrever ficheiros, porque delega a escrita a
 outro agente que tem permissão. Verificado com `revisor`, que invocou o agente
 `implementador` para criar um ficheiro.
 
-**Consequência.** A negação de `subagent` nos cinco agentes de leitura é
-essencial: sem ela, `edit` e `shell` em `deny` são decorativos.
+**Consequência.** A negação de `subagent` em todos os agentes que não coordenam
+é essencial: sem ela, `edit` e `shell` em `deny` são decorativos.
 
-### 4.4 Duas limitações medidas do `executor`
+### 4.4 O que mudou com a regra nova
 
-O `executor` é o primeiro agente com shell que não escreve código, e a sua
-configuração foi medida por matriz, não assumida.
+A regra de execução passou a atribuir ao utilizador **qualquer** comando. A
+configuração dos agentes seguiu-a: o `executor` deixou de correr `pnpm test` e
+`pnpm test:e2e`, o `guardiao` deixou de correr `git` e a CLI RawSpec, e o
+`implementador` deixou de correr as verificações da task. Todos passaram a
+`shell: *` deny, e o `executor` e o `guardiao` ganharam `subagent: *` deny, para
+que a negação de escrita não fosse contornada por delegação.
 
-**Negar `edit` e `subagent` em conjunto remove a ferramenta de shell.** O
-agente fica com `No tool named "shell" is currently available` — não executa
-nada, apesar de ter `allow` para os comandos. A matriz medida:
-
-| Permissões do `executor` | `pnpm lint` executa |
-|---|---|
-| só `shell` | sim |
-| `shell` + `edit: deny` | sim |
-| `shell` + `subagent: deny` | sim |
-| `shell` + `edit: deny` + `subagent: deny` | **não** |
-
-O `executor` tem por isso `edit: deny` e **não** tem `subagent: deny`. A
-escrita não é impedida pela permissão, mas sim pelo gate de âmbito do
-`commit-task`, que é a garantia que a §4.3 já identificava como real.
-
-**A ordem das regras shell é load-bearing.** A regra `shell: *` em `deny` tem
-de vir antes das allow específicas, porque a última regra que corresponde
-prevalece. Invertidas, o `deny` genérico captura tudo. Foi o erro inicial da
-configuração do `executor`, e a verificação de comandos do
-`bakeoff/check-permissions.mjs` foi reforçada para o apanhar: passa a exigir
-evidência de execução, e não apenas a ausência de um erro.
+A medição antiga do `executor` — em que negar `edit` e `subagent` em conjunto
+removia a ferramenta de shell — deixou de se aplicar, porque já não há shell a
+remover. A regra da ordem das allow específicas também deixou de se aplicar,
+porque não existe nenhuma. O que se mantém é a garantia real de âmbito: o gate
+pós-escrita do `commit-task`, descrito abaixo.
 
 **A garantia real de âmbito é o gate pós-escrita**, não as permissões. O
 `commit-task` aplica-o antes de qualquer `git add`. Compara os ficheiros alterados,
@@ -248,17 +236,18 @@ escritos. Um ficheiro fora do âmbito bloqueia o commit e o push com
         │       └─ discrepância ──► STOP
         ├─[4] implementador ──────► código
         ├─[5] verificação
-        │       ├─ guardiao: begin-verify (task em VERIFYING)
-        │       ├─ executor: pnpm test e, depois, pnpm test:e2e
+        │       ├─ guardiao prepara begin-verify (task em VERIFYING)
+        │       ├─ executor prepara o pedido: pnpm test e, depois, pnpm test:e2e
+        │       ├─ utilizador executa e devolve a saída
         │       ├─ verificador avalia a evidência, sem shell
-        │       ├─ evidência em falta ou ambígua ─► o executor repete, não avança
-        │       └─ falha ─────────────────────────► guardiao: fail, volta a [4]
+        │       ├─ evidência em falta ou ambígua ─► o utilizador repete
+        │       └─ falha ─────────────────────────► guardiao prepara fail, volta a [4]
         ├─[6] revisor A ──────────► achados
-        │       └─ reprovou ─────► guardiao: fail, volta a [4] (sem revisor B)
+        │       └─ reprovou ─────► guardiao prepara fail, volta a [4] (sem revisor B)
         ├─[7] revisor B ──────────► só depois de A aprovar
         │       └─ desacordo ─────► desempate pelo guardiao
-        └─[8] guardiao ───────────► verify, histórico, ADR e commit-task
-                ├─ lint, typecheck, test, build, por esta ordem
+        └─[8] guardiao ───────────► prepara verify, histórico, ADR e commit-task
+                ├─ utilizador executa lint, typecheck, test, build, por esta ordem
                 ├─ gate de âmbito e hooks do Husky
                 ├─ push bloqueado ─► commit local; razão registada
                 └─ próxima task ───► next --change, depois next
@@ -303,14 +292,15 @@ reprovaram. O pipeline inteiro não é repetido.
 
 ### 5.2 Condições do commit e do push
 
-O `guardiao` só faz commit e push, através do `commit-task`, quando as cinco
-condições se cumprem. A primeira que falhar interrompe.
+O `guardiao` só **prepara** o commit e o push, através do `commit-task`, e só
+quando as cinco condições se cumprem. O utilizador executa o comando. A primeira
+condição que falhar interrompe.
 
 | # | Condição | Verificação |
 |---|---|---|
-| C1 | Task `COMPLETED` e `VERIFIED`, com a evidência de `pnpm test` e `pnpm test:e2e` aceite pelo verificador | `rawspec-v2-cli.mjs resolve` e parecer do verificador |
+| C1 | Task `COMPLETED` e `VERIFIED`, com a evidência de `pnpm test` e `pnpm test:e2e` aceite pelo verificador | Saída de `rawspec-v2-cli.mjs resolve` e parecer do verificador |
 | C2 | Clareza ≥ 90/100 | Plano de acção da task |
-| C3 | `lint`, `typecheck`, `test` e `build` passam, por esta ordem | Saída do `commit-task` |
+| C3 | `lint`, `typecheck`, `test` e `build` passam, por esta ordem | Saída do `commit-task`, devolvida pelo utilizador |
 | C4 | Hooks do Husky passam sem `--no-verify` | Saída do `commit-task` (`git commit` e `git push`) |
 | C5 | O diff toca apenas caminhos do âmbito | Gate de âmbito do `commit-task` (`E_SCOPE_VIOLATION`) |
 
@@ -434,38 +424,41 @@ custo:
 
 ## 7. Verificação
 
-**Fluxo padrão.** O agente `executor` executa estes comandos, por esta ordem:
+**Fluxo padrão.** O `executor` prepara o pedido com estes comandos, por esta
+ordem, e o utilizador executa-os:
 
 ```bash
 pnpm test
 pnpm test:e2e
 ```
 
-O `executor` devolve a evidência de cada comando: o comando exacto, o código
-de saída e a saída relevante. O `verificador` avalia essa evidência, sem
-executar shell. Se um comando falhar, a saída relevante é apresentada e o
-pipeline para. Se a evidência estiver em falta ou for ambígua, o `executor`
-repete o que falta.
+O utilizador devolve a evidência de cada comando: o comando exacto, o código de
+saída e a saída relevante. O `executor` confere a evidência e o `verificador`
+avalia-a, sem executar shell. Se um comando falhar, a saída relevante é
+apresentada e o pipeline para. Se a evidência estiver em falta ou for ambígua, o
+utilizador repete o que falta.
 
 O `pnpm test:e2e` executa `pnpm build` antes do Playwright, porque o `vite preview`
 serve `dist/`, que é ignorado pelo Git e não existe num clone novo.
 
-**Verificações automáticas.** O `commit-task` corre `pnpm lint`, `pnpm typecheck`,
-`pnpm test` e `pnpm build`, por esta ordem. Os hooks do Husky permanecem activos e
-podem repetir parte delas.
+**Verificações automáticas.** O `commit-task`, quando o utilizador o executa, corre
+`pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`, por esta ordem. Os hooks
+do Husky permanecem activos e podem repetir parte delas.
 
-**Papel do utilizador.** O utilizador não executa comandos de verificação. Intervém
-nas decisões de âmbito, nas discrepâncias entre a task e o repositório e nos
-desempates de revisão.
+**Papel do utilizador.** O utilizador executa **todos** os comandos: as
+verificações, a CLI RawSpec, o `commit-task` e o servidor de desenvolvimento.
+Intervém também nas decisões de âmbito, nas discrepâncias entre a task e o
+repositório e nos desempates de revisão.
 
-**Scripts `bakeoff/`.** Os sete scripts abaixo não fazem parte do fluxo padrão.
-Servem para reexecutar a medição do routing e validar a configuração do orquestrador
-quando esta muda. Verificam o comportamento real, não a narração do agente.
+**Scripts `bakeoff/`.** Os sete scripts abaixo não fazem parte do fluxo padrão e
+são pedidos ao utilizador. Servem para reexecutar a medição do routing e validar a
+configuração do orquestrador quando esta muda. Verificam o comportamento real, não
+a narração do agente.
 
 ```bash
 node bakeoff/validate.mjs                     # 20 verificações de configuração, agentes, comandos e documentação
 node bakeoff/check-agents.mjs                 # os 9 agentes são descobertos
-node bakeoff/check-permissions.mjs             # quem escreve, quem não escreve e quem executa
+node bakeoff/check-permissions.mjs             # quem escreve, quem não escreve e quem recusa comandos
 node bakeoff/check-content-gate.mjs            # o conteúdo real exige autorização
 node bakeoff/check-scope-gate.mjs              # o gate de âmbito bloqueia escritas fora do âmbito
 node bakeoff/score.mjs bakeoff/results.json    # o ranking medido
@@ -474,15 +467,15 @@ node bakeoff/calc-cost.mjs                    # o custo por task, recalculado
 
 `validate.mjs` é a verificação de regressão do projecto. Confere a
 configuração contra o schema publicado, o frontmatter dos nove agentes, os
-modelos, a ordem das regras shell do `executor`, as três negações dos agentes
+modelos, a negação de shell em todos os agentes, as três negações dos agentes
 de leitura, as referências dos comandos, a integridade do histórico, a coerência
 dos custos documentados com a medição e o grafo de dependências da change.
 
 `check-permissions.mjs` verifica o comportamento real: quem escreve ficheiros,
-quem não escreve e que comandos o `executor` consegue executar. Exige evidência
-de execução, e não apenas a ausência de um erro — um comando recusado produz
-`No tool named "shell" is currently available`, que um teste apoiado apenas no
-código de saída do processo não apanharia.
+quem não escreve e quem recusa os comandos. Um comando recusado pela camada de
+permissões produz `No tool named "shell" is currently available`; o teste aceita
+essa assinatura ou a recusa explícita do agente, e falha se aparecer evidência
+de execução.
 
 ## 8. Ficheiros relacionados
 
@@ -491,7 +484,8 @@ código de saída do processo não apanharia.
 - `docs/history.md` — histórico append-only.
 - `docs/decisions/ADR-007-orquestrador-de-agentes.md` — a decisão.
 - `docs/decisions/ADR-009-routing-minimax-m3.md` — a troca de `gpt-6-luna` por `minimax-m3`.
-- `docs/decisions/ADR-010-verificacao-executada-por-agente.md` — a verificação executada pelo `executor`.
+- `docs/decisions/ADR-010-verificacao-executada-por-agente.md` — a separação
+  entre o pedido e a avaliação da verificação, hoje ambos sem shell.
 - `docs/decisions/ADR-011-proxima-task-ao-terminar.md` — a indicação da próxima task ao terminar cada tarefa.
 - `AGENTS.md` — regras de execução a que os agentes estão sujeitos.
 - `bakeoff/README.md` — a fundamentação medida do routing.

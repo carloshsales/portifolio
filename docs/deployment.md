@@ -147,5 +147,5 @@ Antes de considerar a publicação concluída:
 
 - `docs/rawspec-v2.md` — formato das especificações e comandos do RawSpec v2.
 - `docs/history.md` — histórico de decisões, eventos e detalhes.
-- ADR-005 — branch por tarefa e commit/push automáticos.
+- ADR-005 — branch por tarefa; o commit e o push são executados pelo utilizador via `commit-task`.
 - ADR-006 — reposicionamento do `main` sobre a linha de trabalho real.

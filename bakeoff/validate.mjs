@@ -106,63 +106,32 @@ check('os 5 agentes de leitura negam edit, shell e subagent', () => {
   return '5 agentes com as 3 negacoes'
 })
 
-check('o executor executa so comandos de leitura e nao escreve', () => {
-  const content = readFileSync('.opencode/agents/executor.md', 'utf8')
-  assert(/action: edit[\s\S]{0,80}?effect: deny/.test(content), 'executor nao nega edit')
-  const allowed = [
-    'pnpm test',
-    'pnpm test:e2e',
-    'pnpm lint',
-    'pnpm typecheck',
-    'pnpm format:check',
-    'pnpm build',
-  ]
-  for (const cmd of allowed) {
-    const re = new RegExp(
-      `action: shell[\\s\\S]{0,120}?resource: '${cmd} \\*'[\\s\\S]{0,80}?effect: allow`,
+check('todos os agentes negam o shell', () => {
+  for (const a of AGENT_FILES) {
+    const content = readFileSync(`.opencode/agents/${a}.md`, 'utf8')
+    assert(
+      /action: shell[\s\S]{0,80}?resource: '\*'[\s\S]{0,80}?effect: deny/.test(content),
+      `${a} nao nega shell`,
     )
-    assert(re.test(content), `executor nao permite ${cmd}`)
+    const shellAllows = [...content.matchAll(/action: shell[\s\S]{0,120}?effect: allow/g)].length
+    assert(shellAllows === 0, `${a} tem ${shellAllows} permissoes shell allow, esperadas 0`)
   }
-  const shellAllows = [...content.matchAll(/action: shell[\s\S]{0,120}?effect: allow/g)].length
-  assert(
-    shellAllows === allowed.length,
-    `executor tem ${shellAllows} permissoes shell allow, esperadas ${allowed.length}`,
-  )
-  for (const cmd of ['pnpm lint:fix', 'pnpm format', 'pnpm dev', 'pnpm preview']) {
-    const re = new RegExp(
-      `action: shell[\\s\\S]{0,120}?resource: '${cmd} \\*'[\\s\\S]{0,80}?effect: allow`,
-    )
-    assert(!re.test(content), `executor nao deve permitir ${cmd}`)
-  }
-  assert(
-    /action: shell[\s\S]{0,120}?resource: '\*'[\s\S]{0,80}?effect: deny/.test(content),
-    'executor nao nega shell em geral',
-  )
-  return `${allowed.length} comandos de leitura, sem escrita`
+  return `${AGENT_FILES.length} agentes sem shell`
 })
 
-check('a regra shell deny vem antes dos allow do executor', () => {
+check('o executor prepara a verificacao sem executar nem escrever', () => {
   const content = readFileSync('.opencode/agents/executor.md', 'utf8')
-  // Cada regra de shell ocupa tres linhas: action, resource e effect.
-  const lines = content.split('\n')
-  const shellRules = []
-  for (let i = 0; i < lines.length; i++) {
-    if (!/^\s*- action: shell\s*$/.test(lines[i])) continue
-    const resource = (lines[i + 1] ?? '').trim()
-    const effect = (lines[i + 2] ?? '').trim()
-    shellRules.push({ line: i + 1, resource, effect })
+  for (const action of ['edit', 'shell', 'subagent']) {
+    const re = new RegExp(`action: ${action}[\\s\\S]{0,80}?effect: deny`)
+    assert(re.test(content), `executor nao nega ${action}`)
   }
-  const denyIdx = shellRules.findIndex(
-    (r) => r.resource.includes("'*'") && r.effect.includes('deny'),
-  )
-  const allowIdx = shellRules.findIndex((r) => r.effect.includes('allow'))
-  assert(denyIdx !== -1, 'executor sem regra shell deny geral')
-  assert(allowIdx !== -1, 'executor sem nenhuma regra shell allow')
+  assert(content.includes('pnpm test'), 'executor nao menciona o pedido de pnpm test')
+  assert(content.includes('pnpm test:e2e'), 'executor nao menciona o pedido de pnpm test:e2e')
   assert(
-    denyIdx < allowIdx,
-    `a regra shell deny tem de vir antes dos allow: a ultima regra que corresponde prevalece (deny na linha ${shellRules[denyIdx].line}, primeiro allow na linha ${shellRules[allowIdx].line})`,
+    /pede[s]? ao utilizador|apresenta[s]? ao utilizador|pedido ao utilizador/i.test(content),
+    'executor nao declara que o pedido e do utilizador',
   )
-  return `deny geral na linha ${shellRules[denyIdx].line}, allow a partir da linha ${shellRules[allowIdx].line}`
+  return 'executor pede a verificacao, sem executar'
 })
 
 check('o guardiao e o orquestrador indicam a proxima task', () => {

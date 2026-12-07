@@ -18,6 +18,9 @@ Registra uma entrada em `docs/history.md` e, opcionalmente, cria um esqueleto de
 
 ## Como executar
 
+Os comandos seguintes são executados pelo **utilizador**. Apresente o comando com
+o efeito esperado e espere pelo resultado.
+
 ```bash
 node scripts/rawspec-v2-cli.mjs log \
   --type "Decisão" \

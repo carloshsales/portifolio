@@ -3,6 +3,10 @@
 - Status: Accepted
 - Data: 2026-11-17
 
+> **Nota de actualização (2026-12-06).** O `commit-task` continua a abrir o
+> pull request automaticamente, mas é o utilizador que o executa. Nenhum agente
+> corre `gh`. Ver `AGENTS.md` e a entrada de 2026-12-06 em `docs/history.md`.
+
 ## Contexto
 
 O fluxo de branch por tarefa (ADR-005) terminava no push. A abertura do pull

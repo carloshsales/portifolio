@@ -18,6 +18,9 @@ Arquiva a mudança inteira em `specs/changes/archive/NNN-slug/`.
 
 ## Como executar
 
+Os comandos seguintes são executados pelo **utilizador**. Apresente cada um e
+espere pelo resultado.
+
 ```bash
 node scripts/rawspec-v2-cli.mjs check-archive-change 003-rawspec-v2
 node scripts/rawspec-v2-cli.mjs archive-change 003-rawspec-v2 --approved

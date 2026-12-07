@@ -14,7 +14,12 @@ export function Home() {
   const title = hasName ? profile.name : 'Início'
 
   return (
-    <Section id="inicio" title={title} subtitle={profile.role}>
+    /*
+     * A secção `#inicio` é a identidade da landing, e por isso o seu
+     * título é o `h1` da página. A secção 13.2 de `design.md` exige um
+     * único `h1` por página, e este é esse.
+     */
+    <Section id="inicio" title={title} subtitle={profile.role} headingLevel={1}>
       <div className={styles.hero}>
         {hasName ? (
           <PhotoFrame

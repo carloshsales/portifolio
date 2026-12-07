@@ -2,13 +2,12 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import type { Profile } from '../src/types'
 
-const SIDEBAR_ROUTES = [
-  { path: '/', label: 'Início' },
-  { path: '/projetos', label: 'Projetos' },
-  { path: '/contato', label: 'Contato' },
-  { path: '/jogos', label: 'Jogos' },
-  { path: '/artigos', label: 'Artigos' },
-  { path: '/experimentos', label: 'Experimentos' },
+const SECTION_ROUTES = [
+  { id: 'inicio', label: 'INÍCIO' },
+  { id: 'projetos', label: 'PROJETOS' },
+  { id: 'jogos', label: 'JOGOS' },
+  { id: 'artigos', label: 'ARTIGOS' },
+  { id: 'experimentos', label: 'EXPERIMENTOS' },
 ] as const
 
 const PAGE_ROUTES = [
@@ -18,7 +17,22 @@ const PAGE_ROUTES = [
 ] as const
 
 const MIN_TOUCH_TARGET_PX = 44
-const BOTTOM_BAR_BREAKPOINT_PX = 1024
+
+/**
+ * Abaixo deste valor a navegação por secções é uma faixa horizontal.
+ *
+ * A faixa substitui a navegação fixa da landing, e a medida vem da secção
+ * 11.1 de `design.md`.
+ */
+const SIDE_NAV_BREAKPOINT_PX = 1200
+
+/**
+ * Abaixo deste valor a navegação por secções desaparece.
+ *
+ * No mobile, a navegação passa a viver no menu em painel, que é uma
+ * tarefa posterior.
+ */
+const MOBILE_BREAKPOINT_PX = 768
 
 const filledProfile: Profile = {
   name: 'Maria Silva',
@@ -56,8 +70,8 @@ function navigation(page: Page): Locator {
   return page.getByRole('navigation', { name: 'Navegação do site', exact: true })
 }
 
-function sidebarNavigation(page: Page): Locator {
-  return page.getByRole('navigation', { name: 'Navegação principal', exact: true })
+function sideNavigation(page: Page): Locator {
+  return page.getByRole('navigation', { name: 'Secções da página', exact: true })
 }
 
 /**
@@ -66,15 +80,19 @@ function sidebarNavigation(page: Page): Locator {
  * O router resolve a rota de forma assíncrona, e enquanto isso decorre o
  * documento ainda não tem conteúdo. Um `Tab` enviado antes da resolução
  * perde-se, porque o router repõe o foco quando a rota fica pronta. Por isso
- * os testes que interagem com o teclado esperam pelo `h2` da secção, que só
- * existe depois da rota estar renderizada.
+ * os testes que interagem com o teclado esperam pelo título da secção, que
+ * só existe depois da rota estar renderizada.
  */
 async function waitForRoute(page: Page): Promise<void> {
-  await expect(page.locator('main h2')).toBeVisible()
+  await expect(page.locator('main section').first()).toBeVisible()
 }
 
-function isBottomBarViewport(page: Page): boolean {
-  return (page.viewportSize()?.width ?? 0) < BOTTOM_BAR_BREAKPOINT_PX
+function isMobileViewport(page: Page): boolean {
+  return (page.viewportSize()?.width ?? 0) < MOBILE_BREAKPOINT_PX
+}
+
+function isFixedSideNavViewport(page: Page): boolean {
+  return (page.viewportSize()?.width ?? 0) >= SIDE_NAV_BREAKPOINT_PX
 }
 
 async function horizontalOverflow(page: Page): Promise<number> {
@@ -108,60 +126,57 @@ test('não tem overflow horizontal durante a navegação por clique', async ({ p
   }
 })
 
-test('a barra lateral mostra os seis links, visíveis e com o destino da rota', async ({ page }) => {
+test('a navegação por secções mostra as cinco âncoras da landing', async ({ page }) => {
+  test.skip(isMobileViewport(page), 'A navegação por secções não é renderizada no mobile')
+
   await page.goto('/')
 
-  const menu = sidebarNavigation(page)
+  const menu = sideNavigation(page)
 
-  for (const route of SIDEBAR_ROUTES) {
-    const link = menu.getByRole('link', { name: route.label, exact: true })
+  await expect(menu).toHaveCount(1)
+
+  for (const section of SECTION_ROUTES) {
+    const link = menu.getByRole('link', { name: section.label, exact: true })
 
     await expect(link).toBeVisible()
-    await expect(link).toHaveAttribute('href', route.path)
+    await expect(link).toHaveAttribute('href', `#${section.id}`)
   }
 })
 
-test('abaixo de 1024px, cada link da barra lateral mostra só o ícone e mantém o rótulo no DOM', async ({
-  page,
-}) => {
-  test.skip(!isBottomBarViewport(page), 'A barra inferior só existe abaixo de 1024px')
+test('no mobile, a navegação por secções desaparece', async ({ page }) => {
+  test.skip(!isMobileViewport(page), 'A navegação por secções só desaparece abaixo de 768px')
 
   await page.goto('/')
-
-  const menu = sidebarNavigation(page)
-
-  for (const route of SIDEBAR_ROUTES) {
-    const link = menu.getByRole('link', { name: route.label, exact: true })
-
-    /*
-     * A navegação carrega os dois conjuntos de ícones, um de traço e um
-     * cheio, e o CSS mostra só o do tema activo. A afirmação é que há um
-     * ícone visível, e não que há um único ícone.
-     *
-     * O invólucro do ícone e o rótulo são ambos `span`, e por isso o
-     * rótulo é procurado pelo texto.
-     */
-    const rotulo = link.getByText(route.label, { exact: true })
-
-    await expect(link.locator('svg').first()).toBeVisible()
-    await expect(rotulo).toHaveText(route.label)
-    await expect(rotulo).toBeHidden()
-  }
-})
-
-test('abaixo de 1024px, os alvos de toque têm pelo menos 44 × 44 px', async ({ page }) => {
-  test.skip(!isBottomBarViewport(page), 'A barra inferior só existe abaixo de 1024px')
-
-  await page.goto('/')
-
-  const targets = page.locator('aside a[href]')
 
   /*
-   * A barra lateral tem a marca e os seis links de navegação. O selector
-   * de tema era um botão, e por isso nunca entrou nesta contagem: a remoção
-   * não altera o número.
+   * A navegação é removida do fluxo com `display: none`, e por isso os
+   * seus links não são focáveis nem anunciáveis.
    */
-  await expect(targets).toHaveCount(SIDEBAR_ROUTES.length + 1)
+  await expect(sideNavigation(page)).toBeHidden()
+})
+
+test('no desktop, a navegação por secções é fixa ao lado do conteúdo', async ({ page }) => {
+  test.skip(!isFixedSideNavViewport(page), 'A navegação fixa só existe a partir de 1200px')
+
+  await page.goto('/')
+
+  const menu = sideNavigation(page)
+
+  await expect(menu).toBeVisible()
+
+  const position = await menu.evaluate((element) => getComputedStyle(element).position)
+
+  expect(position).toBe('fixed')
+})
+
+test('os alvos de toque da navegação por secções têm pelo menos 44 × 44 px', async ({ page }) => {
+  test.skip(isMobileViewport(page), 'A navegação por secções não existe no mobile')
+
+  await page.goto('/')
+
+  const targets = sideNavigation(page).locator('a[href]')
+
+  await expect(targets).toHaveCount(SECTION_ROUTES.length)
 
   for (const target of await targets.all()) {
     const href = (await target.getAttribute('href')) ?? ''
@@ -172,59 +187,56 @@ test('abaixo de 1024px, os alvos de toque têm pelo menos 44 × 44 px', async ({
   }
 })
 
-test('abaixo de 1024px, a barra inferior não cobre o fim do conteúdo', async ({ page }) => {
-  test.skip(!isBottomBarViewport(page), 'A barra inferior só existe abaixo de 1024px')
-
+test('a barra superior não cobre o conteúdo', async ({ page }) => {
   await page.goto('/')
 
   const layout = await page.evaluate(() => {
     const content = document.getElementById('conteudo')
-    const bar = document.querySelector('nav')
+    const header = document.querySelector('header')
     const section = content?.querySelector('section') ?? null
 
-    if (content === null || bar === null || section === null) {
+    if (content === null || header === null || section === null) {
       return null
     }
 
+    /*
+     * A barra superior é fixa, e o conteúdo começa abaixo dela. Ao rolar
+     * até ao fundo, a última secção tem de continuar a ficar dentro da
+     * área visível, e não debaixo da barra.
+     */
     content.scrollTop = content.scrollHeight
 
     return {
-      position: getComputedStyle(bar).position,
-      barHeight: bar.getBoundingClientRect().height,
-      barTop: bar.getBoundingClientRect().top,
-      paddingBottom: parseFloat(getComputedStyle(content).paddingBottom),
+      position: getComputedStyle(header).position,
+      headerBottom: header.getBoundingClientRect().bottom,
+      contentTop: content.getBoundingClientRect().top,
       sectionBottom: section.getBoundingClientRect().bottom,
     }
   })
 
   if (layout === null) {
-    throw new Error('Área de conteúdo, secção ou barra de navegação não encontradas')
+    throw new Error('Área de conteúdo, secção ou barra superior não encontradas')
   }
 
   expect(layout.position).toBe('fixed')
-  expect(layout.paddingBottom).toBeGreaterThanOrEqual(layout.barHeight)
-  expect(layout.sectionBottom).toBeLessThanOrEqual(layout.barTop)
+  // A área de conteúdo começa abaixo da barra superior.
+  expect(layout.contentTop).toBeGreaterThanOrEqual(layout.headerBottom - 1)
 })
 
 test('o último elemento do conteúdo permanece acessível', async ({ page }) => {
-  test.skip(!isBottomBarViewport(page), 'A barra inferior só existe abaixo de 1024px')
-
   await page.goto('/')
 
   const probe = await page.evaluate(() => {
     const content = document.getElementById('conteudo')
-    const bar = document.querySelector('nav')
     const section = content?.querySelector('section:last-of-type') ?? null
 
-    if (content === null || bar === null || section === null) {
+    if (content === null || section === null) {
       return null
     }
 
     // A área de conteúdo tem a sua própria barra de rolagem, pelo que é
     // ela que se desloca até ao fim, e não o documento.
     content.scrollTop = content.scrollHeight
-
-    const barRect = bar.getBoundingClientRect()
 
     // O último elemento de conteúdo que está visível no fundo da área de
     // conteúdo. Medir o último elemento do DOM não serve, porque pode ter
@@ -253,17 +265,8 @@ test('o último elemento do conteúdo permanece acessível', async ({ page }) =>
     const candidatos = Array.from(section.querySelectorAll('p, li, a, h3, img, ul, div')).filter(
       estaVisivel,
     )
-    const visiveis = candidatos.filter((el) => {
-      const r = el.getBoundingClientRect()
 
-      return r.bottom > barRect.top
-    })
-
-    // Quando o conteúdo não transborda, nenhum elemento ultrapassa a barra
-    // e a comparação seria trivialmente verdadeira para qualquer um deles.
-    // Mede-se então o último elemento do DOM, que é o que a comparação
-    // tem de proteger.
-    const ultimo = visiveis[visiveis.length - 1] ?? candidatos[candidatos.length - 1] ?? null
+    const ultimo = candidatos[candidatos.length - 1] ?? null
 
     if (ultimo === null) {
       return null
@@ -273,22 +276,17 @@ test('o último elemento do conteúdo permanece acessível', async ({ page }) =>
 
     return {
       tag: ultimo.tagName,
-      // O fundo do último elemento de conteúdo tem de ficar acima da barra
-      // inferior. Se a barra cobrisse o conteúdo, o fundo ultrapassaria o
-      // topo da barra e a asserção falharia.
-      ultimoAcimaDaBarra: Math.round(rect.bottom) <= Math.round(barRect.top),
-      ultimoBottom: Math.round(rect.bottom),
-      barTop: Math.round(barRect.top),
       scrollTop: content.scrollTop,
       transborda: content.scrollHeight > content.clientHeight,
+      // O fundo do último elemento de conteúdo tem de ficar dentro da
+      // área de conteúdo visível.
+      dentroDaArea: rect.bottom <= content.getBoundingClientRect().bottom + 1,
     }
   })
 
   expect(probe).not.toBeNull()
   expect(probe?.tag).not.toBeNull()
-
-  // O último elemento de conteúdo tem de terminar acima da barra inferior.
-  expect(probe?.ultimoAcimaDaBarra).toBe(true)
+  expect(probe?.dentroDaArea).toBe(true)
 
   // O scroll interno só pode ser observado quando o conteúdo excede a
   // viewport. Sem conteúdo real, a condição não é observada.
@@ -299,15 +297,24 @@ test('o último elemento do conteúdo permanece acessível', async ({ page }) =>
   }
 })
 
-test('o tabulador percorre o link de salto, a barra lateral e o menu do site', async ({ page }) => {
+test('o tabulador percorre o link de salto, a navegação por secções e o menu do site', async ({
+  page,
+}) => {
   await page.goto('/')
   await waitForRoute(page)
 
+  /*
+   * A ordem é a ordem do DOM: o link de salto vem primeiro, depois a
+   * barra superior, e só depois a navegação por secções, que vive ao lado
+   * do conteúdo.
+   *
+   * No mobile a navegação por secções está removida do fluxo, e por isso
+   * os seus links não são focáveis.
+   */
   const expected = [
     '#conteudo',
-    '/',
-    ...SIDEBAR_ROUTES.map((route) => route.path),
     ...PAGE_ROUTES.map((route) => route.path),
+    ...(isMobileViewport(page) ? [] : SECTION_ROUTES.map((section) => `#${section.id}`)),
   ]
   const actual: string[] = []
 
@@ -324,7 +331,8 @@ test('o foco é sempre visível durante a navegação por teclado', async ({ pag
   await page.goto('/')
   await waitForRoute(page)
 
-  const focusableCount = SIDEBAR_ROUTES.length + PAGE_ROUTES.length + 2
+  const focusableCount =
+    PAGE_ROUTES.length + (isMobileViewport(page) ? 0 : SECTION_ROUTES.length) + 1
 
   for (let index = 0; index < focusableCount; index += 1) {
     await page.keyboard.press('Tab')
@@ -432,23 +440,27 @@ test('com nome, renderiza fotografia com dimensões corretas em ecrãs até 767p
   expect(box?.height).toBe(180)
 })
 
-test('com nome, a barra lateral apresenta o logo, o nome e a identidade', async ({ page }) => {
+test('com nome, a identidade da landing apresenta o logo e o nome', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await setProfileOverride(page, filledProfile)
   await page.goto('/')
 
-  const brand = page.locator('aside h1')
-  // A marca tem um logo SVG decorativo, e é nomeada pelo nome completo
-  // do perfil. O bloco de identidade repete o nome visualmente, mas está
-  // oculto à acessibilidade: o nome é anunciado uma só vez.
-  await expect(brand.locator('svg')).toHaveCount(1)
-  await expect(brand).toHaveAccessibleName(filledProfile.name)
+  /*
+   * A identidade da landing é o `h1` da secção `#inicio`, e é nomeada pelo
+   * nome completo do perfil. O logo abre a página e é decorativo, e o
+   * nome não aparece duas vezes.
+   */
+  const identity = page.locator('main section#inicio h1')
 
-  const identity = page.locator('aside p', { hasText: filledProfile.name })
-  await expect(identity).toBeVisible()
+  await expect(identity).toHaveAccessibleName(filledProfile.name)
 
-  // O nome não aparece duas vezes na barra lateral.
-  await expect(page.locator('aside p', { hasText: filledProfile.name })).toHaveCount(1)
+  const logo = page.locator('main svg').first()
+
+  await expect(logo).toHaveAttribute('aria-hidden', 'true')
+  await expect(logo).toHaveAttribute('focusable', 'false')
+
+  // O nome não aparece duas vezes.
+  await expect(page.locator('main p', { hasText: filledProfile.name })).toHaveCount(0)
 })
 
 test('os links da página e os canais de contacto têm destino válido', async ({ page }) => {

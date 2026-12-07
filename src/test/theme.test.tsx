@@ -201,8 +201,8 @@ describe('selector de tema', () => {
 
     /*
      * A navegação pelo teclado leva o foco para fora do componente, e o
-     * menu tem de fechar: o `Sidebar` vive fora do `Outlet`, e por isso o
-     * componente não é remontado numa mudança de rota.
+     * menu tem de fechar: o `SiteHeader` vive fora do `Outlet`, e por isso
+     * o componente não é remontado numa mudança de rota.
      *
      * Os dois primeiros `Tab` percorrem os dois itens activáveis do menu,
      * que estão dentro do componente. O terceiro sai do componente.
@@ -606,13 +606,12 @@ describe('tokens dos temas', () => {
   })
 
   it('os textos em New Amsterdam herdam o peso do tema, sem negrito fixo', async () => {
-    const sidebar = await readSource('../components/Sidebar.module.css')
+    const sideNav = await readSource('../components/SideNav.module.css')
     const switcher = await readSource('../components/ThemeSwitcher.module.css')
 
-    expect(sidebar).toMatch(/\.brand\s*\{[^}]*font-weight:\s*var\(--heading-weight\)/)
-    expect(sidebar).toMatch(/\.name\s*\{[^}]*font-weight:\s*var\(--heading-weight\)/)
+    expect(sideNav).toMatch(/\.link,\s*\.active\s*\{[^}]*font-weight:\s*var\(--heading-weight\)/)
     expect(switcher).toMatch(/\.triggerLabel\s*\{[^}]*font-weight:\s*var\(--heading-weight\)/)
-    expect(sidebar).toMatch(/\.navLink\s*\{[^}]*letter-spacing:\s*var\(--tracking-nav\)/)
+    expect(sideNav).toMatch(/\.link,\s*\.active\s*\{[^}]*letter-spacing:\s*var\(--tracking-nav\)/)
   })
 
   it('o tema Game usa as fontes da referência: pincel no activo e condensado na navegação', async () => {
@@ -693,7 +692,6 @@ describe('familias de tokens por tema', () => {
       '--card-shape': 'none',
       '--panel-shape': 'none',
       '--chip-shape': 'none',
-      '--sidebar-width': '300px',
       '--card-gap': 'var(--space-6)',
       '--panel-padding': 'var(--space-3)',
       '--nav-skew': '0deg',
@@ -705,10 +703,10 @@ describe('familias de tokens por tema', () => {
     })
   })
 
-  it('a largura da barra lateral por omissão é a que estava escrita à mão', async () => {
-    const globals = declarationsOf(await readSource('../styles/globals.css'), ':where(:root)')
+  it('a largura da navegação lateral vive nos tokens de disposição', async () => {
+    const tokens = declarationsOf(await readSource('../styles/tokens.css'), ':root')
 
-    expect(globals['--sidebar-width']).toBe('300px')
+    expect(tokens['--layout-sidenav-width']).toBe('15rem')
   })
 
   it('o tema Game declara as suas formas, de superfície, disposição e tipografia', async () => {
@@ -722,7 +720,6 @@ describe('familias de tokens por tema', () => {
       '--chip-radius': '0',
       '--button-radius': '0',
       '--panel-radius': '0',
-      '--sidebar-width': '22rem',
       '--nav-skew': '-6.6deg',
       /*
        * O Game não desvia a inclinação: o texto e o pictograma estão
@@ -784,7 +781,6 @@ describe('familias de tokens por tema', () => {
       await readSource('../styles/themes/game.css'),
       "[data-theme='game']",
     )
-    const sidebar = await readSource('../components/Sidebar.module.css')
 
     /*
      * Na referência o texto está RODADO com a lasca: em "HABILIDADES" a
@@ -798,8 +794,6 @@ describe('familias de tokens por tema', () => {
      */
     expect(game['--nav-skew']).toBe('-6.6deg')
     expect(game['--nav-skew-counter']).toBe('0deg')
-    expect(sidebar).toContain('transform: rotate(var(--nav-skew))')
-    expect(sidebar).not.toContain('transform: skew(var(--nav-skew))')
   })
 
   it('o tema Comum não declara as formas, e herda as por omissão', async () => {
@@ -813,23 +807,24 @@ describe('familias de tokens por tema', () => {
     expect(comum).not.toHaveProperty('--sidebar-width')
   })
 
-  it('a largura da barra lateral é lida do token, e não escrita à mão', async () => {
-    const sidebar = await readSource('../components/Sidebar.module.css')
+  it('a largura da navegação lateral é lida do token, e não escrita à mão', async () => {
+    const sideNav = await readSource('../components/SideNav.module.css')
     const root = await readSource('../routes/__root.module.css')
 
-    expect(sidebar).toContain('width: var(--sidebar-width)')
-    expect(root).toContain('margin-left: var(--sidebar-width)')
+    expect(sideNav).toContain('width: var(--layout-sidenav-width)')
+    expect(root).toContain('margin-left: var(--layout-sidenav-width)')
     // O valor antigo, escrito à mão, não pode ficar em nenhum dos dois.
-    expect(sidebar).not.toMatch(/width:\s*300px/)
+    expect(sideNav).not.toMatch(/width:\s*300px/)
     expect(root).not.toMatch(/margin-left:\s*300px/)
   })
 
   it('os componentes consomem os tokens, e não valores escritos à mão', async () => {
     const ficheiros = [
-      '../components/Sidebar.module.css',
+      '../components/SideNav.module.css',
       '../components/ThemeSwitcher.module.css',
       '../components/Section.module.css',
       '../routes/__root.module.css',
+      '../sections/Landing/Landing.module.css',
       '../sections/Home/Home.module.css',
       '../sections/Projects/Projects.module.css',
       '../sections/Games/Games.module.css',

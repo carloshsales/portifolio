@@ -10,16 +10,18 @@
   min-width: 0;
   height: calc(100dvh - var(--layout-header-height));
   overflow-y: auto;
+  /*
+   * A navegação por âncoras desliza a área de conteúdo, e o deslize é
+   * suave. Quem pede `prefers-reduced-motion` recebe o salto directo, e
+   * por isso a regra vive dentro do `not`.
+   */
+  scroll-behavior: smooth;
 }
 
-/*
- * A regra usa `:where()` para não competir com a especificidade da regra
- * que a TASK-003 escreve em `Section.module.css`. O valor segue a secção
- * 5.3 de `design.md`, e funciona como salvaguarda caso a secção ainda não
- * tenha a sua própria margem.
- */
-:where(.main) section {
-  scroll-margin-top: calc(var(--layout-header-height) + var(--space-6));
+@media (prefers-reduced-motion: reduce) {
+  .main {
+    scroll-behavior: auto;
+  }
 }
 
 .skipLink {
@@ -50,9 +52,13 @@
     align-items: flex-start;
   }
 
+  /*
+   * A navegação lateral é fixa e vive por fora do fluxo, por isso o
+   * conteúdo começa depois da largura dela.
+   */
   .main {
     flex: 1;
-    margin-left: var(--sidebar-width);
+    margin-left: var(--layout-sidenav-width);
   }
 }
 
@@ -75,12 +81,5 @@
     flex: 1;
     min-height: 0;
     height: auto;
-    /*
-     * Espaço para a barra de navegação inferior não cobrir o conteúdo.
-     * A altura da barra é partilhada com `Sidebar.module.css`, acrescida
-     * de uma margem de segurança para a última secção terminar acima da
-     * barra.
-     */
-    padding-bottom: calc(var(--nav-height-mobile) + var(--space-8));
   }
 }

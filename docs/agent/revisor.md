@@ -15,7 +15,8 @@
   entrega; média deve ser corrigida; baixa é melhoria opcional.
 - No máximo 10 achados, os mais graves primeiro. Se não houver defeito, diga que
   não encontrou.
-- Leia o diff e o contexto; não presuma o que o diff mostra sem ver.
+- Leia o diff que o usuário obtém com `git diff` e o contexto; não execute
+  `git`. Não presuma o que o diff mostra sem ver.
 - Não invente defeitos. Não faça commit nem push.
 - Não copie conteúdo de arquivos lidos nem diffs completos. Referencie
   `caminho:linha`.

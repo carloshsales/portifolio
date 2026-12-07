@@ -19,6 +19,8 @@
 - No máximo 10 achados, os mais graves primeiro. Se não houver defeito, diga que
   não encontrou.
 - Um achado que o `revisor` também encontrou é confirmação, não achado novo.
+- Leia o diff que o usuário obtém com `git diff` e o contexto; não execute
+  `git`. Não presuma o que o diff mostra sem ver.
 - Reporte defeitos, não sugestões de estilo. Não faça commit nem push.
 - Não copie conteúdo de arquivos lidos nem diffs completos. Referencie
   `caminho:linha`.

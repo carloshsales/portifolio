@@ -1,0 +1,113 @@
+/*
+ * A navegação lateral da landing.
+ *
+ * É fixa, centrada verticalmente, e só existe na rota `/`. As medidas vêm
+ * da secção 7.4 de `design.md`: cinco ligações em New Amsterdam de 48 px,
+ * caixa alta, com 90 px de passo no desktop.
+ */
+
+.nav {
+  position: fixed;
+  inset: var(--layout-header-height) auto 0 0;
+  z-index: var(--z-content);
+  width: var(--layout-sidenav-width);
+  padding: var(--space-12) var(--space-6);
+  overflow-y: auto;
+}
+
+/*
+ * O passo de 90 px entre os itens, medido na referência.
+ *
+ * A altura da linha do texto é a do display XL. O intervalo entre duas
+ * linhas de base é o passo, e o que sobra é o intervalo entre as caixas.
+ */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--layout-sidenav-step) - (var(--text-display-xl) * var(--leading-display-xl)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link,
+.active {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target-min);
+  padding-left: var(--space-4);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-display-xl);
+  font-weight: var(--heading-weight);
+  line-height: var(--leading-display-xl);
+  letter-spacing: var(--tracking-nav);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+/*
+ * O hover desloca a ligação 4 px para a direita, como na referência. O
+ * deslocamento é omitido com `prefers-reduced-motion`, porque é movimento.
+ */
+.link:hover {
+  color: var(--color-accent-bright);
+  transform: translateX(4px);
+}
+
+/*
+ * O estado activo não depende só da cor: a régua de 2 px à esquerda
+ * acompanha o texto activo.
+ */
+.active {
+  color: var(--color-text);
+}
+
+.active::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--rule-thickness-strong);
+  background: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link:hover {
+    transform: none;
+  }
+}
+
+/*
+ * Abaixo de 1200 px a navegação deixa de ser fixa e passa a ser uma
+ * faixa horizontal no topo da página, com scroll lateral.
+ */
+@media (max-width: 1199px) {
+  .nav {
+    position: static;
+    width: auto;
+    padding: var(--space-4) var(--space-4);
+    border-bottom: var(--rule-thickness) solid var(--color-border);
+    overflow-x: auto;
+  }
+
+  .list {
+    flex-direction: row;
+    gap: var(--space-6);
+    width: max-content;
+  }
+
+  .link,
+  .active {
+    font-size: var(--text-display-md);
+  }
+}
+
+@media (max-width: 767px) {
+  .nav {
+    display: none;
+  }
+}

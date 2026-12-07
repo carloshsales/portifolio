@@ -3,6 +3,11 @@
 - Status: Accepted
 - Data: 2026-11-15
 
+> **Nota de actualização (2026-12-06).** O `commit-task` continua a fazer o
+> commit e o push automaticamente quando as condições se cumprem, mas é o
+> utilizador que o executa. Nenhum agente corre `git` nem `gh`. Ver `AGENTS.md`
+> e a entrada de 2026-12-06 em `docs/history.md`.
+
 ## Contexto
 
 As tarefas eram executadas diretamente na branch corrente, sem isolamento. Não havia automação de commit e push após a verificação, e o trabalho de diferentes tarefas podia se misturar.

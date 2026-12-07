@@ -106,7 +106,7 @@ describe('estado sem nome', () => {
     expect(screen.queryByRole('img')).toBeNull()
   })
 
-  it('apresenta a marca da barra lateral como Início', async () => {
+  it('apresenta a identidade da landing como Início', async () => {
     await renderAt('/')
 
     expect(screen.getByRole('heading', { name: 'Início', level: 1 })).toBeInTheDocument()
@@ -138,13 +138,13 @@ describe('estado com nome', () => {
     const home = screen.getByRole('region', { name: profileFixture.name })
 
     expect(
-      within(home).getByRole('heading', { name: profileFixture.name, level: 2 }),
+      within(home).getByRole('heading', { name: profileFixture.name, level: 1 }),
     ).toBeInTheDocument()
     expect(within(home).getByText(profileFixture.role)).toBeInTheDocument()
   })
 })
 
-describe('marca da barra lateral', () => {
+describe('identidade da landing', () => {
   beforeEach(() => {
     vi.doMock('../data/profile', () => ({ profile: profileFixture }))
     vi.doMock('../data/projects', () => ({ projects: [] }))
@@ -155,71 +155,59 @@ describe('marca da barra lateral', () => {
     vi.doUnmock('../data/projects')
   })
 
-  it('apresenta o logo SVG na marca', async () => {
+  it('apresenta o logo SVG na identidade', async () => {
     const { container } = await renderAt('/')
 
-    const brand = container.querySelector('aside h1')
-    const logo = brand?.querySelector('svg')
+    const logo = container.querySelector('svg')
 
     expect(logo).not.toBeNull()
     expect(logo?.getAttribute('aria-hidden')).toBe('true')
     expect(logo?.getAttribute('focusable')).toBe('false')
   })
 
-  it('nomeia a marca pelo nome completo, e não pelas iniciais', async () => {
+  it('nomeia a identidade pelo nome completo, e não pelas iniciais', async () => {
     await renderAt('/')
 
-    // O logo é decorativo: o nome acessível da marca é o nome completo,
-    // e não as iniciais.
-    const brand = screen.getByRole('heading', { level: 1 })
+    // O logo é decorativo: o nome acessível da identidade é o nome
+    // completo, e não as iniciais.
+    const heading = screen.getByRole('heading', { level: 1 })
 
-    expect(brand).toHaveAccessibleName(profileFixture.name)
-    expect(brand).not.toHaveAccessibleName(/^\s*CH\s*$/)
+    expect(heading).toHaveAccessibleName(profileFixture.name)
+    expect(heading).not.toHaveAccessibleName(/^\s*CH\s*$/)
   })
 
-  it('anuncia o nome do perfil uma só vez na barra lateral', async () => {
+  it('anuncia o nome do perfil uma só vez na landing', async () => {
     const { container } = await renderAt('/')
 
-    const aside = container.querySelector('aside')
+    // O `h1` da secção `#inicio` é o nome do perfil, e é o único lugar
+    // onde ele é anunciado. A função acompanha-o, na mesma secção.
+    const section = container.querySelector('section#inicio')
 
-    // O bloco de identidade repete o nome visualmente, mas o nome em si
-    // está oculto à acessibilidade: o nome é anunciado pela marca, uma
-    // só vez. A função, essa, fica acessível — é a única vez que é
-    // anunciada na barra lateral.
-    expect(within(aside as HTMLElement).getByRole('heading', { level: 1 })).toHaveAccessibleName(
+    expect(section).not.toBeNull()
+    expect(within(section as HTMLElement).getByRole('heading', { level: 1 })).toHaveAccessibleName(
       profileFixture.name,
     )
 
-    const identity = container.querySelector('aside div')
-    const name = identity?.querySelector('p')
-    const role = identity?.querySelectorAll('p')[1]
+    const role = within(section as HTMLElement).getByText(profileFixture.role)
 
-    expect(name?.getAttribute('aria-hidden')).toBe('true')
-    expect(name?.textContent).toBe(profileFixture.name)
-    expect(role?.getAttribute('aria-hidden')).toBeNull()
-    expect(role?.textContent).toBe(profileFixture.role)
+    expect(role.getAttribute('aria-hidden')).toBeNull()
+    expect(role.textContent).toBe(profileFixture.role)
   })
 
-  it('não repete o nome do perfil na marca nem no bloco de identidade', async () => {
+  it('não repete o nome do perfil fora do título da secção', async () => {
     const { container } = await renderAt('/')
 
-    const brand = container.querySelector('aside h1')
-    const identity = container.querySelector('aside div')
-
-    expect(brand?.querySelectorAll('svg')).toHaveLength(1)
-
-    const visibleNames = Array.from(container.querySelectorAll('aside p')).filter(
+    const visibleNames = Array.from(container.querySelectorAll('p')).filter(
       (element) => element.textContent?.trim() === profileFixture.name,
     )
 
-    expect(visibleNames).toHaveLength(1)
-    expect(identity?.textContent).toContain(profileFixture.role)
+    expect(visibleNames).toHaveLength(0)
   })
 
   it('usa a cor do texto, para que o logo acompanhe o tema', async () => {
     const { container } = await renderAt('/')
 
-    const logo = container.querySelector('aside h1 svg')
+    const logo = container.querySelector('svg')
 
     // `currentColor` não fixa a cor: o SVG herda-a do texto que o rodeia,
     // e muda quando o token da cor mudar.
@@ -272,7 +260,7 @@ describe('canalização de conteúdo com dados de teste completos', () => {
     const contactLink = within(home).getByRole('link', { name: 'Contato' })
 
     expect(
-      within(home).getByRole('heading', { level: 2, name: profileFixture.name }),
+      within(home).getByRole('heading', { level: 1, name: profileFixture.name }),
     ).toBeInTheDocument()
     expect(within(home).getByText(profileFixture.role)).toBeInTheDocument()
     expect(within(home).getByText(profileFixture.summary)).toBeInTheDocument()
@@ -342,7 +330,7 @@ describe('canalização de conteúdo com dados de teste completos', () => {
     await renderApp('/')
 
     const section = screen.getByRole('region', { name: profileFixture.name })
-    const titles = within(section).getAllByRole('heading', { level: 4 })
+    const titles = within(section).getAllByRole('heading', { level: 3 })
     const lists = within(section).getAllByRole('list')
     const skills = lists.map((list) => {
       const items = within(list).getAllByRole('listitem')
@@ -699,7 +687,7 @@ describe('bloco de habilidades', () => {
   })
 
   function findGroup(block: HTMLElement, title: string): HTMLElement {
-    const heading = within(block).getByRole('heading', { level: 4, name: title })
+    const heading = within(block).getByRole('heading', { level: 3, name: title })
     const group = heading.closest('div')
 
     if (group === null) {
@@ -719,28 +707,28 @@ describe('bloco de habilidades', () => {
     const emptyState = within(block).getByText('Em construção')
 
     expect(emptyState).toBeInTheDocument()
-    expect(within(block).queryByRole('heading', { level: 4 })).not.toBeInTheDocument()
+    expect(within(block).queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
     expect(within(block).queryByRole('list')).not.toBeInTheDocument()
   })
 
-  it('apresenta o título do bloco em h3 e cada grupo com título em h4', async () => {
+  it('apresenta o título do bloco em h2 e cada grupo com título em h3', async () => {
     vi.doMock('../content/skills', () => ({ skillGroups: skillGroupsFixture }))
 
     const { Skills } = await import('../sections/Skills/Skills')
     const { container } = render(<Skills />)
 
     const block = container.querySelector<HTMLElement>('div') ?? container
-    const titles = within(block).getAllByRole('heading', { level: 4 })
+    const titles = within(block).getAllByRole('heading', { level: 3 })
     const expectedTitles = skillGroupsFixture.map((group) => group.title)
 
     expect(
-      within(block).getByRole('heading', { level: 3, name: 'Habilidades' }),
+      within(block).getByRole('heading', { level: 2, name: 'Habilidades' }),
     ).toBeInTheDocument()
     expect(titles.map((title) => title.textContent)).toEqual(expectedTitles)
 
     for (const group of skillGroupsFixture) {
       const groupBlock = findGroup(block, group.title)
-      const heading = within(groupBlock).getByRole('heading', { level: 4, name: group.title })
+      const heading = within(groupBlock).getByRole('heading', { level: 3, name: group.title })
       const list = within(groupBlock).getByRole('list')
       const items = within(list).getAllByRole('listitem')
 
