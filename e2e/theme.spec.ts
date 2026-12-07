@@ -422,19 +422,19 @@ test('o mecanismo de temas aplica as texturas do Game', async ({ page }) => {
   expect(contarCamadas(estilo.tamanho)).toBe(camadas)
 })
 
-test('a fotografia mantém o mesmo ficheiro quando o tema muda', async ({ page }) => {
+test('a ilustração do herói mantém o mesmo ficheiro quando o tema muda', async ({ page }) => {
   await page.goto('/')
 
-  const fotografia = page.getByRole('img', { name: /fotografia/i })
-  const antes = await fotografia.getAttribute('src')
+  const ilustracao = page.locator('section#inicio img[alt=""]')
+  const antes = await ilustracao.getAttribute('src')
 
   expect(antes).not.toBeNull()
 
   /*
-   * O tratamento do Game é feito com camadas de CSS sobre a mesma imagem, e
-   * não com outro ficheiro. Por isso o `src` não muda com o tema.
+   * O tratamento visual do tema é feito por camadas de CSS, não por troca
+   * do ficheiro da ilustração do herói.
    */
   await setThemeAttribute(page, 'game')
 
-  expect(await fotografia.getAttribute('src')).toBe(antes)
+  await expect(ilustracao).toHaveAttribute('src', antes ?? '')
 })

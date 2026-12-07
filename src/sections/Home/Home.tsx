@@ -1,9 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { profile } from '../../data/profile'
 import { projects } from '../../data/projects'
-import { PhotoFrame } from '../../components/PhotoFrame'
+import { DriftLines } from '../../components/DriftLines'
+import { IllustrationFrame } from '../../components/IllustrationFrame'
 import { Section } from '../../components/Section'
-import { Skills } from '../Skills/Skills'
+import { SkillRail } from '../../components/SkillRail'
+import { Starfield } from '../../components/Starfield'
 import styles from './Home.module.css'
 
 export function Home() {
@@ -20,16 +22,13 @@ export function Home() {
      * único `h1` por página, e este é esse.
      */
     <Section id="inicio" title={title} subtitle={profile.role} headingLevel={1}>
+      <div className={styles.scene} aria-hidden="true">
+        <Starfield />
+        <DriftLines />
+      </div>
+
       <div className={styles.hero}>
-        {hasName ? (
-          <PhotoFrame
-            src={profile.photoUrl}
-            alt={`Fotografia de ${profile.name}`}
-            width={240}
-            height={240}
-            className={styles.photo}
-          />
-        ) : null}
+        <IllustrationFrame className={styles.illustration} />
 
         <div className={styles.content}>
           {hasSummary ? <p className={styles.summary}>{profile.summary}</p> : null}
@@ -49,9 +48,9 @@ export function Home() {
             </div>
           ) : null}
         </div>
-      </div>
 
-      <Skills />
+        <SkillRail className={styles.rail} />
+      </div>
     </Section>
   )
 }

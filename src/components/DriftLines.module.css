@@ -1,0 +1,56 @@
+.wrap {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-background);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.svg {
+  width: 120%;
+  height: 120%;
+  margin: -10%;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform-origin: center;
+  animation-name: drift-line;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+
+.wrap[data-paused='true'] .line {
+  animation-play-state: paused;
+}
+
+@keyframes drift-line {
+  0% {
+    transform: translate3d(-24px, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(12px, -10px, 0);
+  }
+
+  100% {
+    transform: translate3d(28px, 8px, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .line:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+  }
+}

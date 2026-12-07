@@ -1,0 +1,79 @@
+.rail {
+  width: min(100%, 35rem);
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-display-lg);
+  line-height: var(--leading-display-lg);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+.rule {
+  display: block;
+  width: min(280px, 100%);
+  height: var(--rule-thickness-strong);
+  margin-top: var(--space-2);
+  background: var(--color-accent);
+}
+
+/*
+ * O viewport mostra 8 linhas por coluna (16 itens visíveis em duas colunas).
+ * Quando há mais itens, a rolagem fica confinada a este componente.
+ */
+.viewport {
+  margin-top: var(--space-6);
+  max-height: calc(var(--text-display-sm) * var(--leading-display-sm) * 8 + 40px * 7);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: var(--space-2);
+}
+
+.viewport[data-overflow='false'] {
+  overflow-y: visible;
+  padding-right: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-8);
+  row-gap: 0;
+}
+
+.item {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-display-sm);
+  line-height: var(--leading-display-sm);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+.viewport:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (max-width: 767px) {
+  .rail {
+    width: 100%;
+  }
+
+  .list {
+    grid-template-columns: 1fr;
+  }
+
+  .viewport {
+    max-height: calc(var(--text-display-sm) * var(--leading-display-sm) * 8 + 40px * 7);
+  }
+}
