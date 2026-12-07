@@ -1,0 +1,67 @@
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-background);
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--color-star);
+}
+
+.star {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(0, 0, 0);
+  animation-name: twinkle, drift;
+  animation-timing-function: ease-in-out, linear;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: alternate, alternate;
+  will-change: transform, opacity;
+}
+
+.field[data-paused='true'] .star {
+  animation-play-state: paused;
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 0.2;
+    transform: translate3d(0, 0, 0) scale(0.92);
+  }
+
+  100% {
+    opacity: 0.9;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drift {
+  0% {
+    margin-left: 0;
+    margin-top: 0;
+  }
+
+  50% {
+    margin-left: 6px;
+    margin-top: -4px;
+  }
+
+  100% {
+    margin-left: -6px;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 767px) {
+  .star:nth-child(n + 21) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star {
+    animation: none;
+    opacity: 0.6;
+  }
+}

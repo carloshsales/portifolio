@@ -211,6 +211,30 @@ describe('acessibilidade com habilidades preenchidas', () => {
   })
 })
 
+describe('acessibilidade com hard skills vazias', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    vi.doMock('../data/skills', () => ({
+      skillGroups: [],
+    }))
+  })
+
+  afterEach(() => {
+    vi.doUnmock('../data/skills')
+  })
+
+  it('não apresenta violações automáticas quando a lista está vazia', async () => {
+    const { container } = await renderAt('/')
+    const section = container.querySelector('section#inicio')
+
+    expect(section).not.toBeNull()
+
+    const results = await axe(section as HTMLElement)
+
+    expect(results.violations).toEqual([])
+  })
+})
+
 describe('acessibilidade com canais de contato preenchidos', () => {
   beforeEach(() => {
     vi.resetModules()

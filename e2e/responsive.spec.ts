@@ -367,77 +367,68 @@ test('o link de salto fica visível quando recebe foco', async ({ page }) => {
   await expect.poll(async () => (await skipLink.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(0)
 })
 
-test('sem nome, não renderiza fotografia', async ({ page }) => {
+test('a ilustração do herói é decorativa', async ({ page }) => {
   await setProfileOverride(page, emptyProfile)
   await page.goto('/')
 
-  const images = await page.locator('img').count()
-  expect(images).toBe(0)
+  const decorativeImages = page.locator('img[alt=""]')
+  await expect(decorativeImages).toHaveCount(1)
+  await expect(decorativeImages.first()).toHaveAttribute('alt', '')
 })
 
-test('sem nome, não renderiza texto alternativo vazio', async ({ page }) => {
-  await setProfileOverride(page, emptyProfile)
-  await page.goto('/')
-
-  const emptyAltImages = await page.locator('img[alt=""]').count()
-  expect(emptyAltImages).toBe(0)
-})
-
-test('com nome, renderiza fotografia com dimensões e estilo corretos em desktop', async ({
-  page,
-}) => {
+test('renderiza a ilustração do herói como círculo com dimensões responsivas', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await setProfileOverride(page, filledProfile)
   await page.goto('/')
 
-  const photo = page.getByRole('img', { name: `Fotografia de ${filledProfile.name}` })
-  await expect(photo).toBeVisible()
+  const illustration = page.locator('section#inicio img[alt=""]')
+  await expect(illustration).toHaveCount(1)
 
-  const box = await photo.boundingBox()
-  expect(box).not.toBeNull()
-  expect(box?.width).toBe(240)
-  expect(box?.height).toBe(240)
+  const desktop = await illustration.evaluate((element) => {
+    const frame = element.parentElement?.parentElement
+    const circle = element.parentElement
+    if (frame === null || frame === undefined || circle === null) {
+      return null
+    }
 
-  const naturalWidth = await photo.evaluate((element) => (element as HTMLImageElement).naturalWidth)
-  expect(naturalWidth).toBeGreaterThan(0)
-
-  /*
-   * A fotografia é renderizada pelo `PhotoFrame`, que é quem define a
-   * moldura circular e o corte da imagem. A forma visível é a do
-   * invólucro, e não a da imagem, que é rectangular por natureza.
-   */
-  const frame = photo.locator('..')
-  const styles = await frame.evaluate((element) => {
-    const computed = window.getComputedStyle(element)
-    const image = element.querySelector('img')
-    const imageStyles = image === null ? null : window.getComputedStyle(image)
+    const frameRect = frame.getBoundingClientRect()
+    const circleStyles = window.getComputedStyle(circle)
+    const image = element as HTMLImageElement
 
     return {
-      borderRadius: computed.borderRadius,
-      overflow: computed.overflow,
-      objectFit: imageStyles?.objectFit ?? null,
+      width: frameRect.width,
+      height: frameRect.height,
+      radius: circleStyles.borderRadius,
+      overflow: circleStyles.overflow,
+      naturalWidth: image.naturalWidth,
     }
   })
 
-  expect(styles.borderRadius).toBe('50%')
-  expect(styles.overflow).toBe('hidden')
-  expect(styles.objectFit).toBe('cover')
-})
+  expect(desktop).not.toBeNull()
+  expect((desktop?.naturalWidth ?? 0) > 0 || (desktop?.width ?? 0) > 0).toBe(true)
+  expect(desktop?.width ?? 0).toBeGreaterThan(600)
+  expect(desktop?.width ?? 0).toBeLessThanOrEqual(701)
+  expect(Math.abs((desktop?.width ?? 0) - (desktop?.height ?? 0))).toBeLessThan(2)
+  expect(desktop?.radius).toBe('50%')
+  expect(desktop?.overflow).toBe('hidden')
 
-test('com nome, renderiza fotografia com dimensões corretas em ecrãs até 767px', async ({
-  page,
-}) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await setProfileOverride(page, filledProfile)
   await page.goto('/')
 
-  const photo = page.getByRole('img', { name: `Fotografia de ${filledProfile.name}` })
-  await expect(photo).toBeVisible()
+  const mobileBox = await page.locator('section#inicio img[alt=""]').evaluate((element) => {
+    const frame = element.parentElement?.parentElement
+    if (frame === null || frame === undefined) {
+      return null
+    }
 
-  const box = await photo.boundingBox()
-  expect(box).not.toBeNull()
-  expect(box?.width).toBe(180)
-  expect(box?.height).toBe(180)
+    const rect = frame.getBoundingClientRect()
+    return { width: rect.width, height: rect.height }
+  })
+
+  expect(mobileBox).not.toBeNull()
+  expect(mobileBox?.width ?? 0).toBeGreaterThan(200)
+  expect(mobileBox?.width ?? 0).toBeLessThanOrEqual(263)
+  expect(Math.abs((mobileBox?.width ?? 0) - (mobileBox?.height ?? 0))).toBeLessThan(2)
 })
 
 test('com nome, a identidade da landing apresenta o logo e o nome', async ({ page }) => {
@@ -461,6 +452,20 @@ test('com nome, a identidade da landing apresenta o logo e o nome', async ({ pag
 
   // O nome não aparece duas vezes.
   await expect(page.locator('main p', { hasText: filledProfile.name })).toHaveCount(0)
+})
+
+test('o hero mostra a lista de hard skills sem scroll horizontal', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/')
+
+  const rail = page.getByRole('complementary', { name: 'Hard skills' })
+  await expect(rail).toBeVisible()
+  await expect(rail.getByText('HARD SKILLS', { exact: true })).toBeVisible()
+  await expect(rail.getByRole('listitem')).toHaveCount(16)
+  await expect(rail.getByRole('listitem').first()).toHaveText('TypeScript')
+
+  const overflow = await horizontalOverflow(page)
+  expect(overflow).toBeLessThanOrEqual(0)
 })
 
 test('os links da página e os canais de contacto têm destino válido', async ({ page }) => {

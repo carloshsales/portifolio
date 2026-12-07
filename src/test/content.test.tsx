@@ -99,10 +99,12 @@ describe('estado sem nome', () => {
     }
   })
 
-  it('não renderiza fotografia nem texto alternativo vazio', async () => {
+  it('renderiza a ilustração decorativa do herói sem texto alternativo acessível', async () => {
     const { container } = await renderAt('/')
 
-    expect(container.querySelector('img')).toBeNull()
+    const images = container.querySelectorAll('img')
+    expect(images).toHaveLength(1)
+    expect(images[0]).toHaveAttribute('alt', '')
     expect(screen.queryByRole('img')).toBeNull()
   })
 
@@ -124,12 +126,13 @@ describe('estado com nome', () => {
     vi.doUnmock('../data/projects')
   })
 
-  it('renderiza a fotografia com texto alternativo', async () => {
-    await renderAt('/')
+  it('renderiza a ilustração decorativa do herói', async () => {
+    const { container } = await renderAt('/')
 
-    expect(
-      screen.getByRole('img', { name: `Fotografia de ${profileFixture.name}` }),
-    ).toBeInTheDocument()
+    const image = container.querySelector('section#inicio img')
+
+    expect(image).not.toBeNull()
+    expect(image).toHaveAttribute('alt', '')
   })
 
   it('renderiza o nome e a função na secção inicial', async () => {
@@ -244,12 +247,14 @@ describe('canalização de conteúdo com dados de teste completos', () => {
     return card
   }
 
-  it('apresenta a fotografia com o caminho e o texto alternativo do perfil', async () => {
-    await renderApp('/')
+  it('apresenta a ilustração decorativa do herói na secção inicial', async () => {
+    const container = await renderApp('/')
 
-    const photo = screen.getByRole('img', { name: `Fotografia de ${profileFixture.name}` })
+    const image = container.querySelector('section#inicio img')
 
-    expect(photo).toHaveAttribute('src', profileFixture.photoUrl)
+    expect(image).not.toBeNull()
+    expect(image).toHaveAttribute('alt', '')
+    expect(image?.getAttribute('src')).not.toBe('')
   })
 
   it('apresenta o nome, a função e o resumo na secção inicial', async () => {
@@ -326,24 +331,15 @@ describe('canalização de conteúdo com dados de teste completos', () => {
     }
   })
 
-  it('apresenta cada grupo de habilidades com título e habilidades na secção inicial', async () => {
+  it('apresenta o rail de hard skills na secção inicial', async () => {
     await renderApp('/')
 
     const section = screen.getByRole('region', { name: profileFixture.name })
-    const titles = within(section).getAllByRole('heading', { level: 3 })
-    const lists = within(section).getAllByRole('list')
-    const skills = lists.map((list) => {
-      const items = within(list).getAllByRole('listitem')
+    const rail = within(section).getByRole('complementary', { name: 'Hard skills' })
 
-      return items.map((item) => item.querySelector('summary')?.textContent ?? item.textContent)
-    })
-
-    expect(titles.map((title) => title.textContent)).toEqual(
-      skillGroupsFixture.map((group) => group.title),
-    )
-    expect(skills).toEqual(
-      skillGroupsFixture.map((group) => group.skills.map((skill) => skill.name)),
-    )
+    expect(within(rail).getByText('HARD SKILLS')).toBeInTheDocument()
+    // A fixture não contém nomes da lista de hard skills, por isso o rail mostra o estado vazio.
+    expect(within(rail).getByText('Em construção')).toBeInTheDocument()
   })
 
   it('não renderiza marcadores de placeholder nem ligações de exemplo', async () => {

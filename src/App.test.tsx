@@ -129,11 +129,11 @@ describe('App', () => {
     ])
   })
 
-  it('apresenta cada categoria de habilidades com título h4 na secção Início', async () => {
+  it('apresenta o rail de hard skills com os nomes filtrados na secção Início', async () => {
     vi.doMock('./data/skills', () => ({
       skillGroups: [
         {
-          title: 'Primeira categoria',
+          title: 'Frontend',
           skills: [
             {
               name: 'TypeScript',
@@ -141,16 +141,28 @@ describe('App', () => {
               usage: 'Em todo o código.',
               application: 'applied',
             },
+            {
+              name: 'React',
+              description: 'Biblioteca de UI.',
+              usage: 'Nos componentes.',
+              application: 'applied',
+            },
+            {
+              name: 'CSS Modules',
+              description: 'Estilos com escopo.',
+              usage: 'Nos módulos.',
+              application: 'applied',
+            },
           ],
         },
         {
-          title: 'Segunda categoria',
+          title: 'Processo e arquitetura',
           skills: [
             {
-              name: 'CSS',
-              description: 'Folha de estilos.',
-              usage: 'Nos módulos.',
-              application: 'experienced',
+              name: 'Spec-Driven Design',
+              description: 'Desenho por especificações.',
+              usage: 'No projecto.',
+              application: 'applied',
             },
           ],
         },
@@ -160,14 +172,14 @@ describe('App', () => {
     await renderAt('/')
 
     const section = getHomeSection()
-    const heading = within(section).getByRole('heading', { level: 2, name: 'Habilidades' })
-    const groupTitles = within(section).getAllByRole('heading', { level: 3 })
+    const rail = within(section).getByRole('complementary', { name: 'Hard skills' })
 
-    expect(heading).toBeInTheDocument()
-    expect(groupTitles.map((title) => title.textContent)).toEqual([
-      'Primeira categoria',
-      'Segunda categoria',
-    ])
+    expect(within(rail).getByText('HARD SKILLS')).toBeInTheDocument()
+    expect(
+      within(rail)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['TypeScript', 'React', 'Spec-Driven Design'])
   })
 
   it('renders navigation links to each route', async () => {
@@ -284,7 +296,7 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: /^Tema:/ })).not.toBeInTheDocument()
   })
 
-  it('não renderiza fotografia quando o perfil não tem nome', async () => {
+  it('renderiza a ilustração decorativa do herói mesmo sem nome no perfil', async () => {
     vi.doMock('./data/profile', () => ({
       profile: {
         name: '',
@@ -296,9 +308,12 @@ describe('App', () => {
       },
     }))
 
-    await renderAt('/')
+    const { container } = await renderAt('/')
 
-    expect(screen.queryByRole('img')).not.toBeInTheDocument()
+    const images = container.querySelectorAll('img')
+    expect(images).toHaveLength(1)
+    expect(images[0]).toHaveAttribute('alt', '')
+    expect(screen.queryByRole('img')).toBeNull()
   })
 })
 
