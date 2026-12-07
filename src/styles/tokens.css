@@ -76,6 +76,22 @@
   --space-20: 5rem;
 
   /*
+   * Disposição. As medidas da grelha do desktop, da secção 5.1 de
+   * `design.md`.
+   */
+  --layout-margin: 4.5rem;
+  --layout-sidenav-width: 15rem;
+  --layout-gap: 3rem;
+  --layout-section-min-height: 100svh;
+
+  /*
+   * O passo da navegação lateral, medido na referência (secção 2.4 de
+   * `design.md`): 90 px entre a linha de base de um item e a do
+   * seguinte.
+   */
+  --layout-sidenav-step: 90px;
+
+  /*
    * Breakpoints de referência.
    * Custom properties não funcionam dentro de @media; use os valores
    * literais (640px, 768px, 1024px, 1280px) nas media queries.

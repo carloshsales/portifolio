@@ -1,4 +1,15 @@
 .section {
+  /*
+   * Cada secção ocupa pelo menos a altura da janela, e o `scroll-margin-top`
+   * afasta a secção do topo da área de conteúdo, para que a âncora de um
+   * link de navegação pare a secção logo abaixo do topo visível, e não
+   * encostada a ele.
+   *
+   * A barra superior não entra na conta: ela é fixa e vive por fora do
+   * fluxo, e a área de conteúdo já começa abaixo dela.
+   */
+  min-height: 100svh;
+  scroll-margin-top: var(--space-6);
   padding: var(--space-16) var(--space-6);
 }
 

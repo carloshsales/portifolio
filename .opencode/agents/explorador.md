@@ -61,7 +61,7 @@ DEPENDENCIAS:
   - <caminho> — <o que depende dele, ou "nenhuma">
 DIVERGENCIAS:
   - <descrição> | <caminho>:<linha>
-EVIDENCIA: <comandos executados>
+EVIDENCIA: <caminhos lidos, com linha; nenhum comando>
 ```
 
 Sem divergências, escreve `DIVERGENCIAS: nenhuma`.

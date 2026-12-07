@@ -10,26 +10,10 @@ permissions:
   - action: edit
     resource: 'src/content/**'
     effect: ask
-  # O servidor de desenvolvimento é arrancado pelo utilizador (ADR-012).
-  #
-  # O `deny` genérico vem antes dos `allow`, e os `deny` específicos depois
-  # dos `allow` de `pnpm`, para que o `pnpm dev` e o `pnpm preview` fiquem
-  # negados e os outros comandos `pnpm` continuem a passar.
-  #
-  # O `*` sem espaço antes casa com o comando sem argumentos e com o
-  # comando seguido de opções: `pnpm dev` e `pnpm dev --host` ficam ambos
-  # negados.
+  # Nenhum comando: as verificações são pedidas ao utilizador. O servidor de
+  # desenvolvimento continua a ser arrancado pelo utilizador (ADR-012).
   - action: shell
     resource: '*'
-    effect: deny
-  - action: shell
-    resource: 'pnpm *'
-    effect: allow
-  - action: shell
-    resource: 'pnpm dev*'
-    effect: deny
-  - action: shell
-    resource: 'pnpm preview*'
     effect: deny
 ---
 
@@ -67,14 +51,14 @@ letra.
 
 ## Verificação
 
-Depois de escrever, executa as verificações que a task indica em `## Testes`.
-Se uma falhar, corrige e volta a executar. Não avances com verificações a
-falhar: reporta a falha.
+Depois de escrever, pedes ao orquestrador que apresente ao utilizador as
+verificações que a task indica em `## Testes`. O utilizador corre-as e devolve o
+resultado; se uma falhar, corriges e pedes de novo. Não avanças com verificações
+a falhar: reporta a falha.
 
-**Não executes `pnpm test` nem `pnpm test:e2e` para o pipeline.** As tuas
-verificações são as que a task declara em `## Testes`, sobre o código que
-acabaste de escrever. A verificação global do pipeline é do `executor`, que
-corre `pnpm test` e `pnpm test:e2e` depois de terminares.
+**Nunca executes comandos.** As verificações da task e a verificação global do
+pipeline — `pnpm test` e `pnpm test:e2e`, pedidas pelo `executor` — são do utilizador. Tu
+escreves o código e pedes a verificação.
 
 ## Formato de saída
 

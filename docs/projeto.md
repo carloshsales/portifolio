@@ -556,8 +556,10 @@ O projecto usa um orquestrador de agentes próprio, definido como configuração
 nativa do OpenCode: agentes, comandos e permissões declarados em ficheiros
 versionados. Não há código próprio, plugins nem serviços adicionais. A
 referência completa está em [`docs/orquestrador.md`](orquestrador.md) e a
-decisão está registada na ADR-007. A verificação executada por agente está
-registada na ADR-010. A indicação da próxima task ao terminar cada tarefa está
+decisão está registada na ADR-007. A ADR-010 registou a verificação executada
+por agente, hoje substituída pela regra de que os comandos são do utilizador; a
+nota de substituição na própria ADR e a entrada de 2026-12-06 do histórico
+registam a inversão. A indicação da próxima task ao terminar cada tarefa está
 registada na ADR-011. A integração no `main` apenas por merge de pull request
 aceite, e o servidor de desenvolvimento arrancado pelo utilizador, estão
 registadas na ADR-012.
@@ -570,11 +572,11 @@ registadas na ADR-012.
 | `explorador` | Mapeia o repositório e detecta divergências. |
 | `analista-clareza` | Avalia a tarefa contra os dez critérios dos §8.5. |
 | `implementador` | Escreve o código, restrito ao âmbito da tarefa. |
-| `executor` | Executa `pnpm test` e `pnpm test:e2e` e recolhe a evidência. Não escreve. |
+| `executor` | Prepara o pedido de `pnpm test` e `pnpm test:e2e` e confere a evidência que o utilizador devolve. Não executa nem escreve. |
 | `revisor` | Revê o diff, com foco em correcção funcional. |
 | `revisor-b` | Segunda opinião, com foco em acessibilidade, tipagem, performance e segurança. |
-| `verificador` | Avalia a evidência de `pnpm test` e `pnpm test:e2e` enviada pelo `executor`. Não executa shell. |
-| `guardiao` | Actualiza o estado RawSpec, o histórico e o Git, com commit e push via `commit-task`. Indica a próxima task. |
+| `verificador` | Avalia a evidência de `pnpm test` e `pnpm test:e2e` devolvida pelo utilizador. Não executa shell. |
+| `guardiao` | Prepara e pede ao utilizador o estado RawSpec, o histórico, o `commit-task` e a próxima task. |
 
 **Pipeline de oito etapas:**
 
@@ -582,10 +584,10 @@ registadas na ADR-012.
 2. clareza, com gate aos 90/100;
 3. aprovação humana;
 4. implementação;
-5. verificação: o `executor` executa `pnpm test` e `pnpm test:e2e`, por esta ordem, e o `verificador` avalia a evidência;
+5. verificação: o `executor` prepara o pedido de `pnpm test` e `pnpm test:e2e`, por esta ordem, o utilizador executa, e o `verificador` avalia a evidência;
 6. revisão A (`revisor`);
 7. revisão B (`revisor-b`), só depois de a revisão A (`revisor`) aprovar;
-8. registo: o `guardiao` regista a verificação e executa `commit-task`, que roda `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`.
+8. registo: o `guardiao` prepara o `verify` e o `commit-task`, que o utilizador executa; o `commit-task` roda `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`.
 
 A revisão é sequencial: o `revisor-b` só é invocado depois de o `revisor`
 aprovar. Uma reprovação volta à implementação; depois de nova implementação,
@@ -600,16 +602,16 @@ contra $0,65 das sessões manuais. Todos os modelos são do provider
 
 **Comandos:**
 
-- `/orquestrar [TASK-ID]` — executa o pipeline, com a verificação executada
-  pelo agente `executor` antes da revisão e do registo.
+- `/orquestrar [TASK-ID]` — conduz o pipeline, com a verificação pedida ao
+  utilizador pelo agente `executor` antes da revisão e do registo.
 - `/clarity [TASK-ID]` — avalia a clareza de uma tarefa, sem tocar em
   ficheiros.
 
 **Limites conhecidos.** As permissões de caminho do OpenCode não são uma
-barreira de integridade: uma escrita por shell contorna a negação de edição,
-e a delegação a subagentes contorna as negativas de `edit` e `shell`. A
-garantia real de âmbito é um gate aplicado depois da acção e antes do commit,
-que compara os ficheiros tocados com a secção `## Arquivos` da tarefa.
+barreira de integridade: uma escrita fora das ferramentas do agente contorna a
+negação de edição, e a delegação a subagentes contorna as negativas de `edit` e
+`shell`. A garantia real de âmbito é um gate aplicado depois da acção e antes do
+commit, que compara os ficheiros tocados com a secção `## Arquivos` da tarefa.
 
 ---
 
@@ -633,8 +635,9 @@ merge.
 
 ### 7.3 Restrições
 
-Cada tarefa é executada em branch própria, conforme a ADR-005. O commit e o
-push são automáticos quando as cinco condições se cumprem:
+Cada tarefa é executada em branch própria, conforme a ADR-005. O `commit-task` é
+executado pelo utilizador, e o commit e o push acontecem quando as cinco
+condições se cumprem:
 
 1. a tarefa está `COMPLETED` e `VERIFIED`, com a evidência de `pnpm test` e
    `pnpm test:e2e` aceite pelo verificador;
@@ -645,7 +648,8 @@ push são automáticos quando as cinco condições se cumprem:
    `## Arquivos` da tarefa.
 
 Se uma condição falhar antes do commit, não há commit nem push. Se o push falhar
-depois do commit, o commit fica local. Em ambos os casos, o `guardiao` regista a razão.
+depois do commit, o commit fica local. Em ambos os casos, o `guardiao` prepara o
+registo da razão, que o utilizador executa.
 
 **O `main` só recebe trabalho por merge de pull request aceite.** A integração
 é um passo manual, feito depois da revisão humana e da CI verde, conforme a
@@ -952,13 +956,13 @@ projeto. O grafo effective está no ficheiro de cada tarefa, no campo
 6. A aprovação humana é obrigatória.
 7. O código existente deve ser inspecionado antes de ser alterado.
 8. Os testes precisam de ser executados e as suas evidências registadas. No fluxo
-   padrão, o `executor` executa `pnpm test` e `pnpm test:e2e`, e o verificador
-   avalia a evidência.
+   padrão, o `executor` prepara o pedido de `pnpm test` e `pnpm test:e2e`, o
+   utilizador executa, e o verificador avalia a evidência.
 9. O âmbito não deve crescer sem necessidade.
 10. O utilizador mantém a decisão final sobre mudanças relevantes.
-11. O commit e o push seguem a regra da ADR-005: automáticos quando as cinco
-    condições da secção 7.3 se cumprem, e bloqueados quando alguma falha. O
-    `commit-task` corre `lint`, `typecheck`, `test` e `build` antes do commit.
+11. O commit e o push seguem a regra da ADR-005: o `commit-task`, executado pelo
+    utilizador, corre `lint`, `typecheck`, `test` e `build` e só commita e faz
+    push quando as cinco condições da secção 7.3 se cumprem.
 12. Não criar worktrees desnecessárias.
 13. O agente apresenta o resumo do trabalho antes de o executar e pergunta ao
     utilizador sempre que existam discrepâncias.

@@ -3,6 +3,13 @@
 - Status: Accepted
 - Data: 2026-11-24
 
+> **Nota de substituição (2026-12-06).** A regra em vigor passou a ser a oposta:
+> nenhum agente executa comandos de shell. O `executor` prepara o pedido de
+> `pnpm test` e `pnpm test:e2e`, o utilizador executa, e o `verificador` avalia a
+> evidência devolvida. O registo abaixo descreve a decisão original e mantém-se
+> como histórico. Ver `AGENTS.md` e a entrada de 2026-12-06 em
+> `docs/history.md`.
+
 ## Contexto
 
 A ADR-007 estabeleceu o orquestrador de agentes com verificação manual: o

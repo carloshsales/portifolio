@@ -1,14 +1,14 @@
 ---
-description: Executa o pipeline de uma tarefa RawSpec, da exploração ao registo, com verificação executada por agente
+description: Executa o pipeline de uma tarefa RawSpec, da exploração ao registo, com as verificações pedidas ao utilizador
 agent: orquestrador
 model: opencode-go/minimax-m3
 ---
 
 # /orquestrar
 
-Executa o pipeline de uma tarefa RawSpec v2. A verificação é executada pelo
-agente `executor`, que corre `pnpm test` e `pnpm test:e2e` e envia a evidência
-ao `verificador`.
+Executa o pipeline de uma tarefa RawSpec v2. As verificações são executadas pelo
+**utilizador**: o `executor` prepara o pedido de `pnpm test` e `pnpm test:e2e`, e
+a evidência devolvida vai ao `verificador`.
 
 `TASK-ID` identifica a task a executar, por exemplo `TASK-005`. A change é
 inferida do ficheiro da task. Sem argumento, apresenta as tasks elegíveis.
@@ -17,7 +17,8 @@ inferida do ficheiro da task. Sem argumento, apresenta as tasks elegíveis.
 
 Lê `AGENTS.md`. A regra de resumo prévio aplica-se a este comando.
 
-Resolve a task e confirma o estado:
+Resolve a task e confirma o estado. Os comandos seguintes são executados pelo
+**utilizador**; apresenta-os e espera pelo resultado:
 
 ```bash
 node scripts/rawspec-v2-cli.mjs resolve $ARGUMENTS
@@ -47,8 +48,8 @@ Executa as etapas por ordem, usando os agentes indicados.
    node scripts/rawspec-v2-cli.mjs resolve $ARGUMENTS
    ```
 
-   Pára se o explorador reportar uma divergência que exija decisão do
-   utilizador.
+   Este comando é pedido ao utilizador. Pára se o explorador reportar uma
+   divergência que exija decisão do utilizador.
 
 2. **Clareza** — invoca o agente `analista-clareza` com o ficheiro da task.
 
@@ -61,10 +62,11 @@ Executa as etapas por ordem, usando os agentes indicados.
    Se houver discrepância entre a task e o repositório, pára e pergunta.
 
 4. **Implementação** — invoca o agente `implementador`, restrito aos ficheiros
-   de `## Arquivos`. Ao terminar, pede ao `guardiao` o `begin-verify`, para a task
-   passar a `VERIFYING`.
+   de `## Arquivos`. Ao terminar, pede ao `guardiao` o comando `begin-verify` e
+   apresenta-o ao utilizador, para a task passar a `VERIFYING`.
 
-5. **Verificação** — invoca o agente `executor`, que executa, por esta ordem:
+5. **Verificação** — invoca o agente `executor`, que devolve o pedido com estes
+   comandos, por esta ordem. Apresenta-os ao utilizador e espera:
 
    1. `pnpm test`
    2. `pnpm test:e2e`
@@ -77,8 +79,8 @@ Executa as etapas por ordem, usando os agentes indicados.
    - Se falhar: pára e apresenta a saída relevante ao utilizador. Pede ao
      `guardiao` o `fail` com o motivo e volta a 4. Na segunda falha pelo mesmo
      motivo, o `implementador` sobe de tier de modelo.
-   - Se estiver em falta ou for ambígua: invoca de novo o `executor` para
-     repetir o que falta.
+   - Se estiver em falta ou for ambígua: pede ao utilizador o que falta e
+     confirma de novo com o `executor`.
 
 6. **Revisor A** — invoca o agente `revisor`, com foco em correção funcional.
 
@@ -95,11 +97,11 @@ Executa as etapas por ordem, usando os agentes indicados.
 
 8. **Registo** — invoca o agente `guardiao`.
 
-   O `guardiao` regista a verificação com `verify`, acrescenta o histórico e o
-   ADR quando aplicável, e executa `commit-task`. Este comando corre
-   `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`, por esta ordem,
-   aplica o gate de âmbito e faz commit e push se tudo passar. Os hooks do Husky
-   podem repetir parte destas verificações.
+   O `guardiao` prepara a verificação com `verify`, o histórico e o ADR quando
+   aplicável, e o `commit-task`. Apresentas cada comando ao utilizador e esperas.
+   O `commit-task` corre `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build`,
+   por esta ordem, aplica o gate de âmbito e faz commit e push se tudo passar. Os
+   hooks do Husky podem repetir parte destas verificações.
 
    Depois do push, o `commit-task` abre o pull request da branch da tarefa para
    `main`. A criação é idempotente: se já existir um pull request aberto para a
@@ -118,10 +120,13 @@ Executa as etapas por ordem, usando os agentes indicados.
 ## Regras
 
 - Não escrevas código tu próprio. Delega.
-- Não executes `pnpm test` nem `pnpm test:e2e` tu próprio. Quem os executa é o
-  `executor`.
-- Não faças commit nem push. Essa responsabilidade é do `guardiao`, através do `commit-task`.
-- Não cries pull requests à mão. Essa responsabilidade é do `commit-task`, que o faz depois do push.
+- **Nunca executes comandos.** `pnpm test`, `pnpm test:e2e`, `git` e
+  `node scripts/` são do utilizador: apresenta o comando exato, o efeito esperado
+  e espera pelo resultado.
+- Não peças commit nem push fora do `commit-task`. O comando é do utilizador, e
+  o `guardiao` prepara-o.
+- Não peças pull requests à mão. O `commit-task` abre o pull request depois do
+  push.
 - Não faças merge de pull requests.
 - Não escrevas em `src/content/`. O conteúdo real é do utilizador.
 - Nunca alteres o status de aprovação de uma mudança ou de uma task.
@@ -138,7 +143,7 @@ TAREFA: <id> — <título>
 ESTADO: <etapa em que ficou>
 PONTUACAO: <clareza>/100
 FICHEIROS: <tocados>
-COMANDOS: <na verificação: pnpm test e pnpm test:e2e, executados pelo executor; senão "nenhum">
+COMANDOS: <os comandos pedidos ao utilizador, pela ordem, ou "nenhum">
 VERIFICACOES: <resultado do verificador, ou "pendente">
 BRANCH: <branch da tarefa, ou "nenhuma">
 PUSH: <enviado para origin/<branch>, não enviado, ou falhou com a primeira linha do erro>

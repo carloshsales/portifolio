@@ -9,6 +9,9 @@ export function SiteHeader() {
   const locationKey = useRouterState({
     select: (state) => `${state.location.pathname}${state.location.hash}`,
   })
+  const isLanding = useRouterState({
+    select: (state) => state.location.pathname === '/',
+  })
 
   useEffect(() => {
     const content = document.getElementById('conteudo')
@@ -31,7 +34,7 @@ export function SiteHeader() {
   return (
     <header className={styles.header} data-scrolled={scrolled ? 'true' : undefined}>
       <TopNav />
-      <IdentityStatus />
+      <IdentityStatus decorative={isLanding} />
     </header>
   )
 }

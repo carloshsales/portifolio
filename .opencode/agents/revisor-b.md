@@ -54,6 +54,8 @@ sobreposição com o `revisor`:
 - Um achado que o `revisor` também tenha encontrado é confirmado, não novo.
   Reporte-o na mesma, porque a convergência entre revisores independentes é
   informação sobre a confiança.
+- Leia o diff que o orquestrador te entrega, obtido pelo utilizador com `git
+diff`, e o contexto com `read`. Não executes `git`.
 - Não copie conteúdo de arquivos lidos nem diffs completos na resposta.
   Referencie `caminho:linha`.
 - Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`

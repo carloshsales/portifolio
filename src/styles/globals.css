@@ -19,15 +19,6 @@ html {
 }
 
 /*
- * Altura da barra de navegação inferior, usada em ecrãs com menos de
- * 1024px. Partilhada entre `Sidebar.module.css` e `routes/__root.module.css`
- * para que a barra nunca cubra o conteúdo principal.
- */
-:root {
-  --nav-height-mobile: 4.75rem;
-}
-
-/*
  * Os tokens que cada tema pode redefinir.
  *
  * Vivem aqui, e não em `tokens.css`, porque `tokens.css` é importado antes
@@ -65,7 +56,6 @@ html {
   /*
    * Disposição. As proporções: larguras, alturas, espaços e paddings.
    */
-  --sidebar-width: 300px;
   --card-gap: var(--space-6);
   --panel-padding: var(--space-3);
 

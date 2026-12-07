@@ -1,0 +1,29 @@
+/*
+ * A landing page.
+ *
+ * A marca visual da identidade abre a página, e as cinco secções seguem-se,
+ * cada uma com a sua âncora: `#inicio`, `#projetos`, `#jogos`, `#artigos` e
+ * `#experimentos`.
+ */
+
+.landing {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo {
+  margin: var(--space-8) var(--space-6) 0;
+  color: var(--color-accent);
+}
+
+@media (min-width: 1024px) {
+  .logo {
+    margin: var(--space-12) var(--layout-margin) 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .logo {
+    margin: var(--space-6) var(--space-4) 0;
+  }
+}

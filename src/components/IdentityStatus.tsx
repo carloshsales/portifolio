@@ -1,7 +1,15 @@
 import { profile } from '../data/profile'
 import styles from './IdentityStatus.module.css'
 
-export function IdentityStatus() {
+interface IdentityStatusProps {
+  /**
+   * Oculta o nome à acessibilidade quando outra parte da página já o
+   * anuncia, como o `h1` da secção `#inicio` na landing.
+   */
+  decorative?: boolean
+}
+
+export function IdentityStatus({ decorative = false }: IdentityStatusProps) {
   const name = profile.name.trim()
 
   if (name === '') {
@@ -11,11 +19,12 @@ export function IdentityStatus() {
   return (
     <div className={styles.identity}>
       {/*
-       * A marca da `Sidebar` já anuncia o nome. O nome aqui é a repetição
-       * visual da identidade, e fica fora da árvore de acessibilidade para
-       * não ser anunciado duas vezes.
+       * Na landing, o `h1` da secção `#inicio` já anuncia o nome, e por
+       * isso o nome aqui fica fora da árvore de acessibilidade para não
+       * ser anunciado duas vezes. Nas restantes páginas, é a única
+       * ocorrência do nome.
        */}
-      <span className={styles.name} aria-hidden="true">
+      <span className={styles.name} aria-hidden={decorative ? 'true' : undefined}>
         {name}
       </span>
       <span className={styles.status}>

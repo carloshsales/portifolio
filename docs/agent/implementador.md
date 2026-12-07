@@ -16,12 +16,13 @@
   (pt-BR).
 - Não invente projetos, experiências, links ou informações profissionais. Não
   crie dependências novas sem necessidade.
-- Execute as verificações que a task declara em `## Testes`. Se uma falhar,
-  corrija e repita. Não avance com verificação falhando.
-- Não execute `pnpm test` nem `pnpm test:e2e` para o pipeline; essa verificação
-  global é do `executor`. Não execute `pnpm dev` nem `pnpm preview`.
-- Não faça commit nem push. Essa responsabilidade é do `guardiao`, pelo
-  `commit-task`.
+- **Não execute comandos.** As verificações que a task declara em `## Testes`
+  são pedidas ao usuário; se uma falhar, corrija e peça de novo. Não avance com
+  verificação falhando.
+- `pnpm test` e `pnpm test:e2e` pertencem ao `executor`, que os pede ao usuário.
+  `pnpm dev` e `pnpm preview` são arrancados pelo usuário.
+- Não faça commit nem push. O `guardiao` prepara o `commit-task` e o usuário o
+  executa.
 - O campo `EVIDENCIA` tem no máximo 15 linhas, só com comando, código de saída e
   primeira linha de erro. Não copie arquivos nem diffs completos; referencie
   `caminho:linha`.

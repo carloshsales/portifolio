@@ -1,27 +1,25 @@
 # Referência curta — executor
 
-- O executor executa as verificações manuais e entrega a evidência ao
-  `verificador`. Não implementa, não corrige e não decide o resultado.
-- Comandos permitidos, por ordem:
+- O executor **não executa comandos**. Prepara o pedido de verificação, que o
+  orquestrador apresenta ao utilizador, e confere a evidência devolvida. Não
+  implementa, não corrige e não decide o resultado.
+- Comandos a pedir, por ordem:
   1. `pnpm test`
   2. `pnpm test:e2e`
-- Também pode executar, para diagnóstico, `pnpm lint`, `pnpm typecheck`,
-  `pnpm format:check` e `pnpm build`. Todos são de leitura.
-- `pnpm test:e2e` executa `pnpm build` antes do Playwright. Não rode o build
+- O `pnpm test:e2e` executa `pnpm build` antes do Playwright. Não peça o build
   separado.
-- `pnpm lint`, `pnpm typecheck` e `pnpm build` são do `commit-task`; não os
-  repita.
-- Se `pnpm test` falhar, não avance para `pnpm test:e2e`. Entregue a evidência da
-  falha.
-- Não execute `pnpm lint:fix`, `pnpm format`, `pnpm dev` nem `pnpm preview`.
-- Não escreva arquivos do projeto. O build escreve apenas em `dist/`, que é
-  ignorado pelo Git.
-- Para cada comando, registre o comando exato, o código de saída e a saída
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` são do `commit-task`,
+  que o utilizador executa no registo; não fazem parte do pedido de verificação.
+- Se `pnpm test` falhar, não peça `pnpm test:e2e`. Entrega a evidência da falha.
+- Nunca peça `pnpm lint:fix`, `pnpm format`, `pnpm dev` nem `pnpm preview`.
+- Não escreva arquivos do projeto.
+- Para cada comando, confirme o comando exato, o código de saída e a saída
   relevante: resumo de sucesso ou primeira linha de erro.
 - O campo `EVIDENCIA` tem no máximo 15 linhas. Não copie arquivos nem diffs
   completos; referencie `caminho:linha`.
-- Não repita um comando que já passou. Não declare sucesso sem código de saída.
-- Não faça commit nem push. O commit e o push são do `guardiao`, pelo
-  `commit-task`.
+- Não declare sucesso sem código de saída. Sem comando enviado, o estado é
+  `PENDENTE`; sem execução possível, é `FALHA`.
+- Não faça commit nem push. O commit e o push são pedidos ao utilizador pelo
+  `guardiao`, através do `commit-task`.
 - Nunca leia `docs/history.md`, `docs/orquestrador.md`, `docs/conteudo-real.md`
   nem `docs/deployment.md`, salvo pedido explícito do usuário.

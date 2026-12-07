@@ -51,13 +51,25 @@ describe('acessibilidade', () => {
     expect(results.violations).toEqual([])
   })
 
-  it('não apresenta violações automáticas na barra lateral', async () => {
+  it('não apresenta violações automáticas na navegação por secções', async () => {
     const { container } = await renderAt('/')
-    const sidebar = container.querySelector('aside')
+    const sideNav = container.querySelector('nav[aria-label="Secções da página"]')
 
-    expect(sidebar).not.toBeNull()
+    expect(sideNav).not.toBeNull()
 
-    const results = await axe(sidebar as HTMLElement)
+    const results = await axe(sideNav as HTMLElement)
+
+    expect(results.violations).toEqual([])
+  })
+
+  it('não apresenta violações automáticas na navegação por secções com a secção activa', async () => {
+    const { container } = await renderAt('/')
+    const sideNav = container.querySelector('nav[aria-label="Secções da página"]')
+    const active = sideNav?.querySelector('a[aria-current="true"]')
+
+    expect(active).not.toBeNull()
+
+    const results = await axe(sideNav as HTMLElement)
 
     expect(results.violations).toEqual([])
   })
