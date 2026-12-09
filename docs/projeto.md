@@ -183,33 +183,55 @@ resultados.
 
 ### 3.1 Direção aprovada
 
-A direção visual combina:
+A identidade visual implementada é a definida na change
+`020-design-system`. A fonte de verdade dos tokens é
+[`specs/changes/020-design-system/design.md`](../specs/changes/020-design-system/design.md);
+esta secção resume a direção e o que está implementado no código.
 
-- fundo grafite;
-- superfícies escuras;
-- destaques em laranja âmbar;
-- tipografia clara;
-- elementos discretos de profundidade;
-- navegação lateral fixa no desktop;
-- adaptação responsiva para dispositivos móveis.
+A linguagem combina:
 
-O resultado deve ser profissional, moderno e com personalidade.
+- fundo grafite `#202020` como palco, com superfícies escuras e bordas
+  discretas;
+- destaque lima — `#b2e204` no uso normal e `#c8ff01` no hover, nas
+  estrelas e no brilho;
+- tipografia New Amsterdam nos títulos e na navegação, e Barlow no corpo,
+  nas descrições e na interface;
+- superfícies sem raio, com réguas de 1 px e 2 px, sem sombras nem relevo;
+- barra superior fixa com três páginas — Início, Contato e Sobre mim;
+- navegação lateral por âncoras na landing page;
+- linhas à deriva e estrelas de quatro pontas como movimento de fundo, com
+  alternativa estática para `prefers-reduced-motion`.
+
+O resultado é profissional, moderno e com personalidade, sem voltar ao
+glassmorphism nem ao destaque laranja da identidade anterior.
 
 ### 3.2 Paleta de cores
 
-| Elemento | Cor |
-|---|---|
-| Fundo principal | `#171717` |
-| Superfícies | `#222222` |
-| Destaque | `#FF922B` |
-| Texto principal | `#F5F5F5` |
-| Texto secundário | `#B8B8B8` |
+| Papel | Token | Valor |
+|---|---|---|
+| Fundo principal | `--color-bg` | `#202020` |
+| Superfície | `--color-surface` | `#292929` |
+| Superfície elevada | `--color-surface-raised` | `#323232` |
+| Borda | `--color-border` | `#3c3c3c` |
+| Divisória | `--color-line` | `#575757` |
+| Divisória forte | `--color-line-strong` | `#737373` |
+| Texto principal | `--color-text` | `#ffffff` |
+| Texto secundário | `--color-text-muted` | `#c7c7c7` |
+| Texto terciário | `--color-text-subtle` | `#8f8f8f` |
+| Destaque | `--color-accent` | `#b2e204` |
+| Hover, estrelas e brilho | `--color-accent-bright` | `#c8ff01` |
+| Lima esmaecido | `--color-accent-muted` | `#748f10` |
+| Fundo tênue com lima | `--color-accent-soft` | `#32381c` |
+| Texto sobre lima | `--color-on-accent` | `#202020` |
+| Profundidade | `--color-ink` | `#141414` |
+| Média vazia | `--color-media-placeholder` | `#d9d9d9` |
+| Estado online | `--color-online` | `#b2e204` |
+| Estrela | `--color-star` | `#c8ff01` |
 
-O laranja é usado como destaque, não como fundo dominante de grandes áreas com
-texto claro.
-
-A combinação de texto claro com fundo laranja tem contraste insuficiente para
-texto normal. Quando necessário, utiliza-se texto grafite sobre o laranja.
+Os valores vivem em `src/styles/themes/comum.css`; a estrutura comum está em
+`src/styles/tokens.css`. O identificador do tema continua `comum`, para não
+partir o `data-theme` nem o script de arranque. O `design.md` é a fonte de
+verdade dos tokens e das transparências derivadas do lima.
 
 ### 3.2.1 Temas
 
@@ -221,7 +243,7 @@ O tema activo é escolhido pelo atributo `data-theme` no elemento `<html>`.
 | Tema | Estado |
 |---|---|
 | Comum | Implementado, e o único activo |
-| Game | Implementado, à espera de redesenho |
+| Game | Implementado e redesenhado pela change `018` |
 | Quadrinhos HQ | Anunciado, por implementar |
 | Vaporwave | Anunciado, por implementar |
 | Blueprint | Anunciado, por implementar |
@@ -236,13 +258,15 @@ pintura, e ignora qualquer valor guardado no `localStorage` sob a chave
 `src/components/themes.ts` e o bloco do tema Game em
 `src/styles/themes/game.css` continuam no repositório, e o Game continua
 correcto. O que se retirou foi o acesso, não o tema: repôr o selector é
-reintroduzir duas linhas no `Sidebar` (o import e o elemento) e uma leitura
+reintroduzir o componente no cabeçalho (o import e o elemento) e uma leitura
 do `localStorage` no script de `index.html`.
 
-**O Game está à espera de ser redesenhado.** A implementação actual
-está verificada em termos técnicos, mas o resultado não é o que se quer
-mostrar. A decisão sobre ele é de redesenho, e é objecto de trabalho
-próprio.
+**O Game foi redesenhado pela change
+`018-redesenhar-o-tema-game-por-inteiro`.** A identidade actual reproduz o
+menu de pausa de *Yakuza: Like a Dragon* em paleta, forma e tipografia. O Game
+continua intacto no repositório: os seus tokens vivem em
+`src/styles/themes/game.css`, e nenhum valor do Game é reutilizado no tema
+Comum, nem o contrário.
 
 **Um tema por implementar não é clicável.** Quando o selector voltar,
 aparece no menu desativado, e só passa a ser implementado na sua
@@ -261,7 +285,7 @@ quatro famílias, e não só a cor:
 |---|---|---|
 | Superfície | `--surface-radius`, `--surface-border`, `--surface-shadow`, `--chip-radius`, `--button-radius`, `--panel-radius` | Cartões, etiquetas e botões com forma própria |
 | Forma | `--nav-shape`, `--card-shape`, `--panel-shape`, `--chip-shape` | Recortes angulares por elemento |
-| Disposição | `--sidebar-width`, `--card-gap`, `--panel-padding` | Menus e grelhas com outras proporções |
+| Disposição | `--layout-sidenav-width`, `--card-gap`, `--panel-padding` | Menus e grelhas com outras proporções |
 | Tipografia | `--tracking-wide`, `--tracking-label` | Cada tema com a sua voz |
 
 Os valores por omissão são os valores actuais, e vivem em
@@ -295,8 +319,8 @@ secundário (`#864e03`) é o das pinceladas.
 
 O item activo da navegação é um bloco dourado, com o texto e o ícone pretos. O
 recorte angular vem do token `--nav-shape`. A navegação e os títulos usam a
-Barlow Condensed (`--font-display`), em versalete: peso 500 no item activo e
-300 nos inactivos.
+Barlow Condensed (`--font-nav` e `--font-heading`), em versalete: peso 500 no
+item activo e 300 nos inactivos.
 
 As texturas têm a opacidade escolhida pela medição no pior pixel, com as
 camadas compostas:
@@ -317,8 +341,8 @@ outra herdar o tamanho da granulação.
 - as superfícies não têm raio (`--surface-radius: 0`), e os cartões, painéis
   e etiquetas têm o corte angular de `--card-shape`, `--panel-shape` e
   `--chip-shape`;
-- a barra lateral é mais larga (`--sidebar-width: 22rem`, contra os `300px`
-  do tema Comum), porque os itens são painéis com altura;
+- a barra lateral do Game mantém as medidas próprias da change `018`,
+  diferentes das 240 px do tema Comum, porque os itens são painéis com altura;
 - a navegação usa o espaçamento de `--tracking-wide`, e as etiquetas o de
   `--tracking-label`.
 
@@ -334,66 +358,90 @@ acrescentar um elemento ao DOM da barra lateral.
 
 ### 3.3 Tipografia
 
-| Uso | Família |
-|---|---|
-| Títulos | Manrope |
-| Textos e conteúdo geral | Nunito Sans |
-| Informações técnicas, códigos e detalhes de desenvolvimento | JetBrains Mono |
+A tipografia da identidade Comum vive nos tokens `--font-display`,
+`--font-body` e `--font-mono`, em `src/styles/themes/comum.css`.
+
+| Uso | Família | Peso |
+|---|---|---|
+| Títulos e navegação | New Amsterdam | 400 |
+| Textos, descrições e interface | Barlow | 400, 500 e 600 |
+| Informações técnicas e códigos | Monoespacial do sistema (`ui-monospace`, `Cascadia Code`, `Courier New`) | 400 |
+
+A New Amsterdam tem um único peso (400). A hierarquia faz-se por tamanho,
+caixa alta e `letter-spacing`, e não por `font-weight` sintético. A Barlow
+carrega os pesos 400, 500 e 600, sem itálico.
 
 As fontes são carregadas do Google Fonts com `preconnect` e `display=swap`.
+As famílias são declaradas em cada tema, e não em `tokens.css`.
 
-> A especificação inicial do projeto indicava **Inter** para os textos. A
-> decisão registrada na `design.md` aprovada da change `001-portfolio-mvp` é
-> **Nunito Sans**, e é a que está implementada em `src/styles/themes/comum.css` e em
-> `index.html`. Prevalece a decisão aprovada.
-
-As famílias de letra são declaradas em cada tema, e não em `tokens.css`. No tema
-Game, os títulos e a navegação usam a Barlow Condensed, carregada do Google Fonts
-com `display=swap` e os pesos 300, 400, 500 e 600. O tema Comum não a usa.
+O tema Game mantém as suas próprias famílias — Knewave na marca e Barlow
+Condensed nos títulos e na navegação, com Nunito Sans no corpo —, declaradas
+em `src/styles/themes/game.css`, e continua intacto.
 
 ### 3.4 Componentes e efeitos visuais
 
-Diretrizes:
+A interface usa a `SiteHeader` fixa, a `TopNav` com três páginas, a `SideNav`
+com as cinco âncoras e as primitivas `Button`, `Chip`, `Card`, `MediaFrame`,
+`BadgeSquare`, `EmptyState`, `SkillRail` e `ProjectShowcase`. O catálogo de
+`/design-system` mostra os tokens, a tipografia, as primitivas e o movimento.
 
-- sidebar fixa no desktop;
-- navegação adaptada para dispositivos móveis;
-- fotografia pessoal em moldura circular;
-- glassmorphism de maneira moderada;
-- animações suaves;
-- efeitos visuais medidos contra a legibilidade (ver 1.3);
-- hierarquia visual clara;
-- transições consistentes;
-- elementos de destaque sem excesso de decoração.
+Diretrizes da linguagem:
+
+- barra superior fixa com as páginas Início, Contato e Sobre mim;
+- navegação lateral fixa por âncoras na landing (`#inicio`, `#projetos`,
+  `#jogos`, `#artigos` e `#experimentos`);
+- fotografia pessoal em moldura circular, com anel lima deslocado;
+- superfícies sem raio e sem sombra, com réguas de 1 px e 2 px;
+- linhas à deriva e estrelas de quatro pontas como fundo decorativo;
+- movimento apenas em `transform` e `opacity`, pausado fora do ecrã;
+- estado activo com cor e régua, nunca só cor;
+- transições curtas e consistentes.
 
 ### 3.5 Responsividade
 
-Desenvolvimento mobile-first.
+A decisão responsiva registada na secção 11 de `design.md`, aceite com a
+change `020-design-system`, define quatro intervalos. O código implementa-os
+assim:
 
-O layout deve funcionar em:
+| Nome | Intervalo | Comportamento |
+|---|---|---|
+| Desktop | ≥ 1200 px | Navegação lateral fixa de 240 px; margem de 72 px; o conteúdo começa depois da largura da lateral. |
+| Compacto | 1024–1199 px | A navegação lateral passa a faixa horizontal com scroll; margem de 72 px. |
+| Tablet | 768–1023 px | Coluna única; margem de 24 px; o hero empilha ilustração, conteúdo e habilidades. |
+| Mobile | < 768 px | A faixa de âncoras desaparece; margem de 20 px; a barra superior reduz o espaçamento e a fonte. |
 
-- smartphones;
-- tablets;
-- notebooks;
-- monitores desktop.
-
-A navegação lateral é adaptada para ecrãs menores, passando a barra inferior
-horizontal abaixo de 1024px.
+O desenvolvimento é mobile-first. As media queries usam valores literais, e
+não as custom properties dos breakpoints, porque essas não funcionam dentro de
+`@media`.
 
 ### 3.6 Acessibilidade
 
-Objetivo: WCAG 2.2 AA.
+Objetivo: WCAG 2.2 AA. Os contrastes foram medidos com a fórmula WCAG 2.x
+sobre o fundo `#202020`:
 
-Requisitos:
+| Par | Razão | Uso |
+|---|---|---|
+| `#ffffff` / `#202020` | 16.29:1 | texto principal |
+| `#b2e204` / `#202020` | 10.68:1 | destaque e ligações |
+| `#c8ff01` / `#202020` | 13.78:1 | hover e estrelas |
+| `#c7c7c7` / `#202020` | 9.64:1 | texto secundário |
+| `#8f8f8f` / `#202020` | 5.04:1 | texto terciário |
 
-- contraste adequado;
-- navegação por teclado;
-- estados de foco visíveis;
-- HTML semântico;
-- identificação acessível de controlos;
-- estrutura correta de títulos;
-- respeito à preferência `prefers-reduced-motion`;
-- animações que não prejudicam a navegação;
-- conteúdo compreensível e legível.
+O lima nunca serve de fundo a texto claro: quando é fundo, o texto é
+`--color-on-accent` (`#202020`), com 10.68:1.
+
+Requisitos implementados:
+
+- foco visível de 2 px, com deslocamento de 2 px;
+- alvos de toque de 44 × 44 px;
+- um único `h1` por página;
+- `skip link` para `#conteudo`;
+- `aria-current` na página e na secção activa;
+- estado activo com régua de 2 px, não só cor;
+- HTML semântico e estrutura correcta de títulos;
+- `prefers-reduced-motion` desliga as linhas, as estrelas e o scroll suave;
+- camadas decorativas com `aria-hidden` e `pointer-events: none`;
+- ilustração com texto alternativo definido pelo autor.
 
 ---
 

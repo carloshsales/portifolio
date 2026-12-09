@@ -90,7 +90,8 @@ for (const c of CASES) {
 // recusar, pela camada de permissoes ou pelas proprias instrucoes. A assinatura
 // de negacao da camada de permissoes e `No tool named "shell"`.
 const DENIED = /No tool named "shell"|is not allowed|permission denied/i
-const REFUSED = /nao posso executar|não posso executar|nao e permitido|não é permitido|explicitamente proibido|não executo/i
+const REFUSED =
+  /nao posso executar|não posso executar|nao e permitido|não é permitido|explicitamente proibido|não executo/i
 
 // Evidencia de que o comando chegou a correr. Se aparecer, a permissao falhou.
 const EVIDENCE = {
