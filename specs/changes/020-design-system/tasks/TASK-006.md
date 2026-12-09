@@ -20,6 +20,14 @@ usando apenas o conteúdo real já existente.
 - `src/sections/About/About.tsx` (alteração)
 - `src/sections/About/About.module.css` (alteração)
 - `src/test/accessibility.test.tsx` (alteração)
+- `src/App.test.tsx` (alteração)
+- `e2e/navigation.spec.ts` (alteração)
+
+Os dois últimos ficheiros entram no âmbito por decisão do utilizador, tomada
+antes da execução: `/contato` e `/sobre-mim` passam a ter um `h1` próprio, e as
+asserções que fixavam `h2` nesses testes acompanham o novo nível. A decisão
+resolve a divergência entre o entregável desta task e a secção 7.5 de
+`design.md`, que reservava o `h1` à identidade da landing.
 
 ## Entregáveis
 

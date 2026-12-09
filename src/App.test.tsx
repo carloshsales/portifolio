@@ -83,10 +83,10 @@ describe('App', () => {
   it.each([
     { path: '/contato', label: 'Contato' },
     { path: '/sobre-mim', label: 'Sobre mim' },
-  ])('apresenta em $path um único h2, com o título $label', async ({ path, label }) => {
+  ])('apresenta em $path um único h1, com o título $label', async ({ path, label }) => {
     await renderAt(path)
 
-    const headings = screen.getAllByRole('heading', { level: 2 })
+    const headings = screen.getAllByRole('heading', { level: 1 })
 
     expect(headings).toHaveLength(1)
     expect(headings[0].textContent).toBe(label)
@@ -318,7 +318,7 @@ describe('App', () => {
 })
 
 describe('secção de contato', () => {
-  it('apresenta a secção Contato com título h2 e um link por canal', async () => {
+  it('apresenta a secção Contato com título h1 e um link por canal', async () => {
     vi.doMock('./data/profile', () => ({
       profile: {
         name: '',
@@ -337,7 +337,7 @@ describe('secção de contato', () => {
 
     const section = screen.getByRole('region', { name: 'Contato' })
 
-    expect(within(section).getByRole('heading', { level: 2, name: 'Contato' })).toBeInTheDocument()
+    expect(within(section).getByRole('heading', { level: 1, name: 'Contato' })).toBeInTheDocument()
     expect(within(section).getAllByRole('link')).toHaveLength(2)
   })
 })
@@ -380,7 +380,7 @@ describe('ações da secção inicial', () => {
     expect(link).toHaveAttribute('href', '/contato')
     fireEvent.click(link)
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Contato' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Contato' })).toBeInTheDocument()
   })
 })
 
@@ -484,7 +484,7 @@ describe('barra superior', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'CONTATO' }))
 
-    await screen.findByRole('heading', { level: 2, name: 'Contato' })
+    await screen.findByRole('heading', { level: 1, name: 'Contato' })
 
     expect(header).not.toHaveAttribute('data-scrolled')
   })

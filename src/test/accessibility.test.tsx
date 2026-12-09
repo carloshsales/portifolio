@@ -18,6 +18,14 @@ async function renderAt(path: string): Promise<ReturnType<typeof render>> {
   return render(<RouterProvider router={router} />)
 }
 
+type ReadFileSync = (caminho: URL, codificacao: 'utf8') => string
+
+async function readSource(caminhoRelativo: string): Promise<string> {
+  const { readFileSync } = await vi.importActual<{ readFileSync: ReadFileSync }>('node:fs')
+
+  return readFileSync(new URL(caminhoRelativo, import.meta.url), 'utf8')
+}
+
 describe('acessibilidade', () => {
   it('não apresenta violações automáticas de acessibilidade', async () => {
     const { container } = await renderAt('/')
@@ -105,6 +113,24 @@ describe('acessibilidade em cada página', () => {
     const results = await axe(container)
 
     expect(results.violations).toEqual([])
+  })
+})
+
+describe('estrutura de cabeçalhos', () => {
+  it.each(PAGE_PATHS)('apresenta um único h1 na página %s', async (path) => {
+    const { container } = await renderAt(path)
+    const headings = container.querySelectorAll('h1')
+
+    expect(headings).toHaveLength(1)
+    expect(headings[0].textContent?.trim()).not.toBe('')
+  })
+})
+
+describe('alvos de toque', () => {
+  it('os canais de contato têm altura mínima de 44 px', async () => {
+    const css = await readSource('../sections/Contact/Contact.module.css')
+
+    expect(css).toContain('min-height: var(--touch-target-min);')
   })
 })
 

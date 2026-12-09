@@ -16,7 +16,9 @@ const MAILTO_PATTERN = /^mailto:/i
 
 export function Contact() {
   return (
-    <Section id="contato" title="Contato" subtitle="Onde você pode me encontrar.">
+    <Section id="contato" title="Contato" headingLevel={1}>
+      <p className={styles.intro}>Fale comigo por um destes canais.</p>
+
       {profile.social.length === 0 ? (
         <EmptyState />
       ) : (
@@ -26,7 +28,7 @@ export function Contact() {
             const opensInNewWindow = !MAILTO_PATTERN.test(link.url)
 
             return (
-              <li key={`${link.label}|${link.url}`}>
+              <li key={`${link.label}|${link.url}`} className={styles.item}>
                 <a
                   href={link.url}
                   className={styles.link}
@@ -34,7 +36,10 @@ export function Contact() {
                   rel={opensInNewWindow ? 'noreferrer noopener' : undefined}
                 >
                   <LinkIcon className={styles.icon} />
-                  <span>{link.label}</span>
+                  <span className={styles.label}>{link.label}</span>
+                  <span className={styles.arrow} aria-hidden="true">
+                    →
+                  </span>
                 </a>
               </li>
             )
