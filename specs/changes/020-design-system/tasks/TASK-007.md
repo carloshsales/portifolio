@@ -1,11 +1,11 @@
 # TASK-007 — Criar o catálogo de componentes em /design-system
 
 - Change: 020-design-system
-- Status: PENDING
+- Status: COMPLETED
 - Depende de: TASK-005, TASK-006
-- Início: —
-- Verificação: PENDING
-- Evidência: —
+- Início: 2026-12-09
+- Verificação: VERIFIED (2026-12-09) — `pnpm lint` com 0 erros e 1 aviso pré-existente, `pnpm typecheck` sem erros, `pnpm test` com 480 passados e 1 skipped, `pnpm test:e2e` com 157 passados e 20 skipped.
+- Evidência: `pnpm lint` exit 0, com 0 erros e 1 aviso pré-existente `react-refresh/only-export-components` em `src/routes/__root.tsx:6`; `pnpm typecheck` exit 0; `pnpm test` exit 0, com 7 ficheiros, 480 passed e 1 skipped (481); `pnpm test:e2e` exit 0, com 157 passed, 20 skipped e 0 failed nos três viewports, 21.6s, depois do build que o próprio comando corre. Os testes do catálogo em `e2e/navigation.spec.ts` passaram, e as leituras de estilo dos testes do tema Game em `e2e/theme.spec.ts` passaram a usar asserções web-first, que repetem até o valor estabilizar.
 - Plano de ação: none
 
 ## Objetivo
@@ -24,10 +24,15 @@ aplicação.
 - `src/router.tsx` (alteração)
 - `src/sections/About/About.tsx` (alteração)
 - `e2e/navigation.spec.ts` (alteração)
+- `e2e/theme.spec.ts` (alteração; extensão de âmbito aprovada)
 
 A alteração em `src/sections/About/About.tsx` é a ligação discreta para o
 catálogo, prevista na secção 10.2 de `design.md`. A TASK-006 não cria essa
 ligação, para não haver duas alterações ao mesmo ficheiro sem necessidade.
+
+A alteração em `e2e/theme.spec.ts` é uma extensão de âmbito aprovada: troca as
+leituras únicas de estilo dos testes do tema Game por asserções web-first, sem
+alterar o CSS dos temas nem o comportamento do catálogo.
 
 ## Entregáveis
 

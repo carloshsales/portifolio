@@ -35,6 +35,23 @@ const SECTIONS = [
   { id: 'experimentos', label: 'EXPERIMENTOS' },
 ] as const
 
+/**
+ * As oito secções do catálogo, pela ordem da secção 15.1 de `design.md`.
+ *
+ * A rota não entra em nenhuma navegação: a única entrada visível é a
+ * ligação em `/sobre-mim`.
+ */
+const CATALOG_SECTIONS = [
+  'fundamentos',
+  'tipografia',
+  'espaco-e-forma',
+  'primitivas',
+  'navegacao',
+  'movimento',
+  'acessibilidade',
+  'tokens',
+] as const
+
 const REDIRECTS = [
   { path: '/projetos', hash: '#projetos' },
   { path: '/jogos', hash: '#jogos' },
@@ -447,4 +464,44 @@ test('o link de salto leva o foco ao conteúdo da página atual', async ({ page 
 
   await expect(page.locator('main#conteudo')).toBeFocused()
   await expect.poll(() => new URL(page.url()).pathname).toBe('/sobre-mim')
+})
+
+test('o catálogo abre a partir de /sobre-mim e fica fora da navegação', async ({ page }) => {
+  await page.goto('/sobre-mim')
+  await waitForRoute(page)
+
+  const link = page.getByRole('link', { name: 'Catálogo de componentes', exact: true })
+
+  await expect(link).toBeVisible()
+  await link.click()
+
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/design-system')
+
+  await expect(page.getByRole('heading', { level: 1, name: 'DESIGN SYSTEM' })).toBeVisible()
+
+  for (const id of CATALOG_SECTIONS) {
+    const section = page.locator(`main section#${id}`)
+
+    await expect(section, `secção #${id}`).toHaveCount(1)
+    await expect(section, `secção #${id}`).toBeVisible()
+  }
+
+  await expect(navigation(page).locator('a[href="/design-system"]')).toHaveCount(0)
+  await expect(sideNavigation(page)).toHaveCount(0)
+})
+
+test('o botão da secção de movimento alterna a versão estática', async ({ page }) => {
+  await page.goto('/design-system')
+
+  const animada = page.getByRole('button', { name: 'Pausar movimento', exact: true })
+
+  await expect(animada).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByText('Versão animada.', { exact: true })).toBeVisible()
+
+  await animada.click()
+
+  const estatica = page.getByRole('button', { name: 'Retomar movimento', exact: true })
+
+  await expect(estatica).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Versão estática.', { exact: true })).toBeVisible()
 })

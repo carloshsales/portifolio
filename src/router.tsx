@@ -7,6 +7,7 @@ import { Route as sobreMimRoute } from './routes/sobre-mim'
 import { Route as jogosRoute } from './routes/jogos'
 import { Route as artigosRoute } from './routes/artigos'
 import { Route as experimentosRoute } from './routes/experimentos'
+import { Route as designSystemRoute } from './routes/design-system'
 
 export const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -16,6 +17,7 @@ export const routeTree = rootRoute.addChildren([
   jogosRoute,
   artigosRoute,
   experimentosRoute,
+  designSystemRoute,
 ])
 
 // A área de conteúdo tem a sua própria barra de rolagem e volta ao topo ao mudar de página.

@@ -53,10 +53,17 @@ function isMobileViewport(page: Page): boolean {
  * continuam no repositório, e um teste que os mede precisa de os conseguir
  * aplicar.
  */
-function setThemeAttribute(page: Page, themeId: ThemeId): Promise<void> {
-  return page.evaluate((id) => {
+async function setThemeAttribute(page: Page, themeId: ThemeId): Promise<void> {
+  await page.evaluate((id) => {
     document.documentElement.setAttribute('data-theme', id)
   }, themeId)
+
+  /*
+   * Confirma que o atributo ficou aplicado antes de qualquer medição. A
+   * propagação do estilo aos descendentes é verificada pelas asserções de
+   * cada teste, que repetem a leitura até estabilizar.
+   */
+  await expect(page.locator('html')).toHaveAttribute('data-theme', themeId)
 }
 
 /**
@@ -379,9 +386,14 @@ test('o mecanismo de temas aplica a paleta medida do Game', async ({ page }) => 
 
   await setThemeAttribute(page, 'game')
 
-  expect(await computedStyle(page.locator('body'), 'background-color')).toBe('rgb(6, 5, 5)')
-  expect(await resolvedColor(page, '--color-accent')).toBe('rgb(223, 154, 2)')
-  expect(await resolvedColor(page, '--color-text')).toBe('rgb(229, 229, 229)')
+  /*
+   * As leituras repetem até o browser propagar a alteração do atributo. Uma
+   * leitura única pode apanhar o valor anterior antes de o estilo ser
+   * recalculado.
+   */
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(6, 5, 5)')
+  await expect.poll(() => resolvedColor(page, '--color-accent')).toBe('rgb(223, 154, 2)')
+  await expect.poll(() => resolvedColor(page, '--color-text')).toBe('rgb(229, 229, 229)')
 })
 
 test('o tema Game mantém o peso e o tracking da identidade', async ({ page }) => {
@@ -391,7 +403,12 @@ test('o tema Game mantém o peso e o tracking da identidade', async ({ page }) =
 
   const identity = page.locator('main section#inicio h1')
 
-  expect(await computedStyle(identity, 'font-weight')).toBe('700')
+  /*
+   * O `--heading-weight` do Game vem do valor por omissão de `:where(:root)`,
+   * e não de uma declaração do próprio bloco do tema, o que torna a leitura
+   * mais sensível ao momento da propagação. A asserção repete até estabilizar.
+   */
+  await expect(identity).toHaveCSS('font-weight', '700')
 })
 
 test('o mecanismo de temas aplica as texturas do Game', async ({ page }) => {
