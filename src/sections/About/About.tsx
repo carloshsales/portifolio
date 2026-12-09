@@ -7,7 +7,8 @@ export function About() {
   const hasRole = profile.role.trim() !== ''
 
   return (
-    <Section id="sobre-mim" title="Sobre mim" subtitle={hasRole ? profile.role : undefined}>
+    <Section id="sobre-mim" title="Sobre mim" headingLevel={1}>
+      {hasRole ? <p className={styles.role}>{profile.role}</p> : null}
       {hasSummary ? <p className={styles.summary}>{profile.summary}</p> : null}
     </Section>
   )

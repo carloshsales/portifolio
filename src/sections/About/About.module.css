@@ -1,6 +1,17 @@
+.role {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-body);
+}
+
 .summary {
   max-width: 60ch;
+  margin: var(--space-4) 0 0;
   color: var(--color-text-muted);
+  font-family: var(--font-body);
   font-size: var(--text-body-lg);
   line-height: var(--leading-body-lg);
 }

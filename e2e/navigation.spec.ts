@@ -11,8 +11,14 @@ interface PageRoute {
 
 const PAGES: readonly PageRoute[] = [
   { path: '/', id: 'inicio', label: 'INÍCIO', headingLevel: 1 },
-  { path: '/contato', id: 'contato', label: 'CONTATO', heading: 'Contato' },
-  { path: '/sobre-mim', id: 'sobre-mim', label: 'SOBRE MIM', heading: 'Sobre mim' },
+  { path: '/contato', id: 'contato', label: 'CONTATO', heading: 'Contato', headingLevel: 1 },
+  {
+    path: '/sobre-mim',
+    id: 'sobre-mim',
+    label: 'SOBRE MIM',
+    heading: 'Sobre mim',
+    headingLevel: 1,
+  },
 ]
 
 /**
