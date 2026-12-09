@@ -339,7 +339,7 @@ describe('canalização de conteúdo com dados de teste completos', () => {
 
     expect(within(rail).getByText('HARD SKILLS')).toBeInTheDocument()
     // A fixture não contém nomes da lista de hard skills, por isso o rail mostra o estado vazio.
-    expect(within(rail).getByText('Em construção')).toBeInTheDocument()
+    expect(within(rail).getByText('Aguardando postagem')).toBeInTheDocument()
   })
 
   it('não renderiza marcadores de placeholder nem ligações de exemplo', async () => {
@@ -460,7 +460,7 @@ describe('secção de projetos', () => {
 
     const section = screen.getByRole('region', { name: 'Projetos' })
 
-    expect(within(section).getByText('Em construção')).toBeInTheDocument()
+    expect(within(section).getByText('Aguardando postagem')).toBeInTheDocument()
     expect(within(section).queryAllByRole('listitem')).toHaveLength(0)
     expect(within(section).queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
   })
@@ -700,7 +700,7 @@ describe('bloco de habilidades', () => {
     const { container } = render(<Skills />)
 
     const block = container.querySelector<HTMLElement>('div') ?? container
-    const emptyState = within(block).getByText('Em construção')
+    const emptyState = within(block).getByText('Aguardando postagem')
 
     expect(emptyState).toBeInTheDocument()
     expect(within(block).queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
@@ -1019,7 +1019,7 @@ describe('secção de contato', () => {
   it('apresenta o estado vazio e nenhum canal quando não há canais', async () => {
     const section = await renderContact([])
 
-    expect(within(section).getByText('Em construção')).toBeInTheDocument()
+    expect(within(section).getByText('Aguardando postagem')).toBeInTheDocument()
     expect(within(section).queryAllByRole('link')).toHaveLength(0)
     expect(within(section).queryByRole('list')).not.toBeInTheDocument()
   })
@@ -1343,7 +1343,7 @@ describe('conteúdo real', () => {
 })
 
 describe('estado vazio uniforme', () => {
-  const EMPTY_MESSAGE = 'Em construção'
+  const EMPTY_MESSAGE = 'Aguardando postagem'
 
   afterEach(() => {
     vi.doUnmock('../content/profile')
@@ -1440,7 +1440,7 @@ describe('secção de jogos', () => {
   it('apresenta o estado vazio e nenhum card quando não há jogos', async () => {
     const section = await renderGames([])
 
-    expect(within(section).getByText('Em construção')).toBeInTheDocument()
+    expect(within(section).getByText('Aguardando postagem')).toBeInTheDocument()
     expect(within(section).queryAllByRole('listitem')).toHaveLength(0)
     expect(within(section).queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
   })
@@ -1546,7 +1546,7 @@ describe('secção de artigos', () => {
   it('apresenta o estado vazio e nenhum card quando não há artigos', async () => {
     const section = await renderArticles([])
 
-    expect(within(section).getByText('Em construção')).toBeInTheDocument()
+    expect(within(section).getByText('Aguardando postagem')).toBeInTheDocument()
     expect(within(section).queryAllByRole('listitem')).toHaveLength(0)
     expect(within(section).queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
   })
@@ -1626,7 +1626,7 @@ describe('secção de experimentos', () => {
   it('apresenta o estado vazio e nenhum card quando não há experimentos', async () => {
     const section = await renderExperiments([])
 
-    expect(within(section).getByText('Em construção')).toBeInTheDocument()
+    expect(within(section).getByText('Aguardando postagem')).toBeInTheDocument()
     expect(within(section).queryAllByRole('listitem')).toHaveLength(0)
     expect(within(section).queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
   })

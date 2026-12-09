@@ -1,0 +1,96 @@
+.showcase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.mediaRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 3.625rem;
+}
+
+.media {
+  width: min(100%, var(--layout-media-width));
+  flex: 0 1 var(--layout-media-width);
+}
+
+.badge {
+  flex: 0 0 auto;
+  padding-top: 0.75rem;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 47.25rem;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-display-xl);
+  font-weight: var(--heading-weight);
+  line-height: var(--leading-display-xl);
+  letter-spacing: var(--heading-tracking);
+  text-transform: uppercase;
+}
+
+.description {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.techList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.techItem {
+  margin: 0;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 1023px) {
+  .mediaRow {
+    gap: var(--space-6);
+  }
+
+  .media {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .mediaRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .badge {
+    align-self: flex-start;
+    padding-top: 0;
+  }
+
+  .title {
+    font-size: var(--text-display-lg);
+  }
+}

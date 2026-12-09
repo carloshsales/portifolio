@@ -27,12 +27,20 @@
 }
 
 .title {
-  font-size: var(--text-3xl);
+  color: var(--color-accent);
+  font-size: var(--text-display-xl);
+  font-weight: var(--heading-weight);
+  line-height: var(--leading-display-xl);
+  letter-spacing: var(--heading-tracking);
+  text-transform: uppercase;
 }
 
 .subtitle {
   margin-top: var(--space-2);
   color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
 }
 
 @media (max-width: 1023px) {
@@ -41,6 +49,6 @@
   }
 
   .title {
-    font-size: var(--text-2xl);
+    font-size: var(--text-display-lg);
   }
 }

@@ -41,9 +41,26 @@ function normalizeProject(project: Project): Project | undefined {
   }
 }
 
+function normalizeProjects(items: Project[]): Project[] {
+  return items.map(normalizeProject).filter((project): project is Project => project !== undefined)
+}
+
+function readProjects(): Project[] {
+  if (typeof window !== 'undefined') {
+    const override = (window as unknown as { __PORTFOLIO_PROJECTS__?: Project[] })
+      .__PORTFOLIO_PROJECTS__
+
+    if (override !== undefined) {
+      return normalizeProjects(override)
+    }
+  }
+
+  return normalizeProjects(content)
+}
+
 // Ponto de importação estável para os projetos.
 // Remove projetos sem título, descrição ou tecnologias, remove tecnologias vazias
 // e remove URLs vazias ou sem protocolo http:// ou https://.
-export const projects: Project[] = content
-  .map(normalizeProject)
-  .filter((project): project is Project => project !== undefined)
+// Em ambiente de teste end-to-end, permite injetar projetos através de
+// `window.__PORTFOLIO_PROJECTS__` sem alterar `src/content/projects.ts`.
+export const projects: Project[] = readProjects()

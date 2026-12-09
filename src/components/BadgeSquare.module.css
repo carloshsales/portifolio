@@ -1,0 +1,56 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--layout-badge-size);
+  height: var(--layout-badge-size);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-none);
+  background: transparent;
+  color: var(--color-accent);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.badge:hover:not([aria-disabled='true']) {
+  background: var(--color-accent-soft-strong);
+}
+
+.badge[aria-disabled='true'] {
+  border-color: var(--color-line);
+  color: var(--color-text-subtle);
+}
+
+.content {
+  font-family: var(--font-display);
+  font-size: var(--text-display-xl);
+  font-weight: var(--heading-weight);
+  line-height: 1;
+  letter-spacing: var(--heading-tracking);
+  text-transform: uppercase;
+}
+
+@media (max-width: 1023px) {
+  .badge {
+    width: 7.5rem;
+    height: 7.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .badge {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .content {
+    font-size: var(--text-display-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    transition: none;
+  }
+}

@@ -83,6 +83,9 @@
   --layout-sidenav-width: 15rem;
   --layout-gap: 3rem;
   --layout-section-min-height: 100svh;
+  --layout-media-width: 47.25rem;
+  --layout-media-height: 30.75rem;
+  --layout-badge-size: 9.25rem;
 
   /*
    * O passo da navegação lateral, medido na referência (secção 2.4 de

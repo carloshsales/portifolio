@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
-import type { Profile } from '../src/types'
+import type { Profile, Project } from '../src/types'
 
 const SECTION_ROUTES = [
   { id: 'inicio', label: 'INÍCIO' },
@@ -60,10 +60,26 @@ const emptyProfile: Profile = {
   social: [],
 }
 
+const projectFixture: Project[] = [
+  {
+    title: 'Projeto de teste',
+    description: 'Descrição curta para validar a vitrine de projetos.',
+    technologies: ['React', 'TypeScript', 'CSS Modules'],
+    repositoryUrl: 'https://github.com/exemplo/projeto-teste',
+    liveUrl: 'https://exemplo.test/projeto-teste',
+  },
+]
+
 async function setProfileOverride(page: Page, profile: Profile): Promise<void> {
   await page.addInitScript((value) => {
     ;(window as unknown as { __PORTFOLIO_PROFILE__?: Profile }).__PORTFOLIO_PROFILE__ = value
   }, profile)
+}
+
+async function setProjectsOverride(page: Page, projects: Project[]): Promise<void> {
+  await page.addInitScript((value) => {
+    ;(window as unknown as { __PORTFOLIO_PROJECTS__?: Project[] }).__PORTFOLIO_PROJECTS__ = value
+  }, projects)
 }
 
 function navigation(page: Page): Locator {
@@ -466,6 +482,72 @@ test('o hero mostra a lista de hard skills sem scroll horizontal', async ({ page
 
   const overflow = await horizontalOverflow(page)
   expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('a vitrine de projetos mantém a proporção da média e o tamanho do selo no desktop', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await setProjectsOverride(page, projectFixture)
+  await page.goto('/')
+
+  const section = page.locator('section#projetos')
+  const showcase = section.locator('article').first()
+  const media = showcase.locator(
+    '[role="img"][aria-label="Pré-visualização do projeto Projeto de teste"]',
+  )
+  // A moldura e o selo são os dois elementos com data-state="default"; o selo é o segundo.
+  const badge = showcase.locator('div[data-state="default"]').nth(1)
+
+  await expect(showcase).toBeVisible()
+  await expect(media).toBeVisible()
+  await expect(badge).toBeVisible()
+  await expect(badge).toHaveText('1')
+
+  const mediaBox = await media.boundingBox()
+  const badgeBox = await badge.boundingBox()
+
+  expect(mediaBox).not.toBeNull()
+  expect(badgeBox).not.toBeNull()
+
+  expect(mediaBox?.width ?? 0).toBeGreaterThan(740)
+  expect(mediaBox?.width ?? 0).toBeLessThanOrEqual(756)
+  expect((mediaBox?.width ?? 0) / (mediaBox?.height ?? 1)).toBeCloseTo(756 / 492, 2)
+
+  expect(Math.abs((badgeBox?.width ?? 0) - 148)).toBeLessThanOrEqual(2)
+  expect(Math.abs((badgeBox?.height ?? 0) - 148)).toBeLessThanOrEqual(2)
+})
+
+test('a vitrine de projetos adapta a média e o selo no mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await setProjectsOverride(page, projectFixture)
+  await page.goto('/')
+
+  const section = page.locator('section#projetos')
+  const showcase = section.locator('article').first()
+  const media = showcase.locator(
+    '[role="img"][aria-label="Pré-visualização do projeto Projeto de teste"]',
+  )
+  // A moldura e o selo são os dois elementos com data-state="default"; o selo é o segundo.
+  const badge = showcase.locator('div[data-state="default"]').nth(1)
+
+  await expect(showcase).toBeVisible()
+  await expect(media).toBeVisible()
+  await expect(badge).toBeVisible()
+  await expect(badge).toHaveText('1')
+
+  const mediaBox = await media.boundingBox()
+  const badgeBox = await badge.boundingBox()
+
+  expect(mediaBox).not.toBeNull()
+  expect(badgeBox).not.toBeNull()
+
+  expect(mediaBox?.width ?? 0).toBeGreaterThan(300)
+  expect(mediaBox?.width ?? 0).toBeLessThanOrEqual(343)
+  expect((mediaBox?.width ?? 0) / (mediaBox?.height ?? 1)).toBeCloseTo(756 / 492, 2)
+
+  expect(Math.abs((badgeBox?.width ?? 0) - 96)).toBeLessThanOrEqual(2)
+  expect(Math.abs((badgeBox?.height ?? 0) - 96)).toBeLessThanOrEqual(2)
 })
 
 test('os links da página e os canais de contacto têm destino válido', async ({ page }) => {
