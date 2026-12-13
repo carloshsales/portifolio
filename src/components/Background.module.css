@@ -1,0 +1,37 @@
+/*
+ * A camada de fundo decorativo.
+ *
+ * É fixa e de ecrã inteiro: vive por fora da área de conteúdo que rola,
+ * e por isso acompanha o scroll em vez de ser arrastado com a secção.
+ *
+ * O `--background-offset` é escrito por `Background.tsx` a cada scroll, e
+ * desloca a cena para dentro. É o parallax que dá profundidade ao
+ * fundo, e o seu valor é limitado a uma fração da altura da janela.
+ *
+ * A posição e o recorte são variáveis, e não fixos, para que a amostra
+ * da galeria apresente a camada dentro de uma moldura sem depender da
+ * ordem de importação dos módulos CSS.
+ */
+
+.layer {
+  position: var(--background-position, fixed);
+  inset: 0;
+  z-index: var(--z-background);
+  pointer-events: none;
+  overflow: hidden;
+  contain: var(--background-contain, strict);
+}
+
+/*
+ * A cena das linhas.
+ *
+ * É mais alta do que a camada, para que o deslocamento do parallax nunca
+ * deixe a zona de baixo da camada vazia. O excesso é de um terço da
+ * altura de cada lado, e a camada recorta o que sobra.
+ */
+.scene {
+  position: absolute;
+  inset: -33% 0;
+  transform: translate3d(0, var(--background-offset, 0px), 0);
+  will-change: transform;
+}

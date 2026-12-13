@@ -1,56 +1,168 @@
+/*
+ * As linhas do fundo.
+ *
+ * A camada é fixa e de ecrã inteiro: as linhas chegam aos limites do
+ * ecrã, e não aos limites da secção que as contém.
+ */
+
 .wrap {
   position: absolute;
   inset: 0;
-  z-index: var(--z-background);
   pointer-events: none;
   overflow: hidden;
 }
 
 .svg {
-  width: 120%;
-  height: 120%;
-  margin: -10%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
+/*
+ * A onda.
+ *
+ * A curva é mais larga do que o ecrã, e repete-se com um período fixo.
+ * A onda atravessa o ecrã em duas animações independentes, uma no traço
+ * e outra no grupo que o contém:
+ *
+ * - o traço desloca-se um período inteiro ao longo do ciclo, e por isso
+ *   a repetição é exacta: a linha entra por um lado e sai pelo outro,
+ *   sem intervalo visível;
+ * - o grupo sobe e desce, e a onda respira por cima da linha.
+ *
+ * As duas animações estão em elementos distintos, e por isso não se
+ * anulam. O movimento é feito pelo compositor.
+ */
 .line {
   fill: none;
   stroke: var(--color-accent);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
-  transform-origin: center;
-  animation-name: drift-line;
+  animation-name: wave-shift;
   animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.muted {
+  stroke: var(--color-text);
+}
+
+/*
+ * A subida e a descida da linha.
+ *
+ * A amplitude é de cada linha, e a subida e a descida é uma meia volta:
+ * a linha sobe até ao limite e volta, com o sentido invertido a cada
+ * volta.
+ */
+.rise {
+  animation-name: wave-rise;
+  animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
   animation-direction: alternate;
   will-change: transform;
 }
 
-.wrap[data-paused='true'] .line {
+/*
+ * As estrelas que marcam o encontro das linhas.
+ *
+ * Têm o mesmo brilho das estrelas do campo, e por isso herdam o mesmo
+ * ritmo de pulsação.
+ */
+.star {
+  position: absolute;
+  display: inline-flex;
+  color: var(--color-text);
+  animation: star-pulse 9s ease-in-out infinite;
+}
+
+.wrap[data-paused='true'] .line,
+.wrap[data-paused='true'] .rise,
+.wrap[data-paused='true'] .star {
   animation-play-state: paused;
 }
 
-@keyframes drift-line {
-  0% {
-    transform: translate3d(-24px, 0, 0);
+/*
+ * A onda a atravessar o ecrã.
+ *
+ * O deslocamento é de um período inteiro, e por isso o fim do ciclo
+ * coincide com o início: a curva repete-se exactamente, e o movimento
+ * nunca se vê.
+ */
+@keyframes wave-shift {
+  from {
+    transform: translate3d(0, 0, 0);
   }
 
-  50% {
-    transform: translate3d(12px, -10px, 0);
+  to {
+    transform: translate3d(calc(var(--wave-period, 1440px) * -1), 0, 0);
+  }
+}
+
+/*
+ * A onda a subir e a descer.
+ *
+ * A amplitude é de cada linha, e a subida e a descida é uma meia volta:
+ * a linha sobe até ao limite e volta, com o sentido invertido a cada
+ * volta.
+ */
+@keyframes wave-rise {
+  from {
+    transform: translate3d(0, calc(var(--wave-amplitude, 30px) * -1), 0);
+  }
+
+  to {
+    transform: translate3d(0, var(--wave-amplitude, 30px), 0);
+  }
+}
+
+/*
+ * O brilho das estrelas que marcam as linhas.
+ *
+ * O mesmo ritmo do campo de estrelas: de quase apagada até um máximo
+ * discreto, e de volta.
+ */
+@keyframes star-pulse {
+  0% {
+    opacity: 0.03;
+    transform: translate3d(0, 0, 0) scale(0.92);
+  }
+
+  45% {
+    opacity: 0.09;
+    transform: translate3d(0, 0, 0) scale(0.98);
   }
 
   100% {
-    transform: translate3d(28px, 8px, 0);
+    opacity: 0.18;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @media (max-width: 767px) {
-  .line:nth-child(n + 4) {
+  /*
+   * As linhas estão dentro de um grupo cada uma, e por isso a consulta
+   * é ao grupo e não ao traço.
+   */
+  .rise:nth-child(n + 4) {
+    display: none;
+  }
+
+  .star {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .line {
+  .line,
+  .rise,
+  .star {
     animation: none;
+  }
+
+  .star {
+    opacity: 0.16;
   }
 }

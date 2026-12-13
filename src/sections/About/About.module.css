@@ -7,7 +7,28 @@
   line-height: var(--leading-body);
 }
 
-.summary {
+.bio {
+  max-width: 60ch;
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+}
+
+.paragraph {
+  margin: 0;
+}
+
+.paragraph + .paragraph {
+  margin-top: var(--space-4);
+}
+
+.bio strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.catalog {
   max-width: 60ch;
   margin: var(--space-4) 0 0;
   color: var(--color-text-muted);

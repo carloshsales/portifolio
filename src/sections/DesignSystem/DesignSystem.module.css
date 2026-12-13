@@ -414,9 +414,16 @@
   background: var(--color-surface);
 }
 
+/*
+ * A amostra do fundo na galeria.
+ *
+ * A camada real é fixa e de ecrã inteiro. Na galeria ela é recortada
+ * pela moldura da amostra, e por isso a posição e o recorte são
+ * redefinidos pelas variáveis da própria camada.
+ */
 .motionSample {
-  position: absolute;
-  inset: 0;
+  --background-position: absolute;
+  --background-contain: none;
 }
 
 .motionStage[data-paused='true'] .motionSample,

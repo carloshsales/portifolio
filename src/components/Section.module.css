@@ -12,18 +12,59 @@
   min-height: 100svh;
   scroll-margin-top: var(--space-6);
   padding: var(--space-16) var(--space-6);
-  overflow: clip;
 }
+
+/*
+ * A secção que abre a página.
+ *
+ * Encosta ao topo com a margem mínima: o conteúdo que se segue continua
+ * com o respiro das restantes secções.
+ */
+.section[data-flush-top='true'] {
+  padding-top: var(--space-4);
+}
+
+/*
+ * A cena decorativa já não vive na secção: o fundo é uma camada fixa de
+ * ecrã inteiro, montada pelo layout raiz, e atravessa a margem da
+ * navegação lateral por estar fora da área de conteúdo.
+ */
 
 .inner {
   position: relative;
   z-index: var(--z-content);
   max-width: 64rem;
   margin: 0 auto;
+  /*
+   * O recorte vive aqui, e não na secção.
+   *
+   * A secção não pode recortar: o fundo decorativo atravessa a margem da
+   * navegação lateral para chegar ao limite do ecrã. O que precisa de
+   * recorte é o conteúdo, para que a ilustração não transborde para a
+   * secção seguinte.
+   */
+  overflow: clip;
 }
 
 .header {
   margin-bottom: var(--space-8);
+}
+
+/*
+ * O título escondido.
+ *
+ * Continua na árvore de acessibilidade, para que o `h1` da página tenha
+ * nome, mas não ocupa espaço nem é desenhado.
+ */
+.header[data-hidden='true'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .title {
@@ -46,6 +87,10 @@
 @media (max-width: 1023px) {
   .section {
     padding: var(--space-12) var(--space-4);
+  }
+
+  .section[data-flush-top='true'] {
+    padding-top: var(--space-4);
   }
 
   .title {

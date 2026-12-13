@@ -130,12 +130,25 @@ real. A construção do conteúdo exige tarefas próprias na change
 Apresentação pessoal e profissional. Contém:
 
 - apresentação resumida;
-- identidade visual do desenvolvedor;
-- fotografia em moldura circular;
+- ilustração sem moldura;
 - chamadas para a ação que direcionam para as secções existentes;
 - o bloco de habilidades.
 
 As chamadas para a ação só aparecem quando existe conteúdo correspondente.
+
+A tela inicial não mostra título nem subtítulo, e o logo foi retirado. A
+identidade é o conteúdo: a ilustração, o resumo e as ações de entrada. O
+`h1` da página continua a ser o nome do perfil, escondido da vista mas
+presente na árvore de acessibilidade, para que a regra de um `h1` por
+página se mantenha.
+
+O fundo decorativo — as ondas horizontais e as estrelas de quatro pontas —
+vive numa camada fixa de ecrã inteiro, montada pelo layout raiz e só na
+landing. Por estar fora da área de conteúdo que rola, acompanha o scroll em
+vez de ser arrastado com a secção, e chega aos limites do ecrã e não aos
+limites da coluna de conteúdo. As linhas atravessam o ecrã de ponta a
+ponta, e o menu lateral e a barra superior não têm fundo próprio: a textura
+do tema e o desenho do fundo passam por baixo deles.
 
 #### Projetos
 
@@ -199,7 +212,7 @@ A linguagem combina:
 - superfícies sem raio, com réguas de 1 px e 2 px, sem sombras nem relevo;
 - barra superior fixa com três páginas — Início, Contato e Sobre mim;
 - navegação lateral por âncoras na landing page;
-- linhas à deriva e estrelas de quatro pontas como movimento de fundo, com
+- ondas horizontais e estrelas de quatro pontas como movimento de fundo, com
   alternativa estática para `prefers-reduced-motion`.
 
 O resultado é profissional, moderno e com personalidade, sem voltar ao
@@ -390,9 +403,10 @@ Diretrizes da linguagem:
 - barra superior fixa com as páginas Início, Contato e Sobre mim;
 - navegação lateral fixa por âncoras na landing (`#inicio`, `#projetos`,
   `#jogos`, `#artigos` e `#experimentos`);
-- fotografia pessoal em moldura circular, com anel lima deslocado;
+- ilustração do herói sem moldura, encostada ao topo da página;
 - superfícies sem raio e sem sombra, com réguas de 1 px e 2 px;
-- linhas à deriva e estrelas de quatro pontas como fundo decorativo;
+- ondas horizontais e estrelas de quatro pontas como fundo decorativo fixo,
+  que acompanha o scroll e atravessa o ecrã inteiro;
 - movimento apenas em `transform` e `opacity`, pausado fora do ecrã;
 - estado activo com cor e régua, nunca só cor;
 - transições curtas e consistentes.

@@ -10,6 +10,13 @@ export interface Profile {
   name: string
   role: string
   summary: string
+  /**
+   * Apresentação longa da página "Sobre mim", dividida em parágrafos.
+   *
+   * A última entrada é a frase de encerramento e é apresentada com ênfase.
+   * Quando ausente ou vazia, a página recorre ao `summary`.
+   */
+  about?: string[]
   photoUrl: string
   location: string
   social: SocialLink[]

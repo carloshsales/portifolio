@@ -6,7 +6,7 @@ interface IllustrationFrameProps {
 }
 
 /**
- * A ilustração do herói, dentro de um círculo com anel decorativo.
+ * A ilustração do herói, sem moldura circular.
  *
  * A ilustração é um SVG fornecido pelo utilizador. É decorativa: não
  * acrescenta informação que o texto já não dê, e por isso fica oculta
@@ -18,10 +18,7 @@ export function IllustrationFrame({ className }: IllustrationFrameProps) {
       className={className === undefined ? styles.frame : `${styles.frame} ${className}`}
       aria-hidden="true"
     >
-      <span className={styles.ring} />
-      <div className={styles.circle}>
-        <img src={heroUrl} alt="" className={styles.image} draggable={false} />
-      </div>
+      <img src={heroUrl} alt="" className={styles.image} draggable={false} />
     </div>
   )
 }

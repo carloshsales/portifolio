@@ -73,11 +73,46 @@ describe('App', () => {
      * é o `h1` da página. É o nome do perfil quando o perfil tem nome, e
      * "Início" quando não tem. Esta task preenche o perfil real, por isso
      * a asserção verifica o título que a secção apresenta de facto.
+     *
+     * O título não é desenhado: a identidade da tela inicial é o
+     * conteúdo, e o `h1` fica escondido da vista, mas continua na
+     * árvore de acessibilidade.
      */
     const section = getHomeSection()
     const heading = within(section).getByRole('heading', { level: 1 })
 
     expect(heading.textContent).toBe(profile.name)
+
+    /*
+     * O cabeçalho da secção é que fica escondido da vista, e é ele que
+     * marca o título como não apresentado.
+     */
+    expect(heading.closest('header')).toHaveAttribute('data-hidden', 'true')
+  })
+
+  it('não apresenta título nem subtítulo na tela inicial', async () => {
+    await renderAt('/')
+
+    const section = getHomeSection()
+
+    /*
+     * O `h1` está no DOM, mas escondido da vista. O subtítulo — a função
+     * do perfil — não é apresentado na landing.
+     */
+    const heading = within(section).getByRole('heading', { level: 1 })
+
+    expect(heading).toBeInTheDocument()
+    expect(within(section).queryByText(profile.role)).not.toBeInTheDocument()
+
+    /*
+     * O nome só aparece no `h1` escondido. Nenhum parágrafo da secção o
+     * repete.
+     */
+    const paragrafos = Array.from(section.querySelectorAll('p')).filter(
+      (element) => element.textContent?.trim() === profile.name,
+    )
+
+    expect(paragrafos).toHaveLength(0)
   })
 
   it.each([

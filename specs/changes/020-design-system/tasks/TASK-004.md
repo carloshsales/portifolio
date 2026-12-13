@@ -35,12 +35,13 @@ estática para `prefers-reduced-motion`.
 
 ## Entregáveis
 
-- `IllustrationFrame` apresenta o SVG fornecido num círculo de ~700 px no
-  desktop, com anel lima deslocado 12 px, e 70vw com máximo de 420 px no
-  mobile. O `alt` é definido pelo autor.
+- `IllustrationFrame` apresenta o SVG fornecido sem moldura: sem círculo, sem
+  anel e sem fundo, com 700 px de largura no desktop e 70vw com máximo de
+  420 px no mobile. O `alt` é definido pelo autor.
 - `SkillRail` tem o título `HABILIDADES` a 28 px, a régua lima de 280 × 2 px e
-  a lista achatada de `skillGroups` de `src/data/skills.ts`, a 20 px em New
-  Amsterdam, caixa alta e passo de 40 px.
+  a lista achatada de `skillGroups` de `src/data/skills.ts`, a 14 px em New
+  Amsterdam, caixa alta e passo de 32 px. A lista ocupa duas colunas e não tem
+  rolagem: todos os nomes ficam visíveis.
 - `SkillRail` mostra `EmptyState` quando não há habilidades, sem inventar
   entradas.
 - `Starfield` desenha 40 a 60 estrelas de quatro pontas no desktop e 20 no
@@ -49,7 +50,8 @@ estática para `prefers-reduced-motion`.
 - `DriftLines` desenha três a cinco caminhos SVG de 1 px em lima a 35% de
   opacidade, com ciclos de 60 a 120 s.
 - `Home` compõe a ilustração, o nome e a função de `src/data/profile.ts` e a
-  `SkillRail`, conforme a secção 5.2 de `design.md`.
+  `SkillRail`, conforme a secção 5.2 de `design.md`. A secção `#inicio`
+  encosta ao topo da área de conteúdo, com margem mínima.
 - Com `prefers-reduced-motion: reduce`, estrelas e linhas ficam estáticas e não
   há deslocação automática.
 

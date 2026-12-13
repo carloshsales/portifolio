@@ -392,7 +392,9 @@ test('a ilustração do herói é decorativa', async ({ page }) => {
   await expect(decorativeImages.first()).toHaveAttribute('alt', '')
 })
 
-test('renderiza a ilustração do herói como círculo com dimensões responsivas', async ({ page }) => {
+test('renderiza a ilustração do herói sem moldura circular e com dimensões responsivas', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await setProfileOverride(page, filledProfile)
   await page.goto('/')
@@ -401,22 +403,23 @@ test('renderiza a ilustração do herói como círculo com dimensões responsiva
   await expect(illustration).toHaveCount(1)
 
   const desktop = await illustration.evaluate((element) => {
-    const frame = element.parentElement?.parentElement
-    const circle = element.parentElement
-    if (frame === null || frame === undefined || circle === null) {
+    const frame = element.parentElement
+    if (frame === null || frame === undefined) {
       return null
     }
 
     const frameRect = frame.getBoundingClientRect()
-    const circleStyles = window.getComputedStyle(circle)
+    const frameStyles = window.getComputedStyle(frame)
     const image = element as HTMLImageElement
 
     return {
       width: frameRect.width,
       height: frameRect.height,
-      radius: circleStyles.borderRadius,
-      overflow: circleStyles.overflow,
+      radius: frameStyles.borderRadius,
+      background: frameStyles.backgroundColor,
+      overflow: frameStyles.overflow,
       naturalWidth: image.naturalWidth,
+      naturalHeight: image.naturalHeight,
     }
   })
 
@@ -424,15 +427,24 @@ test('renderiza a ilustração do herói como círculo com dimensões responsiva
   expect((desktop?.naturalWidth ?? 0) > 0 || (desktop?.width ?? 0) > 0).toBe(true)
   expect(desktop?.width ?? 0).toBeGreaterThan(600)
   expect(desktop?.width ?? 0).toBeLessThanOrEqual(701)
-  expect(Math.abs((desktop?.width ?? 0) - (desktop?.height ?? 0))).toBeLessThan(2)
-  expect(desktop?.radius).toBe('50%')
-  expect(desktop?.overflow).toBe('hidden')
+
+  /*
+   * A ilustração mantém a proporção do SVG fornecido, e o enquadramento
+   * não a recorta nem a moldura em círculo. O fundo é transparente: quem
+   * decide é a camada de fundo decorativo.
+   */
+  const naturalRatio = (desktop?.naturalWidth ?? 0) / (desktop?.naturalHeight ?? 1)
+  const renderedRatio = (desktop?.width ?? 0) / (desktop?.height ?? 1)
+  expect(Math.abs(naturalRatio - renderedRatio)).toBeLessThan(0.05)
+  expect(desktop?.radius).not.toBe('50%')
+  expect(desktop?.overflow).not.toBe('hidden')
+  expect(desktop?.background).toBe('rgba(0, 0, 0, 0)')
 
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
 
   const mobileBox = await page.locator('section#inicio img[alt=""]').evaluate((element) => {
-    const frame = element.parentElement?.parentElement
+    const frame = element.parentElement
     if (frame === null || frame === undefined) {
       return null
     }
@@ -444,27 +456,57 @@ test('renderiza a ilustração do herói como círculo com dimensões responsiva
   expect(mobileBox).not.toBeNull()
   expect(mobileBox?.width ?? 0).toBeGreaterThan(200)
   expect(mobileBox?.width ?? 0).toBeLessThanOrEqual(263)
-  expect(Math.abs((mobileBox?.width ?? 0) - (mobileBox?.height ?? 0))).toBeLessThan(2)
+  expect((mobileBox?.height ?? 0) > (mobileBox?.width ?? 0)).toBe(true)
 })
 
-test('com nome, a identidade da landing apresenta o logo e o nome', async ({ page }) => {
+test('a secção inicial encosta ao topo da página, com margem mínima', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await setProfileOverride(page, filledProfile)
+  await page.goto('/')
+
+  /*
+   * A área de conteúdo tem a sua própria barra de rolagem, e começa
+   * abaixo da barra superior fixa. A secção inicial abre a página, e por
+   * isso encosta ao topo dessa área com a margem mínima.
+   */
+  const gap = await page.evaluate(() => {
+    const content = document.getElementById('conteudo')
+    const section = document.getElementById('inicio')
+
+    if (content === null || section === null) {
+      return null
+    }
+
+    const contentRect = content.getBoundingClientRect()
+    const sectionRect = section.getBoundingClientRect()
+
+    return {
+      top: sectionRect.top - contentRect.top,
+      paddingTop: window.getComputedStyle(section).paddingTop,
+    }
+  })
+
+  expect(gap).not.toBeNull()
+  expect(gap?.top ?? 0).toBeGreaterThanOrEqual(0)
+  expect(gap?.top ?? 0).toBeLessThanOrEqual(32)
+  expect(gap?.paddingTop).toBe('16px')
+})
+
+test('com nome, a identidade da landing é nomeada pelo nome completo do perfil', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await setProfileOverride(page, filledProfile)
   await page.goto('/')
 
   /*
    * A identidade da landing é o `h1` da secção `#inicio`, e é nomeada pelo
-   * nome completo do perfil. O logo abre a página e é decorativo, e o
-   * nome não aparece duas vezes.
+   * nome completo do perfil. O logo foi retirado, e o nome não aparece
+   * duas vezes.
    */
   const identity = page.locator('main section#inicio h1')
 
   await expect(identity).toHaveAccessibleName(filledProfile.name)
-
-  const logo = page.locator('main svg').first()
-
-  await expect(logo).toHaveAttribute('aria-hidden', 'true')
-  await expect(logo).toHaveAttribute('focusable', 'false')
 
   // O nome não aparece duas vezes.
   await expect(page.locator('main p', { hasText: filledProfile.name })).toHaveCount(0)

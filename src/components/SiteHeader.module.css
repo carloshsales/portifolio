@@ -8,7 +8,12 @@
   gap: var(--space-6);
   height: var(--layout-header-height);
   padding: 0 var(--space-4);
-  background: var(--color-bg);
+  /*
+   * A barra não tem fundo próprio: a textura do tema atravessa a
+   * aplicação, e uma camada opaca por cima dela cortava o fundo na
+   * margem superior.
+   */
+  background: transparent;
   border-bottom: var(--rule-thickness) solid transparent;
   transition: border-color var(--duration-fast) var(--ease-out);
 }

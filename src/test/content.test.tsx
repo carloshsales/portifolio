@@ -135,7 +135,7 @@ describe('estado com nome', () => {
     expect(image).toHaveAttribute('alt', '')
   })
 
-  it('renderiza o nome e a função na secção inicial', async () => {
+  it('renderiza o nome na secção inicial, e não a função', async () => {
     await renderAt('/')
 
     const home = screen.getByRole('region', { name: profileFixture.name })
@@ -143,7 +143,12 @@ describe('estado com nome', () => {
     expect(
       within(home).getByRole('heading', { name: profileFixture.name, level: 1 }),
     ).toBeInTheDocument()
-    expect(within(home).getByText(profileFixture.role)).toBeInTheDocument()
+
+    /*
+     * A tela inicial não mostra subtítulo. A função do perfil vive na
+     * página "Sobre mim".
+     */
+    expect(within(home).queryByText(profileFixture.role)).not.toBeInTheDocument()
   })
 })
 
@@ -158,21 +163,23 @@ describe('identidade da landing', () => {
     vi.doUnmock('../data/projects')
   })
 
-  it('apresenta o logo SVG na identidade', async () => {
+  it('não apresenta o logo SVG na identidade', async () => {
     const { container } = await renderAt('/')
 
-    const logo = container.querySelector('svg')
+    /*
+     * O logo foi retirado da tela inicial: a identidade é o conteúdo, e
+     * a marca não é necessária para a identificar. As linhas e as
+     * estrelas continuam a ser SVG na cena, e não são o logo.
+     */
+    const logo = container.querySelector('svg[viewBox="0 0 40 40"]')
 
-    expect(logo).not.toBeNull()
-    expect(logo?.getAttribute('aria-hidden')).toBe('true')
-    expect(logo?.getAttribute('focusable')).toBe('false')
+    expect(logo).toBeNull()
   })
 
   it('nomeia a identidade pelo nome completo, e não pelas iniciais', async () => {
     await renderAt('/')
 
-    // O logo é decorativo: o nome acessível da identidade é o nome
-    // completo, e não as iniciais.
+    // O nome acessível da identidade é o nome completo, e não as iniciais.
     const heading = screen.getByRole('heading', { level: 1 })
 
     expect(heading).toHaveAccessibleName(profileFixture.name)
@@ -182,8 +189,11 @@ describe('identidade da landing', () => {
   it('anuncia o nome do perfil uma só vez na landing', async () => {
     const { container } = await renderAt('/')
 
-    // O `h1` da secção `#inicio` é o nome do perfil, e é o único lugar
-    // onde ele é anunciado. A função acompanha-o, na mesma secção.
+    /*
+     * O `h1` da secção `#inicio` é o nome do perfil, e é o único lugar
+     * onde ele é anunciado. A função já não acompanha o título na
+     * landing: passou a viver na página "Sobre mim".
+     */
     const section = container.querySelector('section#inicio')
 
     expect(section).not.toBeNull()
@@ -191,10 +201,7 @@ describe('identidade da landing', () => {
       profileFixture.name,
     )
 
-    const role = within(section as HTMLElement).getByText(profileFixture.role)
-
-    expect(role.getAttribute('aria-hidden')).toBeNull()
-    expect(role.textContent).toBe(profileFixture.role)
+    expect(within(section as HTMLElement).queryByText(profileFixture.role)).not.toBeInTheDocument()
   })
 
   it('não repete o nome do perfil fora do título da secção', async () => {
@@ -207,14 +214,16 @@ describe('identidade da landing', () => {
     expect(visibleNames).toHaveLength(0)
   })
 
-  it('usa a cor do texto, para que o logo acompanhe o tema', async () => {
+  it('não apresenta o logo na identidade', async () => {
     const { container } = await renderAt('/')
 
-    const logo = container.querySelector('svg')
+    /*
+     * O logo foi retirado da tela inicial. As linhas e as estrelas
+     * continuam a ser SVG na cena, e não são o logo.
+     */
+    const logo = container.querySelector('svg[viewBox="0 0 40 40"]')
 
-    // `currentColor` não fixa a cor: o SVG herda-a do texto que o rodeia,
-    // e muda quando o token da cor mudar.
-    expect(logo?.innerHTML).toContain('currentColor')
+    expect(logo).toBeNull()
   })
 })
 
@@ -257,7 +266,7 @@ describe('canalização de conteúdo com dados de teste completos', () => {
     expect(image?.getAttribute('src')).not.toBe('')
   })
 
-  it('apresenta o nome, a função e o resumo na secção inicial', async () => {
+  it('apresenta o nome e o resumo na secção inicial', async () => {
     await renderApp('/')
 
     const home = screen.getByRole('region', { name: profileFixture.name })
@@ -267,7 +276,6 @@ describe('canalização de conteúdo com dados de teste completos', () => {
     expect(
       within(home).getByRole('heading', { level: 1, name: profileFixture.name }),
     ).toBeInTheDocument()
-    expect(within(home).getByText(profileFixture.role)).toBeInTheDocument()
     expect(within(home).getByText(profileFixture.summary)).toBeInTheDocument()
     expect(projectsLink).toHaveAttribute('href', '/projetos')
     expect(contactLink).toHaveAttribute('href', '/contato')
@@ -1187,6 +1195,7 @@ describe('dados de teste das fixtures', () => {
       profileFixture.name,
       profileFixture.role,
       profileFixture.summary,
+      ...(profileFixture.about ?? []),
       profileFixture.photoUrl,
       profileFixture.location,
       ...profileFixture.social.flatMap((channel) => [channel.label, channel.url]),
@@ -1259,7 +1268,7 @@ describe('conteúdo real', () => {
   it('não tem marcadores em nenhuma das seis listas', async () => {
     const { profile, projects, skillGroups, games, articles, experiments } =
       await importRealContent()
-    const values: string[] = [profile.name, profile.role, profile.summary]
+    const values: string[] = [profile.name, profile.role, profile.summary, ...(profile.about ?? [])]
 
     for (const project of projects) {
       values.push(project.title, project.description, ...project.technologies)

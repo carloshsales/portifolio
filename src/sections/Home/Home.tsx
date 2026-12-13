@@ -1,11 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import { profile } from '../../data/profile'
 import { projects } from '../../data/projects'
-import { DriftLines } from '../../components/DriftLines'
 import { IllustrationFrame } from '../../components/IllustrationFrame'
 import { Section } from '../../components/Section'
 import { SkillRail } from '../../components/SkillRail'
-import { Starfield } from '../../components/Starfield'
 import styles from './Home.module.css'
 
 export function Home() {
@@ -20,13 +18,12 @@ export function Home() {
      * A secção `#inicio` é a identidade da landing, e por isso o seu
      * título é o `h1` da página. A secção 13.2 de `design.md` exige um
      * único `h1` por página, e este é esse.
+     *
+     * O título não é desenhado: a identidade é o conteúdo, e o `h1`
+     * continua a nomear a página para quem a percorre com um leitor de
+     * ecrã.
      */
-    <Section id="inicio" title={title} subtitle={profile.role} headingLevel={1}>
-      <div className={styles.scene} aria-hidden="true">
-        <Starfield />
-        <DriftLines />
-      </div>
-
+    <Section id="inicio" title={title} headingLevel={1} hideTitle flushTop>
       <div className={styles.hero}>
         <IllustrationFrame className={styles.illustration} />
 

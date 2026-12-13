@@ -6,6 +6,10 @@ export const profile: Profile = {
   role: 'Desenvolvedora Frontend',
   summary:
     'Desenvolvo interfaces web acessíveis e rápidas, com foco em componentes reutilizáveis e em testes automatizados.',
+  about: [
+    'Sou desenvolvedora frontend e gosto de construir interfaces claras e acessíveis, com atenção aos detalhes e à experiência de quem usa.',
+    'Também estudo testes automatizados e arquitetura de componentes, e procuro aplicar essas práticas em projetos reais.',
+  ],
   photoUrl: '/images/foto-perfil.jpg',
   location: 'Curitiba, Brasil',
   social: [

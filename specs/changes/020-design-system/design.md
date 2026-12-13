@@ -59,7 +59,7 @@ pt-BR, e o comportamento responsivo é proposto na secção 11.
 | Margem lateral | 72 px |
 | Barra superior | texto em y=54; altura de maiúsculas 16 px |
 | Navegação lateral | x=72; primeiro item em y=383; passo de 90 px; cap 31–33 px |
-| Ilustração | forma circular de ~700 px, com anel lima deslocado |
+| Ilustração | forma circular de ~700 px, com anel lima deslocado — abandonedado; a ilustração entra sem moldura |
 | Coluna de habilidades | x=1088; largura 280 px; régua lima de 280 × 2 px |
 | Título de secção | x=73, y=179; cap 31 px; lima |
 | Média de projecto | 756 × 492 px, em (72, 260) |
@@ -180,7 +180,7 @@ A escala base é de 4 px, herdada do projecto:
 | Token | Valor | Uso |
 |---|---|---|
 | `--radius-none` | `0` | cartões, botões, etiquetas e selos |
-| `--radius-circle` | `50%` | ilustração e avatar |
+| `--radius-circle` | `50%` | avatar |
 | `--surface-radius` | `0` | superfícies |
 | `--surface-border` | `1px solid var(--color-border)` | superfícies |
 | `--surface-shadow` | `none` | superfícies |
@@ -190,7 +190,7 @@ A escala base é de 4 px, herdada do projecto:
 | `--rule-thickness` | `1px` | divisórias |
 | `--rule-thickness-strong` | `2px` | régua de título |
 
-Não há `border-radius` fora do círculo da ilustração e do avatar.
+Não há `border-radius` fora do círculo do avatar.
 
 ### 4.5 Movimento
 
@@ -255,11 +255,11 @@ Tokens de layout:
 │ INÍCIO   CONTATO   SOBRE MIM        CARLOS HENRIQUE          │
 │                                        ● Online              │
 │                                                              │
-│  INÍCIO          ╭──────────────╮        HABILIDADES         │
+│  INÍCIO          ┌──────────────┐        HABILIDADES         │
 │  PROJETOS        │              │        ───────────────     │
 │  JOGOS           │  ilustração  │        TypeScript          │
-│  ARTIGOS         │   circular   │        React               │
-│  EXPERIMENTOS    ╰──────────────╯        ...                 │
+│  ARTIGOS         │  rectangular │        React               │
+│  EXPERIMENTOS    └──────────────┘        ...                 │
 │                                                              │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -270,6 +270,7 @@ Tokens de layout:
 - A ilustração pode exceder a altura da secção; o `overflow` é controlado pelo
   `main`, não pela página.
 - A coluna de habilidades acompanha a ilustração no desktop.
+- A secção `#inicio` encosta ao topo da área de conteúdo, com margem mínima.
 
 ### 5.3 Estrutura das secções
 
@@ -384,8 +385,11 @@ O redireccionamento usa o router, sem recarregar o documento.
 
 - Título `HABILIDADES` em 28 px.
 - Régua de 280 × 2 px.
-- Lista de nomes em New Amsterdam 20 px, caixa alta, passo de 40 px, sem
+- Lista de nomes em New Amsterdam 14 px, caixa alta, passo de 32 px, sem
   divisórias.
+- A lista ocupa duas colunas e não tem rolagem: todos os nomes ficam
+  visíveis, sem altura máxima nem área de scroll. No mobile, abaixo de
+  768 px, a lista passa a uma coluna.
 - A lista vem de `skillGroups` em `src/data/skills.ts`, achatada por ordem de
   grupo.
 - **Vazio**: `EmptyState` com estrela e texto `Habilidades por preencher`.
@@ -453,26 +457,45 @@ O redireccionamento usa o router, sem recarregar o documento.
 - Campo com 40 a 60 estrelas no desktop e 20 no mobile.
 - Posições determinísticas, definidas em código, e não `Math.random()` no
   render.
-- **Cintilação**: opacidade 0.2 → 0.9, 3–6 s, `ease-in-out`, alternada.
-- **Deriva**: 120 s, deslocação máxima de 12 px.
-- **Reduced motion**: estáticas, opacidade 0.6.
+- **Cintilação**: opacidade 0.04 → 0.55, 4–7 s, `alternate`, com a escala
+  a acompanhar o brilho. O tecto é discreto de propósito: o fundo destaca a
+  página sem competir com o texto.
+- **Reduced motion**: estáticas, opacidade 0.4.
 
 ### 7.14 `DriftLines`
 
-- Três a cinco caminhos SVG, traço de 1 px em `--color-accent` com 35% de
-  opacidade.
-- Movimento por `transform`, entre 60 e 120 s, linear, alternado.
+- Quatro caminhos SVG, traço de 1 px em `--color-accent` com 18% a 38% de
+  opacidade, e `--color-text` nos traços attenuated.
+- Cada caminho é uma onda horizontal que se repete com um período fixo, e
+  é mais largo do que o ecrã por um período inteiro: a linha atravessa o
+  ecrã de ponta a ponta, e não fica presa à secção que a contém.
+- **Movimento**: o traço desloca-se um período ao longo do ciclo
+  (`transform`, 100–140 s, linear) e o grupo sobe e desce (amplitude
+  própria de cada linha, `ease-in-out`, alternado). Como o traço é mais
+  largo do que o ecrã, a repetição é exacta e o deslocamento nunca se vê.
 - `aria-hidden="true"` e `pointer-events: none`.
 - **Reduced motion**: estáticas.
 - Pausa quando a secção está fora do ecrã.
 
+### 7.14.1 `Background`
+
+- Camada fixa de ecrã inteiro, montada pelo layout raiz e só na landing.
+- Vive por fora da área de conteúdo que rola, e por isso acompanha o
+  scroll: um parallax limitado a 35% do deslocamento, e a uma fração da
+  altura da janela.
+- Como a barra superior e a navegação lateral não têm fundo próprio, o
+  desenho passa por baixo delas.
+- As estrelas ficam na camada, e as linhas numa cena mais alta do que a
+  camada, para que o parallax nunca deixe a zona de baixo vazia.
+
 ### 7.15 `IllustrationFrame`
 
-- Círculo de ~700 px no desktop, com anel lima deslocado 12 px.
+- A ilustração entra sem moldura: sem círculo, sem anel e sem fundo.
 - A ilustração é um SVG fornecido pelo utilizador.
 - `alt` obrigatório; se a ilustração for decorativa, `alt=""` e `aria-hidden`.
-- `object-fit: contain`; sem raio no SVG, o recorte é do frame.
-- **Mobile**: 70vw, máximo de 420 px.
+- `object-fit: contain`; sem `border-radius` e sem `overflow: hidden`, para
+  que a proporção original do SVG seja preservada.
+- **Desktop**: 700 px de largura. **Mobile**: 70vw, máximo de 420 px.
 
 ### 7.16 `CatalogSection`
 
@@ -603,9 +626,9 @@ A referência é desktop. Esta proposta define o que acontece abaixo disso.
 ├────────────────────────────────────────────┤
 │ INÍCIO · PROJETOS · JOGOS · ARTIGOS · ...  │  faixa horizontal
 │                                            │
-│           ╭──────────────╮                 │
+│           ┌──────────────┐                 │
 │           │  ilustração  │                 │
-│           ╰──────────────╯                 │
+│           └──────────────┘                 │
 │                                            │
 │ HABILIDADES        TypeScript   React      │
 │                    CSS Modules  ...        │
@@ -625,9 +648,9 @@ A referência é desktop. Esta proposta define o que acontece abaixo disso.
 ┌──────────────────────────────┐
 │ CARLOS HENRIQUE      ≡ Menu  │
 ├──────────────────────────────┤
-│        ╭────────────╮        │
+│        ┌────────────┐        │
 │        │ ilustração │        │
-│        ╰────────────╯        │
+│        └────────────┘        │
 │                              │
 │ INÍCIO                       │
 │ PROJETOS                     │
@@ -741,7 +764,7 @@ O lima nunca é usado como fundo de texto claro. Quando é fundo, o texto é
 4. **Primitivas** — botão, etiqueta, cartão, selo, média, estado vazio, cada um
    com `default`, `hover`, `focus`, `active` e `disabled`.
 5. **Navegação** — barra superior, navegação lateral e menu móvel.
-6. **Movimento** — amostra de linhas e estrelas, com botão para alternar a
+6. **Movimento** — amostra do fundo decorativo, com botão para alternar a
    versão estática.
 7. **Acessibilidade** — contrastes, foco, alvos e `reduced motion`.
 8. **Tokens** — tabela completa, com nome e valor.

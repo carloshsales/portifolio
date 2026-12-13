@@ -110,8 +110,9 @@ redireccionar para a âncora correspondente da landing page.
 ### 4.2 Landing page
 
 Cada secção ocupa pelo menos a altura do ecrã e tem uma composição própria. A
-secção inicial apresenta a ilustração circular, a identidade e a lista de
-habilidades. A secção de projectos segue a referência enviada: título a 48 px,
+secção inicial apresenta a ilustração sem moldura, a identidade e a lista de
+habilidades, e encosta ao topo da página com margem mínima. A secção de
+projectos segue a referência enviada: título a 48 px,
 bloco de imagem com 756 × 492 px e selo quadrado de 148 × 148 px com contorno
 lima.
 

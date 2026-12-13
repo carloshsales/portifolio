@@ -26,12 +26,10 @@ const HARD_SKILL_NAMES = [
   'Husky',
   'Node.js',
   'Spec-Driven Design',
-  'Orquestração de agentes',
-  'Desenvolvimento Assistido por IA',
+  'Agent Orchestration',
+  'AI-Assisted Development',
   'PostgreSQL',
 ] as const
-
-const VISIBLE_ROWS = 8
 
 function readHardSkills(): string[] {
   const names = new Set<string>()
@@ -47,7 +45,6 @@ function readHardSkills(): string[] {
 
 export function SkillRail({ className }: SkillRailProps) {
   const skills = readHardSkills()
-  const hasOverflow = skills.length > VISIBLE_ROWS * 2
 
   return (
     <aside
@@ -60,20 +57,13 @@ export function SkillRail({ className }: SkillRailProps) {
       {skills.length === 0 ? (
         <EmptyState />
       ) : (
-        <div
-          className={styles.viewport}
-          data-overflow={hasOverflow ? 'true' : 'false'}
-          tabIndex={hasOverflow ? 0 : undefined}
-          aria-label={hasOverflow ? 'Lista de hard skills' : undefined}
-        >
-          <ul className={styles.list} role="list">
-            {skills.map((name) => (
-              <li key={name} className={styles.item}>
-                {name}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className={styles.list} role="list">
+          {skills.map((name) => (
+            <li key={name} className={styles.item}>
+              {name}
+            </li>
+          ))}
+        </ul>
       )}
     </aside>
   )

@@ -1,22 +1,31 @@
 .field {
   position: absolute;
   inset: 0;
-  z-index: var(--z-background);
   pointer-events: none;
   overflow: hidden;
   color: var(--color-star);
 }
 
+/*
+ * A estrela.
+ *
+ * O brilho é a única animação do elemento, e é feita com `opacity` e
+ * `transform`, os dois propriedades compostas pelo navegador.
+ *
+ * A escala acompanha o brilho: uma estrela apagada é também uma estrela
+ * mais pequena, e o brilho crescido devolve-lhe o tamanho. O resultado é
+ * um pulso e não um acender e apagar.
+ */
 .star {
   position: absolute;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transform: translate3d(0, 0, 0);
-  animation-name: twinkle, drift;
-  animation-timing-function: ease-in-out, linear;
-  animation-iteration-count: infinite, infinite;
-  animation-direction: alternate, alternate;
+  animation-name: twinkle;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
   will-change: transform, opacity;
 }
 
@@ -24,37 +33,35 @@
   animation-play-state: paused;
 }
 
+/*
+ * O brilho.
+ *
+ * A estrela sobe de quase apagada até um máximo discreto, e volta. O
+ * piso é 0.03 — presente, mas quase invisível — e o tecto é 0.18, que
+ * destaca a página sem competir com o texto.
+ *
+ * A variação de escala também é curta, para que a estrela pulse sem
+ * chamar mais atenção do que o conteúdo.
+ */
 @keyframes twinkle {
   0% {
-    opacity: 0.2;
+    opacity: 0.03;
     transform: translate3d(0, 0, 0) scale(0.92);
   }
 
+  45% {
+    opacity: 0.1;
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
+
   100% {
-    opacity: 0.9;
+    opacity: 0.18;
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes drift {
-  0% {
-    margin-left: 0;
-    margin-top: 0;
-  }
-
-  50% {
-    margin-left: 6px;
-    margin-top: -4px;
-  }
-
-  100% {
-    margin-left: -6px;
-    margin-top: 6px;
-  }
-}
-
 @media (max-width: 767px) {
-  .star:nth-child(n + 21) {
+  .star:nth-child(n + 17) {
     display: none;
   }
 }
@@ -62,6 +69,6 @@
 @media (prefers-reduced-motion: reduce) {
   .star {
     animation: none;
-    opacity: 0.6;
+    opacity: 0.16;
   }
 }

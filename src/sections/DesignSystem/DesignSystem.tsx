@@ -1,13 +1,12 @@
 import { useState } from 'react'
+import { Background } from '../../components/Background'
 import { BadgeSquare } from '../../components/BadgeSquare'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { CatalogSample, CatalogSection } from '../../components/CatalogSection'
 import { Chip } from '../../components/Chip'
-import { DriftLines } from '../../components/DriftLines'
 import { EmptyState } from '../../components/EmptyState'
 import { MediaFrame } from '../../components/MediaFrame'
-import { Starfield } from '../../components/Starfield'
 import globalsCss from '../../styles/globals.css?raw'
 import comumCss from '../../styles/themes/comum.css?raw'
 import tokensCss from '../../styles/tokens.css?raw'
@@ -551,8 +550,7 @@ export function DesignSystem() {
         </div>
 
         <div className={styles.motionStage} data-paused={isPaused ? 'true' : 'false'}>
-          <DriftLines className={styles.motionSample} />
-          <Starfield className={styles.motionSample} />
+          <Background className={styles.motionSample} />
         </div>
       </CatalogSection>
 

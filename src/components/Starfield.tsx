@@ -7,73 +7,63 @@ interface Star {
   size: number
   delay: number
   duration: number
-  opacity: number
 }
 
+/**
+ * As estrelas do fundo.
+ *
+ * As posições são percentagens da camada, e não pixels: a camada é de
+ * ecrã inteiro, e as estrelas têm de manter a sua distribuição em
+ * qualquer viewport.
+ *
+ * A duração do brilho é longa — de 7 s a 10 s — e cada estrela tem a
+ * sua. É o que faz o campo brilhar por vagas, e não em uníssono.
+ *
+ * São menos estrelas do que a primeira composição da cena: o campo fica
+ * presente sem transformar o fundo num céu carregado.
+ */
 const STARS: Star[] = [
-  { x: 4, y: 8, size: 8, delay: 0.2, duration: 3.2, opacity: 0.7 },
-  { x: 12, y: 18, size: 12, delay: 1.1, duration: 4.8, opacity: 0.5 },
-  { x: 18, y: 6, size: 8, delay: 2.4, duration: 3.6, opacity: 0.8 },
-  { x: 26, y: 22, size: 20, delay: 0.6, duration: 5.4, opacity: 0.45 },
-  { x: 33, y: 10, size: 8, delay: 3.1, duration: 4.1, opacity: 0.6 },
-  { x: 41, y: 16, size: 12, delay: 1.8, duration: 3.8, opacity: 0.75 },
-  { x: 48, y: 4, size: 36, delay: 0.9, duration: 5.8, opacity: 0.35 },
-  { x: 56, y: 20, size: 8, delay: 2.9, duration: 4.4, opacity: 0.65 },
-  { x: 63, y: 12, size: 12, delay: 1.4, duration: 3.3, opacity: 0.55 },
-  { x: 71, y: 26, size: 8, delay: 0.3, duration: 5.1, opacity: 0.7 },
-  { x: 78, y: 7, size: 20, delay: 2.2, duration: 4.9, opacity: 0.4 },
-  { x: 85, y: 18, size: 8, delay: 3.6, duration: 3.5, opacity: 0.8 },
-  { x: 92, y: 10, size: 12, delay: 1.0, duration: 4.6, opacity: 0.6 },
-  { x: 7, y: 34, size: 12, delay: 2.7, duration: 5.2, opacity: 0.5 },
-  { x: 15, y: 44, size: 8, delay: 0.5, duration: 3.9, opacity: 0.75 },
-  { x: 23, y: 38, size: 20, delay: 1.9, duration: 4.7, opacity: 0.35 },
-  { x: 31, y: 48, size: 8, delay: 3.3, duration: 3.4, opacity: 0.65 },
-  { x: 39, y: 32, size: 12, delay: 0.8, duration: 5.6, opacity: 0.55 },
-  { x: 47, y: 42, size: 8, delay: 2.1, duration: 4.2, opacity: 0.7 },
-  { x: 54, y: 36, size: 36, delay: 1.6, duration: 6.0, opacity: 0.3 },
-  { x: 62, y: 46, size: 8, delay: 3.8, duration: 3.7, opacity: 0.8 },
-  { x: 69, y: 30, size: 12, delay: 0.1, duration: 4.5, opacity: 0.6 },
-  { x: 76, y: 40, size: 8, delay: 2.5, duration: 5.0, opacity: 0.5 },
-  { x: 84, y: 34, size: 20, delay: 1.3, duration: 3.6, opacity: 0.45 },
-  { x: 91, y: 48, size: 8, delay: 3.0, duration: 4.8, opacity: 0.7 },
-  { x: 5, y: 58, size: 8, delay: 1.7, duration: 4.3, opacity: 0.6 },
-  { x: 13, y: 66, size: 12, delay: 0.4, duration: 5.5, opacity: 0.5 },
-  { x: 21, y: 54, size: 8, delay: 2.8, duration: 3.8, opacity: 0.75 },
-  { x: 29, y: 72, size: 20, delay: 1.2, duration: 4.9, opacity: 0.4 },
-  { x: 37, y: 60, size: 8, delay: 3.4, duration: 3.2, opacity: 0.65 },
-  { x: 45, y: 68, size: 12, delay: 0.7, duration: 5.3, opacity: 0.55 },
-  { x: 53, y: 56, size: 8, delay: 2.0, duration: 4.0, opacity: 0.7 },
-  { x: 61, y: 74, size: 36, delay: 1.5, duration: 5.9, opacity: 0.3 },
-  { x: 68, y: 62, size: 8, delay: 3.7, duration: 3.5, opacity: 0.8 },
-  { x: 75, y: 70, size: 12, delay: 0.2, duration: 4.6, opacity: 0.6 },
-  { x: 83, y: 58, size: 8, delay: 2.6, duration: 5.1, opacity: 0.5 },
-  { x: 90, y: 66, size: 20, delay: 1.1, duration: 3.9, opacity: 0.45 },
-  { x: 9, y: 82, size: 12, delay: 3.2, duration: 4.4, opacity: 0.55 },
-  { x: 17, y: 90, size: 8, delay: 0.6, duration: 5.7, opacity: 0.7 },
-  { x: 25, y: 78, size: 8, delay: 2.3, duration: 3.6, opacity: 0.65 },
-  { x: 34, y: 86, size: 20, delay: 1.8, duration: 4.8, opacity: 0.4 },
-  { x: 42, y: 94, size: 8, delay: 3.9, duration: 3.3, opacity: 0.75 },
-  { x: 50, y: 80, size: 12, delay: 0.9, duration: 5.4, opacity: 0.5 },
-  { x: 58, y: 88, size: 8, delay: 2.4, duration: 4.1, opacity: 0.7 },
-  { x: 66, y: 92, size: 36, delay: 1.0, duration: 6.0, opacity: 0.28 },
-  { x: 74, y: 84, size: 8, delay: 3.5, duration: 3.7, opacity: 0.8 },
-  { x: 82, y: 96, size: 12, delay: 0.3, duration: 4.7, opacity: 0.6 },
-  { x: 89, y: 86, size: 8, delay: 2.1, duration: 5.2, opacity: 0.55 },
-  { x: 96, y: 92, size: 20, delay: 1.4, duration: 4.0, opacity: 0.45 },
-  { x: 2, y: 24, size: 8, delay: 2.9, duration: 3.4, opacity: 0.6 },
-  { x: 10, y: 52, size: 12, delay: 1.6, duration: 5.0, opacity: 0.5 },
-  { x: 20, y: 96, size: 8, delay: 0.8, duration: 4.2, opacity: 0.7 },
-  { x: 36, y: 2, size: 12, delay: 3.3, duration: 3.8, opacity: 0.55 },
-  { x: 52, y: 28, size: 8, delay: 1.9, duration: 5.5, opacity: 0.65 },
-  { x: 64, y: 52, size: 20, delay: 0.5, duration: 4.6, opacity: 0.35 },
-  { x: 72, y: 14, size: 8, delay: 2.7, duration: 3.1, opacity: 0.75 },
-  { x: 86, y: 44, size: 12, delay: 1.2, duration: 5.8, opacity: 0.5 },
-  { x: 94, y: 74, size: 8, delay: 3.6, duration: 4.3, opacity: 0.7 },
-  { x: 44, y: 76, size: 12, delay: 0.0, duration: 3.9, opacity: 0.55 },
-  { x: 28, y: 14, size: 8, delay: 2.2, duration: 5.3, opacity: 0.6 },
+  { x: 6, y: 9, size: 8, delay: 0.4, duration: 7.2 },
+  { x: 17, y: 5, size: 12, delay: 2.6, duration: 8.4 },
+  { x: 29, y: 14, size: 8, delay: 1.2, duration: 7.8 },
+  { x: 42, y: 7, size: 20, delay: 3.4, duration: 9.1 },
+  { x: 55, y: 18, size: 8, delay: 0.7, duration: 7.5 },
+  { x: 68, y: 6, size: 12, delay: 2.1, duration: 8.8 },
+  { x: 79, y: 15, size: 8, delay: 3.8, duration: 7.1 },
+  { x: 91, y: 8, size: 12, delay: 1.6, duration: 8.2 },
+  { x: 10, y: 28, size: 8, delay: 2.9, duration: 9.4 },
+  { x: 24, y: 24, size: 12, delay: 0.9, duration: 7.6 },
+  { x: 37, y: 31, size: 8, delay: 3.1, duration: 8.6 },
+  { x: 52, y: 26, size: 36, delay: 1.9, duration: 10.2 },
+  { x: 64, y: 34, size: 8, delay: 0.3, duration: 7.9 },
+  { x: 77, y: 28, size: 12, delay: 2.4, duration: 8.9 },
+  { x: 89, y: 36, size: 8, delay: 3.6, duration: 7.3 },
+  { x: 5, y: 46, size: 12, delay: 1.4, duration: 9.6 },
+  { x: 19, y: 52, size: 8, delay: 2.8, duration: 7.4 },
+  { x: 33, y: 45, size: 20, delay: 0.6, duration: 8.1 },
+  { x: 46, y: 54, size: 8, delay: 3.3, duration: 9.2 },
+  { x: 60, y: 48, size: 12, delay: 1.1, duration: 7.7 },
+  { x: 73, y: 55, size: 8, delay: 2.2, duration: 8.5 },
+  { x: 85, y: 47, size: 12, delay: 3.9, duration: 9.8 },
+  { x: 94, y: 56, size: 8, delay: 0.5, duration: 7.2 },
+  { x: 8, y: 63, size: 8, delay: 2.7, duration: 8.3 },
+  { x: 21, y: 70, size: 12, delay: 1.8, duration: 9.5 },
+  { x: 35, y: 62, size: 8, delay: 0.2, duration: 7.5 },
+  { x: 49, y: 72, size: 20, delay: 3.5, duration: 8.7 },
+  { x: 63, y: 65, size: 8, delay: 1.3, duration: 7.1 },
+  { x: 76, y: 74, size: 12, delay: 2.5, duration: 9.3 },
+  { x: 88, y: 67, size: 8, delay: 0.8, duration: 8 },
+  { x: 4, y: 80, size: 12, delay: 3.2, duration: 7.6 },
+  { x: 16, y: 92, size: 8, delay: 1.5, duration: 9 },
+  { x: 30, y: 84, size: 12, delay: 2, duration: 7.4 },
+  { x: 44, y: 95, size: 8, delay: 0.4, duration: 8.4 },
+  { x: 58, y: 86, size: 20, delay: 3.7, duration: 9.7 },
+  { x: 71, y: 94, size: 8, delay: 1, duration: 7.8 },
+  { x: 84, y: 88, size: 12, delay: 2.3, duration: 8.6 },
+  { x: 96, y: 96, size: 8, delay: 3, duration: 7.3 },
 ]
 
-function StarShape({ size }: { size: number }) {
+export function StarShape({ size }: { size: number }) {
   const half = size / 2
   const inner = size * 0.18
 
@@ -144,9 +134,8 @@ export function Starfield({ className }: StarfieldProps) {
             top: `${star.y}%`,
             width: `${star.size}px`,
             height: `${star.size}px`,
-            opacity: star.opacity,
-            animationDuration: `${star.duration}s, ${120 + (index % 5) * 6}s`,
-            animationDelay: `${star.delay}s, ${-(index * 1.7)}s`,
+            animationDuration: `${star.duration}s`,
+            animationDelay: `${star.delay}s`,
           }}
         >
           <StarShape size={star.size} />

@@ -8,7 +8,7 @@ O conteúdo vive em `src/content/`. Os componentes nunca são editados para intr
 
 | Ficheiro | Secção do portfólio | Tipo |
 |---|---|---|
-| `src/content/profile.ts` | Início e barra lateral | Identidade, apresentação e contactos |
+| `src/content/profile.ts` | Início, barra lateral e Sobre mim | Identidade, apresentação e contactos |
 | `src/content/projects.ts` | Projetos | Lista de projetos |
 | `src/content/skills.ts` | Habilidades | Grupos de habilidades |
 | `src/content/games.ts` | Jogos | Lista de jogos e protótipos |
@@ -25,6 +25,7 @@ O conteúdo vive em `src/content/`. Os componentes nunca são editados para intr
 | `name` | Sim | Nome como quer que apareça no portfólio e na barra lateral. | `'Carlos Henrique'` |
 | `role` | Sim | Função ou área profissional. Curto, sem adjectivos. | `'Desenvolvedor Frontend'` |
 | `summary` | Sim |Apresentação breve: o que faz, o que valoriza no trabalho. 2 a 4 frases. | `'Desenvolvedor frontend com foco em interfaces acessíveis e rápidas.'` |
+| `about` | Não | Apresentação longa da página "Sobre mim", dividida em parágrafos. A última entrada é a frase de encerramento, apresentada com ênfase. Quando vazio, a página usa o `summary`. | `['Primeiro parágrafo.', 'Segundo parágrafo.']` |
 | `photoUrl` | Sim | Caminho da fotografia dentro de `public/`. | `'/images/foto-perfil.jpg'` |
 | `location` | Não | Localidade. Não é exibida enquanto vazia. | `'Braga, Portugal'` |
 | `social` | Sim | Canais de contacto. Ver secção 3. | — |

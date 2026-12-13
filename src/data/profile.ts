@@ -29,9 +29,20 @@ function normalizeSocialLink(link: SocialLink): SocialLink | undefined {
   return { label, url, icon: link.icon }
 }
 
+function normalizeAbout(paragraphs: string[] | undefined): string[] {
+  if (!Array.isArray(paragraphs)) {
+    return []
+  }
+
+  return paragraphs
+    .map(normalizeText)
+    .filter((paragraph): paragraph is string => paragraph !== undefined)
+}
+
 function normalizeProfile(data: Profile): Profile {
   return {
     ...data,
+    about: normalizeAbout(data.about),
     social: data.social
       .map(normalizeSocialLink)
       .filter((link): link is SocialLink => link !== undefined),
@@ -52,9 +63,10 @@ function readProfile(): Profile {
 }
 
 // Ponto de importação estável para o perfil.
-// Normaliza o conteúdo e remove contactos sem rótulo ou sem URL válida. As URLs válidas
-// começam por https:// ou http:// seguidos de um host, e o canal de email aceita também
-// mailto: seguido de um endereço. O protocolo não distingue maiúsculas de minúsculas.
-// Em ambiente de teste end-to-end, permite injetar um perfil através de
-// `window.__PORTFOLIO_PROFILE__` sem alterar `src/content/profile.ts`.
+// Normaliza o conteúdo, apara os parágrafos de apresentação e remove contactos sem
+// rótulo ou sem URL válida. As URLs válidas começam por https:// ou http:// seguidos
+// de um host, e o canal de email aceita também mailto: seguido de um endereço. O
+// protocolo não distingue maiúsculas de minúsculas. Em ambiente de teste end-to-end,
+// permite injetar um perfil através de `window.__PORTFOLIO_PROFILE__` sem alterar
+// `src/content/profile.ts`.
 export const profile: Profile = readProfile()

@@ -7,10 +7,17 @@ interface PageRoute {
   label: string
   heading?: string
   headingLevel?: 1 | 2
+  /**
+   * O título está escondido da vista.
+   *
+   * A tela inicial não mostra título: o `h1` continua na árvore de
+   * acessibilidade, mas não é desenhado.
+   */
+  hiddenHeading?: boolean
 }
 
 const PAGES: readonly PageRoute[] = [
-  { path: '/', id: 'inicio', label: 'INÍCIO', headingLevel: 1 },
+  { path: '/', id: 'inicio', label: 'INÍCIO', headingLevel: 1, hiddenHeading: true },
   { path: '/contato', id: 'contato', label: 'CONTATO', heading: 'Contato', headingLevel: 1 },
   {
     path: '/sobre-mim',
@@ -109,9 +116,19 @@ for (const route of PAGES) {
     const headingId = (await heading.getAttribute('id')) ?? ''
 
     await expect(heading).toHaveCount(1)
-    await expect(heading).toBeVisible()
     await expect(heading).not.toHaveText('')
     await expect(section).toHaveAttribute('aria-labelledby', headingId)
+
+    if (route.hiddenHeading === true) {
+      /*
+       * O título está escondido da vista, mas continua a nomear a
+       * secção para a acessibilidade.
+       */
+      await expect(heading).toBeHidden()
+      await expect(heading).toHaveText(/\S/)
+    } else {
+      await expect(heading).toBeVisible()
+    }
 
     if (route.heading !== undefined) {
       await expect(heading).toHaveText(route.heading)
@@ -137,7 +154,11 @@ for (const route of REDIRECTS) {
 
     const heading = page.locator('main section#inicio h1')
 
-    await expect(heading).toBeVisible()
+    /*
+     * O `h1` da tela inicial está escondido da vista, mas continua a
+     * nomear a secção.
+     */
+    await expect(heading).toBeHidden()
     await expect(heading).not.toHaveText('')
 
     const current = navigation(page).locator('a[aria-current="page"]')
@@ -349,6 +370,39 @@ test('o rail de hard skills mostra os nomes no herói', async ({ page }) => {
   await expect(rail.getByRole('listitem')).toHaveCount(16)
   await expect(rail.getByRole('listitem').first()).toHaveText('TypeScript')
   await expect(rail.getByRole('listitem').nth(15)).toHaveText('PostgreSQL')
+})
+
+test('o rail de hard skills não tem estrelas acima do título', async ({ page }) => {
+  await page.goto('/')
+
+  const rail = page.getByRole('complementary', { name: 'Hard skills' })
+
+  /*
+   * As estrelas ficam na camada de fundo decorativo, e não no rail: o
+   * rail não desenha nenhum SVG.
+   */
+  await expect(rail.locator('svg')).toHaveCount(0)
+})
+
+test('o rail de hard skills usa duas colunas sem rolagem', async ({ page }) => {
+  await page.goto('/')
+
+  const rail = page.getByRole('complementary', { name: 'Hard skills' })
+
+  const layout = await rail.locator('ul').evaluate((element) => {
+    const styles = window.getComputedStyle(element)
+
+    return {
+      columns: styles.gridTemplateColumns.split(' ').length,
+      overflowY: styles.overflowY,
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+    }
+  })
+
+  expect(layout.columns).toBe(2)
+  expect(layout.overflowY).toBe('visible')
+  expect(layout.scrollHeight).toBeLessThanOrEqual(layout.clientHeight)
 })
 
 test('clicar num item do menu muda de página sem deslocar o documento', async ({ page }) => {

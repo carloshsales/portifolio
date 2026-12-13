@@ -12,7 +12,6 @@
   z-index: var(--z-content);
   width: var(--layout-sidenav-width);
   padding: var(--space-12) var(--space-6);
-  overflow-y: auto;
 }
 
 /*

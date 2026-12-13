@@ -1,4 +1,5 @@
 import { Outlet, createRootRoute, useRouterState } from '@tanstack/react-router'
+import { Background } from '../components/Background'
 import { SideNav } from '../components/SideNav'
 import { SiteHeader } from '../components/SiteHeader'
 import styles from './__root.module.css'
@@ -13,6 +14,16 @@ function RootLayout() {
       <a href="#conteudo" className={styles.skipLink}>
         Saltar para o conteúdo
       </a>
+
+      {/*
+       * O fundo decorativo só existe na landing.
+       *
+       * Vive por fora da área de conteúdo que rola, e por isso acompanha
+       * o scroll em vez de ser arrastado com a secção. Como a barra
+       * superior e a navegação lateral não têm fundo próprio, o desenho
+       * passa por baixo delas.
+       */}
+      {isLanding ? <Background /> : null}
 
       <SiteHeader />
 

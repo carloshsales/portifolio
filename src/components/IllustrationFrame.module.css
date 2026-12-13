@@ -1,44 +1,24 @@
 /*
- * Moldura circular da ilustração do herói.
+ * A ilustração do herói, sem moldura.
  *
- * O círculo recorta a ilustração e o anel lima fica deslocado 12 px,
- * como medido na referência. O tamanho é ~700 px no desktop e 70vw com
- * máximo de 420 px no mobile.
+ * A ilustração entra como imagem, sem recorte e sem fundo: o SVG fornecido
+ * já define a sua própria composição, e o enquadramento rectangular
+ * respeita a proporção original do ficheiro.
+ *
+ * O tamanho é ~700 px de largura no desktop e 70vw com máximo de 420 px no
+ * mobile.
  */
 
 .frame {
   position: relative;
   width: min(700px, 100%);
-  aspect-ratio: 1;
-  flex-shrink: 0;
-}
-
-.circle {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-circle);
-  overflow: hidden;
-  background: var(--color-surface);
 }
 
 .image {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.ring {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-circle);
-  border: 2px solid var(--color-accent);
-  pointer-events: none;
+  height: auto;
+  object-fit: contain;
 }
 
 @media (max-width: 767px) {
