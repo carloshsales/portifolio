@@ -1,6 +1,7 @@
 .shell {
   --layout-header-height: 4.5rem;
   --layout-margin: var(--space-5);
+  --layout-content-margin: var(--space-4);
 
   min-height: 100vh;
   padding-top: var(--layout-header-height);
@@ -47,6 +48,7 @@
   .shell {
     --layout-header-height: 6rem;
     --layout-margin: 4.5rem;
+    --layout-content-margin: 4.5rem;
 
     display: flex;
     align-items: flex-start;
@@ -54,10 +56,20 @@
 
   /*
    * A navegação lateral é fixa e vive por fora do fluxo, por isso o
-   * conteúdo começa depois da largura dela.
+   * conteúdo da landing começa depois da largura dela.
+   *
+   * A margem vale apenas para a landing. A barra superior é fixa e
+   * atravessa a largura toda do ecrã, e por isso as páginas sem
+   * navegação lateral medem a sua margem a partir da margem do ecrã,
+   * e não a partir de uma margem lateral que não existe nelas. Sem
+   * esta distinção, o conteúdo das páginas sem navegação lateral
+   * começava 240 px à direita dos links do menu.
    */
   .main {
     flex: 1;
+  }
+
+  .shell[data-landing='true'] .main {
     margin-left: var(--layout-sidenav-width);
   }
 }
@@ -65,6 +77,7 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .shell {
     --layout-margin: var(--space-6);
+    --layout-content-margin: var(--space-6);
   }
 }
 

@@ -39,10 +39,39 @@ function normalizeAbout(paragraphs: string[] | undefined): string[] {
     .filter((paragraph): paragraph is string => paragraph !== undefined)
 }
 
+function normalizeHighlights(keywords: string[] | undefined): string[] {
+  if (!Array.isArray(keywords)) {
+    return []
+  }
+
+  const seen = new Set<string>()
+  const highlights: string[] = []
+
+  for (const keyword of keywords) {
+    const text = normalizeText(keyword)
+
+    if (text === undefined) {
+      continue
+    }
+
+    const key = text.toLocaleLowerCase('pt-BR')
+
+    if (seen.has(key)) {
+      continue
+    }
+
+    seen.add(key)
+    highlights.push(text)
+  }
+
+  return highlights
+}
+
 function normalizeProfile(data: Profile): Profile {
   return {
     ...data,
     about: normalizeAbout(data.about),
+    aboutHighlights: normalizeHighlights(data.aboutHighlights),
     social: data.social
       .map(normalizeSocialLink)
       .filter((link): link is SocialLink => link !== undefined),

@@ -45,8 +45,8 @@ const SECTIONS = [
 /**
  * As oito secções do catálogo, pela ordem da secção 15.1 de `design.md`.
  *
- * A rota não entra em nenhuma navegação: a única entrada visível é a
- * ligação em `/sobre-mim`.
+ * A rota entra na barra superior, e não entra na navegação lateral: as
+ * âncoras continuam a ser as cinco secções da landing.
  */
 const CATALOG_SECTIONS = [
   'fundamentos',
@@ -168,7 +168,7 @@ for (const route of REDIRECTS) {
   })
 }
 
-test('o menu lista as três páginas pela ordem declarada', async ({ page }) => {
+test('o menu lista as páginas pela ordem declarada', async ({ page }) => {
   await page.goto('/')
 
   const links = navigation(page).locator('a')
@@ -176,7 +176,7 @@ test('o menu lista as três páginas pela ordem declarada', async ({ page }) => 
     elements.map((element) => element.getAttribute('href')),
   )
 
-  expect(hrefs).toEqual(PAGES.map((route) => route.path))
+  expect(hrefs).toEqual([...PAGES.map((route) => route.path), '/design-system'])
 })
 
 test('a landing apresenta as cinco secções, cada uma com a sua âncora', async ({ page }) => {
@@ -520,11 +520,13 @@ test('o link de salto leva o foco ao conteúdo da página atual', async ({ page 
   await expect.poll(() => new URL(page.url()).pathname).toBe('/sobre-mim')
 })
 
-test('o catálogo abre a partir de /sobre-mim e fica fora da navegação', async ({ page }) => {
+test('o catálogo abre a partir da barra superior e não entra na navegação lateral', async ({
+  page,
+}) => {
   await page.goto('/sobre-mim')
   await waitForRoute(page)
 
-  const link = page.getByRole('link', { name: 'Catálogo de componentes', exact: true })
+  const link = navigation(page).getByRole('link', { name: 'CATÁLOGO DE COMPONENTES', exact: true })
 
   await expect(link).toBeVisible()
   await link.click()
@@ -540,8 +542,18 @@ test('o catálogo abre a partir de /sobre-mim e fica fora da navegação', async
     await expect(section, `secção #${id}`).toBeVisible()
   }
 
-  await expect(navigation(page).locator('a[href="/design-system"]')).toHaveCount(0)
+  await expect(navigation(page).locator('a[href="/design-system"]')).toHaveCount(1)
   await expect(sideNavigation(page)).toHaveCount(0)
+})
+
+test('a página Sobre mim já não tem ligação ao catálogo', async ({ page }) => {
+  await page.goto('/sobre-mim')
+  await waitForRoute(page)
+
+  await expect(
+    page.getByRole('link', { name: 'Catálogo de componentes', exact: true }),
+  ).toHaveCount(0)
+  await expect(page.locator('a[href="/design-system"]')).toHaveCount(0)
 })
 
 test('o botão da secção de movimento alterna a versão estática', async ({ page }) => {

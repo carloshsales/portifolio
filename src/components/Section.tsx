@@ -29,6 +29,33 @@ interface SectionProps {
    * das secções de ecrã inteiro.
    */
   flushTop?: boolean
+  /**
+   * A largura da coluna de conteúdo.
+   *
+   * `narrow` é a omissão, e é a medida da referência de 1440 px, que a
+   * landing usa. `wide` abre a coluna para as páginas cujo conteúdo
+   * precisa de mais espaço horizontal, como a Família, onde a grelha de
+   * cartões fica com duas colunas em vez de quatro.
+   */
+  width?: 'narrow' | 'wide'
+  /**
+   * A altura mínima da secção.
+   *
+   * `viewport` é a omissão: cada secção ocupa pelo menos a altura da
+   * janela, e é o que dá a cada uma o seu próprio ecrã. `auto` deixa a
+   * secção ocupar apenas a altura do seu conteúdo, para que duas secções
+   * consecutivas partilhem o mesmo ecrã.
+   */
+  minHeight?: 'viewport' | 'auto'
+  /**
+   * Alinha a secção com a barra superior.
+   *
+   * A secção passa a usar a mesma margem lateral do menu, e a mesma
+   * medida no topo e na base. O conteúdo das páginas que não usam esta
+   * opção mantém a banda de 64 rem, que é a medida da referência de
+   * 1440 px.
+   */
+  alignWithHeader?: boolean
   children: ReactNode
 }
 
@@ -39,6 +66,9 @@ export function Section({
   headingLevel = 2,
   hideTitle = false,
   flushTop = false,
+  width = 'narrow',
+  minHeight = 'viewport',
+  alignWithHeader = false,
   children,
 }: SectionProps) {
   const titleId = `${id}-title`
@@ -50,6 +80,9 @@ export function Section({
       aria-labelledby={titleId}
       className={styles.section}
       data-flush-top={flushTop ? 'true' : undefined}
+      data-width={width}
+      data-min-height={minHeight}
+      data-align-with-header={alignWithHeader ? 'true' : undefined}
     >
       <div className={styles.inner}>
         <header className={styles.header} data-hidden={hideTitle ? 'true' : undefined}>

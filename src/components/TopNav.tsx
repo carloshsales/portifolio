@@ -5,6 +5,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'INÍCIO' },
   { to: '/contato', label: 'CONTATO' },
   { to: '/sobre-mim', label: 'SOBRE MIM' },
+  { to: '/design-system', label: 'DESIGN SYSTEM' },
 ] as const
 
 export function TopNav() {

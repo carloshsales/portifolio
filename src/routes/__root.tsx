@@ -10,7 +10,7 @@ function RootLayout() {
   })
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-landing={isLanding ? 'true' : undefined}>
       <a href="#conteudo" className={styles.skipLink}>
         Saltar para o conteúdo
       </a>

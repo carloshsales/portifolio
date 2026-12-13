@@ -1,19 +1,107 @@
 .role {
+  display: inline-block;
   margin: 0;
-  color: var(--color-text);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-accent-border);
+  color: var(--color-accent);
   font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--leading-body);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .bio {
-  max-width: 60ch;
-  margin: var(--space-4) 0 0;
+  /*
+   * A medida de leitura, por coluna.
+   *
+   * A largura em caracteres, e não em píxeis: o texto continua a ter o
+   * mesmo número de palavras por linha, qualquer que seja o tamanho do
+   * ecrã. O valor é apertado o suficiente para que a linha não Percorra
+   * mais do que o olhar percorre com facilidade.
+   *
+   * A medida pertence à coluna, e não ao bloco: é `column-width` que
+   * a define, e o bloco pode ocupar toda a largura disponível.
+   */
+  margin: var(--space-5) 0 0;
   color: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: var(--text-body-lg);
   line-height: var(--leading-body-lg);
+  /*
+   * O texto é alinhado à esquerda, e não justificado.
+   *
+   * A justificação estica os espaços entre as palavras para preencher
+   * a linha, e num texto corrido cria rios de espaço em branco, sobretudo
+   * sem hifenização. O alinhamento natural deixa a ragged edge, que é a
+   * forma de leitura mais confortável em ecrã.
+   */
+  text-align: start;
+  hyphens: auto;
+}
+
+/*
+ * As duas colunas do texto.
+ *
+ * A largura da coluna é a medida de leitura, e o número de colunas
+ * cresce com o espaço disponível: a uma coluna, o texto ocupa a
+ * largura toda e a medida deixa de ser o limite.
+ *
+ * O texto é distribuído pelas duas colunas do desktop. A medida de
+ * leitura é a que cabe em metade da largura disponível: com a margem
+ * da barra superior, a coluna larga dá 1136 px ao conteúdo no desktop
+ * de 1440 px, e a metade disso, com o intervalo entre colunas, deixa
+ * uma medida de leitura de cerca de 54 caracteres — o mesmo número de
+ * palavras por linha que a referência mede.
+ *
+ * O texto fica dentro da banda de 64 rem, que é a banda do conteúdo da
+ * landing, para que as duas páginas se alinhem pelo canto superior
+ * esquerdo.
+ *
+ * O entrelinhamento não pode ser cortado entre colunas, porque a
+ * última linha de uma coluna ficaria colada à primeira da outra.
+ */
+.columns {
+  max-width: 64rem;
+  column-width: 62ch;
+  column-gap: var(--space-10);
+  column-fill: balance;
+  orphans: 3;
+  widows: 3;
+}
+
+/*
+ * Uma coluna só.
+ *
+ * Abaixo do desktop, a largura disponível é uma coluna só, e dividir o
+ * texto em duas daria uma medida demasiado estreita para se ler. A
+ * largura volta a ser a medida de leitura, para que a linha não
+ * percorra o ecrã inteiro.
+ */
+@media (max-width: 1023px) {
+  .columns {
+    column-count: 1;
+    max-width: 62ch;
+  }
+}
+
+/*
+ * As duas colunas da página alinhada com a barra superior.
+ *
+ * A banda de 64 rem não chega para duas colunas de 62 caracteres: a
+ * coluna larga dá 1136 px ao conteúdo no desktop de 1440 px, e duas
+ * colunas de 630 px com o intervalo entre elas precisariam de 1301 px.
+ *
+ * O texto passa a ocupar a largura disponível, com a medida de leitura
+ * que cabe em metade dessa largura: cerca de 54 caracteres, o mesmo
+ * número de palavras por linha de antes.
+ */
+@media (min-width: 1024px) {
+  .columns[data-align-with-header='true'] {
+    max-width: none;
+    column-width: 54ch;
+  }
 }
 
 .paragraph {
@@ -24,15 +112,55 @@
   margin-top: var(--space-4);
 }
 
+/*
+ * O primeiro parágrafo é a apresentação: ganha o texto principal e abre
+ * a leitura com mais contraste do que os restantes.
+ */
+.paragraph[data-lead='true'] {
+  color: var(--color-text);
+}
+
+/*
+ * A frase de encerramento separa-se do percurso com uma régua de destaque,
+ * sem competir com os títulos da página.
+ *
+ * A régua é horizontal, e não vertical: numa coluna estreita, a régua
+ * lateral comeria a medida de leitura, e o texto ficaria desalinhado
+ * face às restantes colunas.
+ */
+.paragraph[data-closing='true'] {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: var(--rule-thickness-strong) solid var(--color-accent);
+  color: var(--color-text);
+}
+
 .bio strong {
   font-weight: var(--font-weight-semibold);
 }
 
-.catalog {
-  max-width: 60ch;
-  margin: var(--space-4) 0 0;
-  color: var(--color-text-muted);
-  font-family: var(--font-body);
-  font-size: var(--text-body-lg);
-  line-height: var(--leading-body-lg);
+/*
+ * As tecnologias e palavras-chave usam o destaque da identidade. O
+ * sublinhado mantém a leitura possível quando a cor não é percebida, e
+ * o `mark` continua a ser o elemento semântico do realce.
+ */
+.keyword {
+  background: transparent;
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-border);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+@media (max-width: 767px) {
+  .bio {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  .paragraph[data-closing='true'] {
+    padding-top: var(--space-3);
+  }
 }

@@ -14,6 +14,7 @@ const PAGE_ROUTES = [
   { path: '/', label: 'INÍCIO' },
   { path: '/contato', label: 'CONTATO' },
   { path: '/sobre-mim', label: 'SOBRE MIM' },
+  { path: '/design-system', label: 'CATÁLOGO DE COMPONENTES' },
 ] as const
 
 const MIN_TOUCH_TARGET_PX = 44

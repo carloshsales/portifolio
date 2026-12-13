@@ -1,0 +1,173 @@
+.description {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  /*
+   * O texto é alinhado à esquerda, e não justificado.
+   *
+   * A justificação estica os espaços entre as palavras para preencher
+   * a linha, e num texto corrido cria rios de espaço em branco. O
+   * alinhamento natural deixa a ragged edge, que é a forma de leitura
+   * mais confortável em ecrã.
+   */
+  text-align: start;
+  hyphens: auto;
+}
+
+/*
+ * A grelha dos cartões.
+ *
+ * Os quatro cartões ficam alinhados na horizontal, lado a lado, a
+ * partir do desktop.
+ *
+ * Uma linha era o que o cartão pedia: com a coluna de conteúdo
+ * estreita, a grelha de quatro colunas dava a cada cartão pouco mais de
+ * 230 px, e a descrição — que é o conteúdo principal do cartão — ficava
+ * com uma linha de menos de dez palavras.
+ */
+.list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--surface-border);
+  border-radius: var(--surface-radius);
+  clip-path: var(--card-shape);
+  box-shadow: var(--surface-shadow);
+  transition: border-color 150ms ease;
+}
+
+/*
+ * A resposta ao hover.
+ *
+ * O cartão não é um alvo: não tem link próprio, e a única ligação vive
+ * dentro da descrição. Por isso o cartão não se levanta, porque um
+ * deslocamento promete uma ação que não existe. A resposta é a borda,
+ * que é o mesmo sinal usado nos restantes componentes da aplicação.
+ */
+.card:hover {
+  border-color: var(--color-accent-border);
+}
+
+/*
+ * A fotografia do cartão.
+ *
+ * A imagem entra inteira: as quatro fotografias são retrato, de
+ * 1122 × 1402 px, e `contain` mostra-as sem as cortar. Com `cover`,
+ * cada fotografia perdia metade da altura.
+ *
+ * A área da figura é mais alta do que a imagem, e a fotografia fica
+ * centrada dentro dela. A faixa que sobra não é um defeito: é a
+ * moldura da imagem, e é o que permite que a imagem apareça inteira
+ * sem distorção, qualquer que seja a largura do cartão.
+ */
+.figure {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 18rem;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+}
+
+@media (min-width: 1024px) {
+  .figure {
+    height: 22rem;
+  }
+}
+
+.figure::after {
+  position: absolute;
+  inset: 0;
+  border-bottom: var(--rule-thickness) solid var(--color-border);
+  content: '';
+  pointer-events: none;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /*
+   * A imagem entra inteira.
+   *
+   * `contain` mostra a fotografia sem a cortar, e sem a distorcer.
+   * A faixa que sobra nos lados é a moldura da imagem.
+   */
+  object-fit: contain;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  min-width: 0;
+}
+
+.relationship {
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.nickname {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.bio {
+  flex: 1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 767px) {
+  .description {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+}

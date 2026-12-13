@@ -80,6 +80,16 @@
    * `design.md`.
    */
   --layout-margin: 4.5rem;
+
+  /*
+   * A margem lateral do conteúdo, alinhada com a barra superior.
+   *
+   * A barra superior e o conteúdo das páginas partilham a mesma margem
+   * lateral, para que os links do menu e o texto do conteúdo comecem no
+   * mesmo eixo vertical. O valor por omissão é o do desktop, e cada
+   * breakpoint redefine-o em `__root.module.css`.
+   */
+  --layout-content-margin: 4.5rem;
   --layout-sidenav-width: 15rem;
   --layout-rail-width: 17.5rem;
   --layout-gap: 3rem;

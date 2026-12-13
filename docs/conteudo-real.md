@@ -14,7 +14,9 @@ O conteúdo vive em `src/content/`. Os componentes nunca são editados para intr
 | `src/content/games.ts` | Jogos | Lista de jogos e protótipos |
 | `src/content/articles.ts` | Artigos | Lista de artigos |
 | `src/content/experiments.ts` | Experimentos | Lista de experimentos |
+| `src/content/family.ts` | Sobre mim — Família | Pessoas e animais da família |
 | `public/images/` | Início | Fotografia |
+| `public/images/familia/` | Sobre mim — Família | Imagens dos membros |
 
 `src/data/` reexporta estes ficheiros e normaliza os valores. **Não editar `src/data/`** — o conteúdo entra por `src/content/`.
 
@@ -246,7 +248,41 @@ Lista de objetos `Experiment`:
 - Um experimento é uma prova de conceito: um protótipo, um teste de
   tecnologia, um estudo técnico ou um experimento com IA.
 
-## 9. Estado vazio
+## 9. Família — `src/content/family.ts`
+
+Duas exportações: o cabeçalho da secção (`family`) e a lista de membros (`familyMembers`).
+
+```ts
+{
+  name: 'Nome',
+  relationship: 'Parentesco ou espécie',
+  nickname: 'Apelido',
+  description: 'Descrição curta.',
+  link: {
+    label: 'Texto da ligação',
+    url: 'https://exemplo.com',
+  },
+  imageUrl: '/images/familia/nome.png',
+}
+```
+
+| Campo | Obrigatório | Descrição |
+|---|---|---|
+| `name` | Sim | Nome como aparece no cartão. |
+| `relationship` | Sim | Parentesco ou espécie, como "Esposa" ou "Gatinha". |
+| `nickname` | Não | Apelido pelo qual é conhecido. |
+| `description` | Sim | 1 a 3 frases sobre a pessoa ou o animal. |
+| `link` | Não | Ligação opcional. O `label` é o texto procurado na descrição e a `url` tem de começar por `https://` ou `http://`. |
+| `imageUrl` | Sim | Caminho da imagem dentro de `public/`. |
+
+### Regras de conteúdo
+
+- **Não inventar histórias.** O texto descreve apenas o que a pessoa ou o animal faz na vida real.
+- As imagens vivem em `public/images/familia/`, com o nome indicado em `imageUrl`.
+- A secção mostra o estado vazio quando a lista não tem membros.
+- O `link` só aparece quando o `label` existe na descrição. A primeira ocorrência é a que recebe a ligação.
+
+## 10. Estado vazio
 
 **Todas as secções do portfólio mostram a mesma mensagem quando não têm
 conteúdo: "Em construção".**
@@ -260,7 +296,7 @@ inventar um item para preencher uma secção, e não é preciso escrever um text
 interino. A lista fica vazia, a secção mostra "Em construção", e o conteúdo
 real entra depois.
 
-## 10. Fotografia
+## 11. Fotografia
 
 | Aspeto | Requisito |
 |---|---|
@@ -273,7 +309,7 @@ real entra depois.
 
 O `public/images/foto-perfil.png` actual tem **1,8 MB** e é demasiado pesado. Se for usado, converter para `.webp` ou substituir pelo `.jpg` de 64 kB.
 
-## 11. Ordem de preenchimento
+## 12. Ordem de preenchimento
 
 1. `src/content/profile.ts` — identidade e contactos. **Preenchido.**
 2. `src/content/skills.ts` — habilidades. **Preenchido.**
@@ -281,9 +317,10 @@ O `public/images/foto-perfil.png` actual tem **1,8 MB** e é demasiado pesado. S
 4. `src/content/games.ts` — jogos e protótipos.
 5. `src/content/articles.ts` — artigos.
 6. `src/content/experiments.ts` — experimentos.
-7. `public/images/` — fotografia, com o nome registado no passo 1.
+7. `src/content/family.ts` — família. **Preenchido.**
+8. `public/images/` — fotografia, com o nome registado no passo 1.
 
-## 12. Validação
+## 13. Validação
 
 Depois de preencher:
 
@@ -309,13 +346,13 @@ Verificar:
 
 Os comandos acima não detectam conteúdo inventado nem links quebrados: **a verificação final é visual, no browser**.
 
-## 13. Ficheiros relacionados
+## 14. Ficheiros relacionados
 
 - `src/content/profile.ts`, `src/content/projects.ts`, `src/content/skills.ts`,
   `src/content/games.ts`, `src/content/articles.ts`,
-  `src/content/experiments.ts` — destino dos dados.
+  `src/content/experiments.ts`, `src/content/family.ts` — destino dos dados.
 - `src/data/` — ponto de importação e normalização. Não editar.
 - `src/types/index.ts` — os tipos `Profile`, `Project`, `SkillGroup`,
-  `SocialLink`, `Game`, `Article` e `Experiment`.
+  `SocialLink`, `Game`, `Article`, `Experiment`, `Family` e `FamilyMember`.
 - `src/components/EmptyState.tsx` — a mensagem partilhada de estado vazio.
 - `docs/deployment.md` — o que verificar depois de publicar.

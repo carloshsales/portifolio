@@ -7,7 +7,12 @@
   justify-content: space-between;
   gap: var(--space-6);
   height: var(--layout-header-height);
-  padding: 0 var(--space-4);
+  /*
+   * A barra e o conteúdo das páginas partilham a mesma margem lateral,
+   * e por isso ambos consomem o mesmo token. Os links do menu e o texto
+   * do conteúdo começam assim no mesmo eixo vertical.
+   */
+  padding: 0 var(--layout-content-margin);
   /*
    * A barra não tem fundo próprio: a textura do tema atravessa a
    * aplicação, e uma camada opaca por cima dela cortava o fundo na
@@ -20,16 +25,4 @@
 
 .header[data-scrolled='true'] {
   border-bottom-color: var(--color-border);
-}
-
-@media (min-width: 768px) {
-  .header {
-    padding: 0 var(--space-6);
-  }
-}
-
-@media (min-width: 1024px) {
-  .header {
-    padding: 0 var(--layout-margin);
-  }
 }

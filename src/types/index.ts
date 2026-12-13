@@ -17,9 +17,58 @@ export interface Profile {
    * Quando ausente ou vazia, a página recorre ao `summary`.
    */
   about?: string[]
+  /**
+   * Tecnologias e palavras-chave que recebem destaque nos parágrafos de
+   * `about`. A correspondência ignora maiúsculas e minúsculas e só
+   * considera palavras inteiras.
+   */
+  aboutHighlights?: string[]
   photoUrl: string
   location: string
   social: SocialLink[]
+}
+
+/**
+ * Uma ligação da secção "Família".
+ *
+ * `label` é o texto que aparece na descrição e `url` é o destino, com
+ * `https://` ou `http://`. A primeira ocorrência de `label` na descrição
+ * do membro transforma-se numa ligação.
+ */
+export interface FamilyLink {
+  label: string
+  url: string
+}
+
+/**
+ * Uma pessoa ou animal de estimação que aparece na secção "Família" da
+ * página "Sobre mim".
+ *
+ * `relationship` descreve o lugar na família, como "Esposa" ou "Gatinha".
+ * `nickname` é opcional e mostra o apelido pelo qual a pessoa ou o animal
+ * é conhecido. `link` é opcional e transforma a primeira ocorrência de
+ * `label` na descrição numa ligação.
+ */
+export interface FamilyMember {
+  name: string
+  relationship: string
+  description: string
+  nickname?: string
+  link?: FamilyLink
+  imageUrl: string
+}
+
+/**
+ * Conteúdo da secção "Família" da página "Sobre mim".
+ *
+ * Os membros vivem em `familyMembers`, e não dentro de `Family`, para que
+ * o cabeçalho da secção continue a ser conteúdo próprio, independente de
+ * quantas pessoas ou animais forem adicionados.
+ */
+export interface Family {
+  title: string
+  subtitle: string
+  description: string
 }
 
 export interface Project {

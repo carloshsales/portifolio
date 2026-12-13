@@ -25,6 +25,68 @@
 }
 
 /*
+ * A secção alinhada com a barra superior.
+ *
+ * A barra e o conteúdo partilham a margem lateral, e por isso ambos
+ * consomem o mesmo token. A medida é a mesma no topo e na base, e é a
+ * que a referência de 1440 px mede: 72 px.
+ */
+@media (min-width: 1024px) {
+  .section[data-align-with-header='true'] {
+    padding: var(--layout-content-margin);
+  }
+}
+
+/*
+ * A secção que não ocupa o ecrã inteiro.
+ *
+ * A altura mínima de viewport é a omissão, e dá a cada secção o seu
+ * próprio ecrã. `auto` deixa a secção ocupar apenas a altura do
+ * conteúdo, para que duas secções consecutivas partilhem o mesmo
+ * ecrã, sem uma altura morta entre elas.
+ */
+.section[data-min-height='auto'] {
+  min-height: auto;
+}
+
+/*
+ * O respiro entre duas secções que partilham o ecrã.
+ *
+ * Duas secções de ecrã inteiro à volta precisam do respiro completo,
+ * porque a quebra visual é o que separa uma da outra. Quando as duas
+ * partilham o ecrã, o respiro duplo de 64 px + 64 px abreva um vazio
+ * que voltaria a parecer uma página vazia entre as duas, e por isso o
+ * topo da segunda secção encolhe.
+ *
+ * As secções alinhadas com a barra superior encolhem o topo do mesmo
+ * modo: a margem lateral delas é a do menu, e é essa medida que alinha
+ * o conteúdo com o menu — o respiro vertical é uma dimensão à parte, e
+ * encolhe sem desfazer o alinhamento.
+ */
+.section[data-min-height='auto'] + .section[data-min-height='auto'] {
+  padding-top: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .section[data-align-with-header='true'] + .section[data-align-with-header='true'] {
+    /*
+     * As secções alinhadas com a barra superior encolhem o topo.
+     *
+     * A margem lateral é a do menu, e essa medida não muda: o que
+     * encolhe é o respiro vertical, para que a segunda secção comece
+     * logo abaixo da primeira, e não depois de uma altura morta que
+     * faria as duas lerem-se como páginas separadas.
+     *
+     * O valor é o mesmo da regra geral do respiro entre secções que
+     * partilham o ecrã, e a simetria do topo com a base não se aplica
+     * aqui: a base de cada secção continua a medir `--layout-content-margin`,
+     * e é o intervalo entre as duas secções que encurta.
+     */
+    padding-top: var(--space-8);
+  }
+}
+
+/*
  * A cena decorativa já não vive na secção: o fundo é uma camada fixa de
  * ecrã inteiro, montada pelo layout raiz, e atravessa a margem da
  * navegação lateral por estar fora da área de conteúdo.
@@ -44,6 +106,25 @@
    * secção seguinte.
    */
   overflow: clip;
+}
+
+/*
+ * A coluna larga.
+ *
+ * A omissão é a medida da referência de 1440 px, que a landing usa. A
+ * coluna larga abre o conteúdo para as páginas que precisam de mais
+ * espaço horizontal, como a Família, onde os cartões ficam alinhados
+ * na horizontal.
+ *
+ * A coluna é fluida e fica encostada à esquerda, e não centrada: o
+ * conteúdo alinha-se com o da landing, que é centrado dentro da sua
+ * banda, e o espaço que sobra estende-se para a direita.
+ */
+@media (min-width: 1024px) {
+  .section[data-width='wide'] .inner {
+    max-width: 100rem;
+    margin-left: 0;
+  }
 }
 
 .header {
@@ -95,5 +176,20 @@
 
   .title {
     font-size: var(--text-display-lg);
+  }
+}
+
+/*
+ * A secção alinhada com a barra superior, no tablet.
+ *
+ * Abaixo do desktop, a secção mantém o respiro vertical das restantes
+ * secções. A margem lateral, essa, acompanha a da barra superior, para
+ * que o texto continue a começar no mesmo eixo vertical que os links do
+ * menu.
+ */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .section[data-align-with-header='true'] {
+    padding-left: var(--layout-content-margin);
+    padding-right: var(--layout-content-margin);
   }
 }

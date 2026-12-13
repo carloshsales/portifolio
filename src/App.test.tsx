@@ -1,11 +1,13 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { familyMembers } from './data/family'
 import { profile } from './data/profile'
 
 const PAGE_ROUTES = [
   { path: '/', label: 'INÍCIO' },
   { path: '/contato', label: 'CONTATO' },
   { path: '/sobre-mim', label: 'SOBRE MIM' },
+  { path: '/design-system', label: 'CATÁLOGO DE COMPONENTES' },
 ] as const
 
 const SECTION_ROUTES = [
@@ -133,6 +135,55 @@ describe('App', () => {
     const headings = screen.getAllByRole('heading', { level: 1 })
 
     expect(headings).toHaveLength(1)
+  })
+
+  it('destaca tecnologias e palavras-chave no texto de Sobre mim', async () => {
+    await renderAt('/sobre-mim')
+
+    const section = screen.getByRole('region', { name: 'Sobre mim' })
+    const keywords = section.querySelectorAll('mark')
+
+    expect(keywords.length).toBeGreaterThan(0)
+    expect(within(section).getAllByText('TypeScript', { selector: 'mark' })).toHaveLength(1)
+  })
+
+  it('apresenta a secção Família com a imagem e as informações de cada membro', async () => {
+    await renderAt('/sobre-mim')
+
+    const section = screen.getByRole('region', { name: 'Família' })
+    const images = within(section).getAllByRole('img')
+    const headings = within(section).getAllByRole('heading', { level: 3 })
+
+    expect(images).toHaveLength(familyMembers.length)
+    expect(Array.from(images, (image) => image.getAttribute('src'))).toEqual(
+      familyMembers.map((member) => member.imageUrl),
+    )
+    expect(headings.map((heading) => heading.textContent)).toEqual(
+      familyMembers.map((member) => member.name),
+    )
+
+    for (const member of familyMembers) {
+      const card = within(section)
+        .getByRole('heading', { level: 3, name: member.name })
+        .closest('li')
+
+      if (card === null) {
+        throw new Error(`Cartão não encontrado: ${member.name}`)
+      }
+
+      expect(card.textContent).toContain(member.relationship)
+      expect(card.textContent).toContain(member.description)
+
+      if (member.link === undefined) {
+        continue
+      }
+
+      const link = within(section).getByRole('link', { name: member.link.label })
+
+      expect(link).toHaveAttribute('href', member.link.url)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noreferrer noopener')
+    }
   })
 
   it('apresenta cada card de projeto com título h3 dentro da secção Projetos', async () => {
